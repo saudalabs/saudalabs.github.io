@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-skin="default">
+<html lang="en" data-look="normal" data-mode="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,310 +10,102 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #070b14;
-      --surface: #0e1424;
-      --surface-2: #151e34;
-      --border: rgba(164, 184, 224, 0.16);
-      --border-strong: rgba(164, 184, 224, 0.34);
-      --text: #f3f0e9;
-      --muted: #9aa9c4;
-      --gold: #f5b95b;
-      --gold-soft: rgba(245, 185, 91, 0.14);
-      --cyan: #22d3ee;
-      --cyan-soft: rgba(34, 211, 238, 0.14);
-      --neon: #ff4d2e;
-      --neon-soft: rgba(255, 77, 46, 0.15);
-      --mint: #2dd4bf;
-      --serif: "Instrument Serif", Georgia, serif;
-      --sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
-      --radius: 18px;
-    }
-
-    /* Classic Traditional Skin (Used at start of OSU! vs VELA battle) */
-    html[data-skin="classic"] {
-      --bg: #f3ecdc;
-      --surface: #fbf7ee;
-      --surface-2: #efe6d2;
-      --border: rgba(58, 46, 30, 0.22);
-      --border-strong: rgba(58, 46, 30, 0.45);
-      --text: #221b12;
-      --muted: #5f503c;
-      --gold: #a5640f;
-      --gold-soft: rgba(165, 100, 15, 0.12);
-      --cyan: #186477;
-      --cyan-soft: rgba(24, 100, 119, 0.1);
-      --neon: #b73219;
-      --neon-soft: rgba(183, 50, 25, 0.12);
-      --mint: #1d6f5c;
-      --radius: 4px;
-    }
-    html[data-skin="classic"] body {
-      background: repeating-linear-gradient(0deg, rgba(80,60,30,0.03) 0 1px, transparent 1px 28px), var(--bg);
-      font-family: Georgia, "Times New Roman", serif;
-    }
-    html[data-skin="classic"] .topbar { background: rgba(251, 247, 238, 0.94); }
-
-    /* Neon Ascended Skin (Unlocked when VELA rebuilds the site!) */
-    html[data-skin="ascended"] {
-      --bg: #05040d;
-      --surface: #0b0c1f;
-      --surface-2: #121532;
-      --border: rgba(255, 77, 46, 0.28);
-      --border-strong: rgba(34, 211, 238, 0.5);
-      --text: #f7f4ff;
-      --muted: #a6b7dc;
-      --gold: #ff6b4a;
-      --cyan: #38e8ff;
-      --radius: 20px;
-    }
-    html[data-skin="ascended"] body {
-      background:
-        radial-gradient(circle at 12% 8%, rgba(255, 77, 46, 0.24), transparent 38%),
-        radial-gradient(circle at 88% 12%, rgba(34, 211, 238, 0.24), transparent 42%),
-        linear-gradient(180deg, #05040d, #070b1a);
-    }
-    html[data-skin="ascended"] .p-card {
-      box-shadow: 0 0 28px rgba(34, 211, 238, 0.1), inset 0 0 0 1px rgba(255, 77, 46, 0.18);
-    }
-
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      font-family: var(--sans);
-      background:
-        radial-gradient(circle at 10% 0%, rgba(245, 185, 91, 0.11), transparent 36%),
-        radial-gradient(circle at 90% 8%, rgba(34, 211, 238, 0.12), transparent 40%),
-        var(--bg);
-      color: var(--text);
-      line-height: 1.55;
-      min-height: 100vh;
-      transition: background 0.55s ease, color 0.45s ease;
-    }
-    a { color: inherit; text-decoration: none; }
-    button { font-family: inherit; }
-
-    /* Topbar */
-    .topbar {
-      position: sticky; top: 0; z-index: 40;
-      background: rgba(7, 11, 20, 0.86);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-      transition: background 0.4s ease;
-    }
-    .topbar-inner {
-      max-width: 1200px; margin: 0 auto; padding: 11px 20px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-    .brand img { width: 34px; height: 34px; border-radius: 9px; object-fit: cover; border: 1px solid var(--border-strong); }
-    .brand-name { font-weight: 700; letter-spacing: 0.06em; font-size: 15px; }
-    .brand-sub { font-family: var(--mono); font-size: 10px; color: var(--muted); }
-
-    .nav-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .tab-btn {
-      background: transparent; border: 1px solid transparent; color: var(--muted);
-      padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 600;
-      cursor: pointer; transition: 0.18s; display: inline-flex; align-items: center; gap: 6px;
-    }
-    .tab-btn:hover { color: var(--text); border-color: var(--border); background: rgba(255,255,255,0.04); }
-    .tab-btn.active { color: var(--text); background: var(--gold-soft); border-color: rgba(245, 185, 91, 0.5); }
-
-    .boss-btn {
-      background: linear-gradient(135deg, var(--neon), #cf2b18);
-      border: 0; color: #fff; padding: 8px 14px; border-radius: 999px;
-      font-size: 12.5px; font-weight: 700; cursor: pointer;
-      box-shadow: 0 4px 18px rgba(255, 77, 46, 0.38); transition: 0.18s;
-      display: inline-flex; align-items: center; gap: 6px;
-    }
-    .boss-btn:hover { transform: translateY(-1px) scale(1.02); filter: brightness(1.08); }
-
-    .skin-btn {
-      display: none; background: var(--cyan-soft); border: 1px solid var(--cyan); color: var(--cyan);
-      padding: 7px 12px; border-radius: 999px; font-family: var(--mono); font-size: 11px; font-weight: 600; cursor: pointer;
-    }
-    .skin-btn.unlocked { display: inline-flex; align-items: center; gap: 5px; }
-
-    .wrap { max-width: 1200px; margin: 0 auto; padding: 26px 20px 80px; }
-    .tab-panel { display: none; flex-direction: column; gap: 22px; animation: fadeIn 0.22s ease; }
-    .tab-panel.active { display: flex; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-    /* Compact Honest Hero */
-    .hero-strip {
-      display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 18px; align-items: center;
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 24px 26px; transition: transform 0.25s ease, border-color 0.35s ease;
-    }
-    @media (max-width: 820px) { .hero-strip { grid-template-columns: 1fr; } }
-    .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
-    h1, h2 { font-family: var(--serif); font-weight: 400; margin: 0; line-height: 1.1; }
-    h1 { font-size: clamp(2rem, 3.8vw, 3rem); margin-top: 4px; }
-    h2 { font-size: clamp(1.55rem, 2.5vw, 2.1rem); }
-    h3 { margin: 0; font-size: 16px; font-weight: 700; }
-    p { margin: 0; color: var(--muted); font-size: 14.5px; }
-
-    .cta-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
-      border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text);
-      cursor: pointer; transition: 0.16s;
-    }
-    .btn:hover { transform: translateY(-1px); border-color: var(--cyan); }
-    .btn-gold { background: linear-gradient(135deg, #f5b95b, #d88a24); border-color: transparent; color: #0a0c12; font-weight: 700; }
-    .btn-cyan { border-color: rgba(34, 211, 238, 0.5); color: var(--cyan); }
-
-    .hero-quick-stats {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-    }
-    .stat-tile {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 13px;
-      display: flex; flex-direction: column; gap: 2px;
-    }
-    .stat-num { font-family: var(--serif); font-size: 1.9rem; color: var(--text); line-height: 1; }
-    .stat-lbl { font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-transform: uppercase; }
-
-    /* Tactile Physics Toy Bar */
-    .toy-bar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px;
-      padding: 10px 14px;
-    }
-    .toy-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .toy-label { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-right: 4px; }
-    .tool-btn {
-      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-      padding: 7px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
-      cursor: pointer; transition: 0.16s; display: inline-flex; align-items: center; gap: 6px;
-    }
-    .tool-btn:hover { border-color: var(--border-strong); }
-    .tool-btn.active[data-mode="browse"] { background: var(--cyan-soft); border-color: var(--cyan); color: var(--cyan); }
-    .tool-btn.active[data-mode="burn"] { background: rgba(255, 92, 36, 0.22); border-color: #ff6b35; color: #ff9c6e; box-shadow: 0 0 14px rgba(255, 92, 36, 0.28); }
-    .tool-btn.active[data-mode="freeze"] { background: rgba(56, 224, 255, 0.2); border-color: #38e0ff; color: #8af1ff; box-shadow: 0 0 14px rgba(56, 224, 255, 0.28); }
-    .tool-btn.active[data-mode="slingshot"] { background: rgba(245, 185, 91, 0.2); border-color: var(--gold); color: var(--gold); box-shadow: 0 0 14px rgba(245, 185, 91, 0.24); }
-    .toy-hint { font-family: var(--mono); font-size: 11px; color: var(--muted); }
-
-    /* Visual-First Portfolio Grid */
-    .portfolio-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px;
-    }
-    .p-card {
-      position: relative; background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column;
-      transition: transform 0.18s ease, border-color 0.2s ease, opacity 0.25s ease;
-      user-select: none;
-    }
-    .p-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
-    .p-card.featured { grid-column: span 2; }
-    @media (max-width: 740px) { .p-card.featured { grid-column: span 1; } }
-
-    body[data-physics-mode="burn"] .p-card { cursor: crosshair; }
-    body[data-physics-mode="burn"] .p-card:hover { border-color: #ff6b35; box-shadow: 0 0 22px rgba(255, 92, 36, 0.25); }
-    body[data-physics-mode="freeze"] .p-card { cursor: crosshair; }
-    body[data-physics-mode="freeze"] .p-card:hover { border-color: #38e0ff; box-shadow: 0 0 22px rgba(56, 224, 255, 0.25); }
-    body[data-physics-mode="slingshot"] .p-card { cursor: grab; }
-    body[data-physics-mode="slingshot"] .p-card:active { cursor: grabbing; }
-
-    .p-card.dismissed { display: none !important; }
-    .p-card.restoring { animation: popBack 0.36s cubic-bezier(0.22, 1.3, 0.36, 1); }
-    @keyframes popBack { from { opacity: 0; transform: scale(0.84) translateY(14px); } to { opacity: 1; transform: scale(1) translateY(0); } }
-
-    .p-visual {
-      position: relative; height: 185px; background: #050811; overflow: hidden;
-      border-bottom: 1px solid var(--border);
-    }
-    .p-card.featured .p-visual { height: 225px; }
-    .p-visual img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
-    .p-visual svg { width: 100%; height: 100%; display: block; pointer-events: none; }
-    .p-pill {
-      position: absolute; top: 11px; left: 11px; z-index: 2;
-      padding: 4px 10px; border-radius: 999px; font-family: var(--mono); font-size: 10px; font-weight: 600;
-      background: rgba(7, 11, 20, 0.84); border: 1px solid var(--border-strong); color: #fff;
-      backdrop-filter: blur(8px);
-    }
-    .p-pill.gold { border-color: rgba(245,185,91,0.6); color: #ffd485; }
-    .p-pill.cyan { border-color: rgba(34,211,238,0.6); color: #7ef0ff; }
-    .p-pill.neon { border-color: rgba(255,77,46,0.65); color: #ff9c87; }
-    .p-pill.mint { border-color: rgba(45,212,191,0.6); color: #67f0dd; }
-
-    .vela-mini-avatar {
-      position: absolute; bottom: 12px; left: 14px; width: 64px; height: 64px;
-      border-radius: 14px; object-fit: cover; border: 2px solid var(--neon);
-      box-shadow: 0 6px 20px rgba(0,0,0,0.6); pointer-events: none;
-    }
-
-    .p-body { padding: 15px 17px 17px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-    .p-body p { font-size: 13.5px; line-height: 1.48; }
-    .p-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: auto; padding-top: 6px; }
-    .p-actions .btn { padding: 7px 11px; font-size: 12px; flex: 1; min-width: 105px; }
-
-    /* About Me Visual Timeline */
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 24px; display: flex; flex-direction: column; gap: 16px;
-    }
-    .timeline {
-      position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px;
-    }
-    .t-step {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px;
-      padding: 18px; display: flex; flex-direction: column; gap: 8px; position: relative; overflow: hidden;
-    }
-    .t-step::before {
-      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-      background: linear-gradient(90deg, var(--gold), var(--cyan));
-    }
-    .t-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .t-icon { font-size: 24px; }
-    .t-num { font-family: var(--mono); font-size: 11px; color: var(--gold); padding: 3px 8px; border-radius: 999px; background: var(--gold-soft); }
-
-    /* Support / Commissions */
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
-    .tier-card {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px;
-      padding: 18px; display: flex; flex-direction: column; gap: 10px;
-    }
-    .tier-card.highlight { border-color: rgba(245, 185, 91, 0.55); box-shadow: 0 0 26px rgba(245, 185, 91, 0.1); }
-    .tier-price { font-family: var(--serif); font-size: 2.2rem; line-height: 1; color: var(--gold); }
-
-    /* Full-Viewport Overlay Canvases (Physics & OSU Boss) */
-    #physicsCanvas {
-      position: fixed; inset: 0; width: 100vw; height: 100vh;
-      pointer-events: none; z-index: 95;
-    }
-
-    footer {
-      max-width: 1200px; margin: 0 auto; padding: 20px 20px 44px;
-      border-top: 1px solid var(--border); display: flex; flex-wrap: wrap;
-      justify-content: space-between; align-items: center; gap: 10px;
-      font-size: 12.5px; color: var(--muted);
-    }
-    footer a { text-decoration: underline; color: var(--text); }
-  </style>
+  <link rel="stylesheet" href="css/site.css" />
+  <link rel="stylesheet" href="css/intro.css" />
+  <script>
+    /* Runs before the first paint: restores the visitor's look and decides whether
+       the gate is up. Direct links (#about, #support) and returning visitors walk in. */
+    (function () {
+      var d = document.documentElement;
+      var get = function (k) { try { return localStorage.getItem('saudalabs_' + k); } catch (e) { return null; } };
+      d.dataset.look = get('look') || 'normal';
+      d.dataset.mode = get('mode') || 'dark';
+      if (get('unlocked') !== '1' && !location.hash) d.classList.add('gated');
+    })();
+  </script>
 </head>
 <body data-physics-mode="browse">
-  <canvas id="physicsCanvas" aria-hidden="true"></canvas>
+  
+  <!-- Hi there! Yes, the website is hidden behind a video game. No, we did not ask
+       a product manager. Everything below still works without JavaScript. -->
 
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand" onclick="switchTab('portfolio')">
-        <img src="img/logo.png" alt="SaudaLabs emblem" />
-        <div>
-          <div class="brand-name">SAUDALABS</div>
-          <div class="brand-sub">100% Free &amp; Open Source Lab</div>
-        </div>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <section id="gate" aria-label="Play game to unlock website">
+    <button class="gate-lang" type="button" data-lang-toggle data-i18n-label="lang.other">PT</button>
+    <div class="gate-center">
+      <div class="gate-halo" aria-hidden="true"></div>
+      <div class="gate-arrows" aria-hidden="true"></div>
+      <span class="gate-sticker" data-sticker="1" aria-hidden="true"></span>
+      <span class="gate-sticker" data-sticker="2" aria-hidden="true"></span>
+      <span class="gate-sticker" data-sticker="3" aria-hidden="true"></span>
+      <span class="gate-sticker" data-sticker="4" aria-hidden="true"></span>
+      <button class="gate-play" id="gatePlay" type="button"><b data-i18n="gate.title">PLAY GAME TO UNLOCK WEBSITE</b><small data-i18n="gate.avg">(average: 45 seconds)</small></button>
+    </div>
+    <button class="gate-skip" id="gateSkip" type="button" data-i18n="gate.skip">I don't like games, go straight to website</button>
+    <div class="lame-card" role="status"><b id="lameBig"></b><span id="lameSmall"></span></div>
+  </section>
+
+  <section id="stage" aria-label="SaudaLabs intro game" hidden>
+    <div class="hud">
+      <div class="hud-acts" aria-hidden="true"><span>🔥</span><span>❄️</span><span>🤖</span></div>
+      <div class="hud-clock"><span data-i18n="game.unlocks">Website unlocks in</span> <b id="hudClock">45</b>s</div>
+      <div><button id="hudMute" type="button">🔊</button> <button id="hudSkip" type="button">Skip ⏭</button></div>
+    </div>
+    <div id="bigText" role="status"><strong></strong><span></span></div>
+    <p id="velaSays" role="status"></p>
+    <div class="fields">
+      <div class="field" id="fieldYou" tabindex="0" role="application">
+        <header><b data-i18n="game.you">YOU</b><span data-i18n="game.yours">click the circles</span><b id="youCombo">0x</b></header>
+        <div class="field-play"></div>
       </div>
+      <div class="field" id="fieldVela" aria-hidden="true">
+        <header><img src="img/vela_avatar.jpg" alt="" /><b>VELA · 10</b><i data-i18n="game.notyours">🔒 just watch, this one is hers</i></header>
+        <div class="field-play"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="endPanel" aria-labelledby="endTitle" hidden>
+    <h2 id="endTitle"></h2>
+    <p id="endStats"></p>
+    <p data-i18n="end.pick">Pick a look. You can change it any time at the top.</p>
+    <div class="end-looks">
+      <button class="btn" type="button" data-look-set="medieval">🏰 <span data-i18n="look.medieval">Medieval</span></button>
+      <button class="btn" type="button" data-look-set="scifi">🤖 <span data-i18n="look.scifi">Sci-fi</span></button>
+      <button class="btn" type="button" data-look-set="normal">◈ <span data-i18n="look.normal">Normal</span></button>
+      <button class="btn" type="button" data-mode-toggle><span class="mode-icon">☀️</span></button>
+    </div>
+    <button class="btn btn-gold" id="endGo" type="button" data-i18n="end.go">Explore the site →</button>
+  </section>
+
+  <div id="world">
+
+
+  <header class="topbar" data-build>
+    <div class="topbar-inner">
+      <button class="brand" type="button">
+        <img src="img/logo-128.png" alt="" width="34" height="34" />
+        <span>
+          <span class="brand-name" style="display:block">SAUDALABS</span>
+          <span class="brand-sub" style="display:block" data-i18n="brand.sub">100% Free &amp; Open Source Lab</span>
+        </span>
+      </button>
 
       <nav class="nav-row" aria-label="Main navigation">
-        <button class="tab-btn active" data-tab="portfolio" onclick="switchTab('portfolio')">✦ Portfolio</button>
-        <button class="tab-btn" data-tab="about" onclick="switchTab('about')">🧭 About Me</button>
-        <button class="tab-btn" data-tab="support" onclick="switchTab('support')">☕ Support &amp; $20+ Audio</button>
-        <button class="skin-btn" id="osuSkinBtn" title="Toggle unlocked site skin">✦ Neon Ascended</button>
-        <button class="boss-btn" id="osuLaunchBtn" type="button">⚔ OSU! vs VELA</button>
+        <button class="tab-btn active" data-tab="portfolio" type="button" data-i18n="nav.portfolio">✦ Portfolio</button>
+        <button class="tab-btn" data-tab="about" type="button" data-i18n="nav.about">🧭 About Me</button>
+        <button class="tab-btn" data-tab="support" type="button" data-i18n="nav.support">☕ Support &amp; $20+ Audio</button>
+        
+        <button class="boss-btn" type="button" data-start-game>⚔ OSU! vs VELA</button>
+        <span class="look" role="group" data-i18n-label="look.group">
+          <button class="look-btn" type="button" data-look-set="medieval" data-i18n-label="look.medieval">🏰</button>
+          <button class="look-btn" type="button" data-look-set="scifi" data-i18n-label="look.scifi">🤖</button>
+          <button class="look-btn" type="button" data-look-set="normal" data-i18n-label="look.normal">◈</button>
+          <span class="look-sep"></span>
+          <button class="look-btn" type="button" data-mode-toggle><span class="mode-icon">☀️</span></button>
+          <button class="look-btn" type="button" data-lang-toggle data-i18n-label="lang.other">PT</button>
+        </span>
       </nav>
     </div>
   </header>
@@ -322,36 +114,36 @@
 
     <!-- ==================== TAB 1: VISUAL PORTFOLIO + PHYSICS ==================== -->
     <section id="tab-portfolio" class="tab-panel active">
-      <section class="hero-strip" data-battle-tile>
+      <section class="hero-strip" data-build>
         <div>
-          <div class="eyebrow">Indie Builder · Formerly SaudaLoL · Zero Tracking</div>
-          <h1>I build free tools, weird music worlds &amp; playable experiments.</h1>
-          <p style="margin-top:8px;">
-            Everything digital here is <strong style="color:var(--text);">100% free and open source (MIT)</strong> — no accounts, no tracking, no paywalls. Pick a card to explore, burn/freeze/fling cards out of your way when you're done looking, or challenge <strong style="color:var(--neon);">VELA</strong> to a rhythm battle.
+          <div class="eyebrow" data-i18n="hero.eyebrow">Indie Builder · Formerly SaudaLoL · Zero Tracking</div>
+          <h1 data-i18n="hero.title">I build free tools, weird music worlds &amp; playable experiments.</h1>
+          <p data-i18n="hero.text">
+            Everything digital here is <strong>100% free and open source (MIT)</strong> — no accounts, no tracking, no paywalls. Pick a card to explore, burn/freeze/fling cards out of your way when you're done looking, or challenge <strong>VELA</strong> to a rhythm battle.
           </p>
           <div class="cta-row">
-            <a class="btn btn-gold" href="https://github.com/saudalabs" target="_blank" rel="noopener">⌘ GitHub (9 MIT Repos) ↗</a>
-            <a class="btn btn-cyan" href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener">☕ Ko-fi &amp; Requests ↗</a>
-            <button class="btn" onclick="document.getElementById('osuLaunchBtn').click()">⚔ Challenge VELA (Rhythm Mode)</button>
+            <a class="btn btn-gold" href="https://github.com/saudalabs" target="_blank" rel="noopener" data-i18n="hero.github">⌘ GitHub (9 MIT Repos) ↗</a>
+            <a class="btn btn-cyan" href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener" data-i18n="hero.kofi">☕ Ko-fi &amp; Requests ↗</a>
+            <button class="btn" type="button" data-start-game data-i18n="hero.challenge">⚔ Challenge VELA (Rhythm Mode)</button>
           </div>
         </div>
         <div class="hero-quick-stats">
-          <div class="stat-tile"><span class="stat-num">5 + 1</span><span class="stat-lbl">Free Browser Tools</span></div>
-          <div class="stat-tile"><span class="stat-num">100%</span><span class="stat-lbl">Local &amp; Zero Tracking</span></div>
-          <div class="stat-tile"><span class="stat-num">$0+</span><span class="stat-lbl">WAV+MIDI Packs</span></div>
-          <div class="stat-tile"><span class="stat-num">1–4h</span><span class="stat-lbl">$20+ Custom Audio</span></div>
+          <div class="stat-tile"><span class="stat-num">5 + 1</span><span class="stat-lbl" data-i18n="stat.tools">Free Browser Tools</span></div>
+          <div class="stat-tile"><span class="stat-num">100%</span><span class="stat-lbl" data-i18n="stat.local">Local &amp; Zero Tracking</span></div>
+          <div class="stat-tile"><span class="stat-num">$0+</span><span class="stat-lbl" data-i18n="stat.packs">WAV+MIDI Packs</span></div>
+          <div class="stat-tile"><span class="stat-num">1–4h</span><span class="stat-lbl" data-i18n="stat.audio">$20+ Custom Audio</span></div>
         </div>
       </section>
 
       <!-- Tactile Destruction Toy Bar -->
-      <div class="toy-bar" id="toyBar" data-battle-tile>
+      <div class="toy-bar" id="toyBar" data-build>
         <div class="toy-tools">
-          <span class="toy-label">PLAY WITH CARDS:</span>
-          <button class="tool-btn active" data-mode="browse" type="button">👆 Browse</button>
-          <button class="tool-btn" data-mode="burn" type="button">🔥 Burn</button>
-          <button class="tool-btn" data-mode="freeze" type="button">❄️ Freeze</button>
-          <button class="tool-btn" data-mode="slingshot" type="button">🏹 Slingshot</button>
-          <button class="tool-btn" id="btnRestoreCards" type="button" style="display:none;">↺ Restore All (<span id="dismissedCount">0</span>)</button>
+          <span class="toy-label" data-i18n="toy.label">PLAY WITH CARDS:</span>
+          <button class="tool-btn active" data-mode-set="browse" type="button" data-i18n="toy.browse">👆 Browse</button>
+          <button class="tool-btn" data-mode-set="burn" type="button" data-i18n="toy.burn">🔥 Burn</button>
+          <button class="tool-btn" data-mode-set="freeze" type="button" data-i18n="toy.freeze">❄️ Freeze</button>
+          <button class="tool-btn" data-mode-set="slingshot" type="button" data-i18n="toy.sling">🏹 Slingshot</button>
+          <button class="tool-btn" id="btnRestoreCards" type="button" hidden></button>
         </div>
         <span class="toy-hint" id="toyHint">Click links normally — or switch to Burn / Freeze / Slingshot to clear cards you've seen!</span>
       </div>
@@ -360,60 +152,60 @@
       <div class="portfolio-grid" id="portfolioGrid">
 
         <!-- 1. VELA · 10 (Featured Visual Card — Clearly Explained!) -->
-        <article class="p-card featured" data-destructible data-battle-tile>
+        <article class="p-card featured" data-destructible data-build>
           <div class="p-visual">
-            <span class="p-pill neon">✦ OPEN AI CHARACTER &amp; NOCTURNAL RADIO</span>
+            <span class="p-pill neon" data-i18n="vela.pill">✦ OPEN AI CHARACTER &amp; NOCTURNAL RADIO</span>
             <img src="img/vela_scene.jpg" alt="VELA 10 rainy Urca nocturnal scene" />
             <img class="vela-mini-avatar" src="img/vela_avatar.jpg" alt="VELA 10 portrait" />
           </div>
           <div class="p-body">
-            <h3>VELA · 10 ✦ — Open Creative Character, Interactive Lab &amp; 2h Radio</h3>
-            <p>
+            <h3 data-i18n="vela.title">VELA · 10 ✦ — Open Creative Character, Interactive Lab &amp; 2h Radio</h3>
+            <p data-i18n="vela.text">
               <strong>What is VELA · 10?</strong> An open-source, reproducible nocturnal character (like Claudia) created by giving artistic freedom to Neon. Explore <strong>6 playable WebAudio/Canvas mini-games</strong>, read her bilingual diary, browse 40 local-GPU artworks, or listen to 2h DMCA-safe bossa &amp; ambient sessions.
             </p>
             <div class="p-actions">
-              <a class="btn btn-gold" href="https://saudalabs.github.io/vela10-site/" target="_blank" rel="noopener">✦ Open VELA World ↗</a>
-              <a class="btn" href="https://www.youtube.com/@vela10radio" target="_blank" rel="noopener">▶ YouTube Radio ↗</a>
-              <a class="btn btn-cyan" href="https://saudalabs.gumroad.com" target="_blank" rel="noopener">⬇ Free $0+ WAV+MIDI ↗</a>
+              <a class="btn btn-gold" href="https://saudalabs.github.io/vela10-site/" target="_blank" rel="noopener" data-i18n="vela.open">✦ Open VELA World ↗</a>
+              <a class="btn" href="https://www.youtube.com/@vela10radio" target="_blank" rel="noopener" data-i18n="vela.radio">▶ YouTube Radio ↗</a>
+              <a class="btn btn-cyan" href="https://saudalabs.gumroad.com" target="_blank" rel="noopener" data-i18n="vela.packs">⬇ Free $0+ WAV+MIDI ↗</a>
             </div>
           </div>
         </article>
 
         <!-- 2. Full Page Capture -->
-        <article class="p-card" data-destructible data-battle-tile>
+        <article class="p-card" data-destructible data-build data-demo="full-page-capture">
           <div class="p-visual">
-            <span class="p-pill neon">FIREFOX + CHROMIUM · activeTab ONLY</span>
+            <span class="p-pill neon" data-i18n="fpc.pill">FIREFOX + CHROMIUM · activeTab ONLY</span>
             <img src="img/fpc_preview.png" alt="Full Page Capture extension preview" />
           </div>
           <div class="p-body">
-            <h3>Full Page Capture – PNG, JPG &amp; PDF</h3>
-            <p>Scrolling full-page screenshots, free offline Blur/Pixelate/Annotate editor &amp; pure-JS multi-page PDF. Zero invasive permissions, zero watermarks.</p>
+            <h3 data-i18n="fpc.title">Full Page Capture – PNG, JPG &amp; PDF</h3>
+            <p data-i18n="fpc.text">Scrolling full-page screenshots, free offline Blur/Pixelate/Annotate editor &amp; pure-JS multi-page PDF. Zero invasive permissions, zero watermarks.</p>
             <div class="p-actions">
-              <a class="btn" href="https://addons.mozilla.org/en-US/firefox/addon/full-page-capture-png-jpg-pdf/" target="_blank" rel="noopener">Firefox ↗</a>
-              <a class="btn btn-cyan" href="https://github.com/saudalabs/full-page-capture" target="_blank" rel="noopener">GitHub MIT ↗</a>
+              <a class="btn" href="https://addons.mozilla.org/firefox/addon/full-page-capture-png-jpg-pdf/" target="_blank" rel="noopener" data-i18n="btn.firefox">Firefox ↗</a>
+              <a class="btn btn-cyan" href="https://github.com/saudalabs/full-page-capture" target="_blank" rel="noopener" data-i18n="btn.github">GitHub MIT ↗</a>
             </div>
           </div>
         </article>
 
         <!-- 3. Own Your Data Modular Toolkit -->
-        <article class="p-card" data-destructible data-battle-tile>
+        <article class="p-card" data-destructible data-build data-demo="own-your-data-toolkit">
           <div class="p-visual">
-            <span class="p-pill cyan">CHROMIUM MV3 · 5-IN-1 SUPER-APP</span>
+            <span class="p-pill cyan" data-i18n="kit.pill">CHROMIUM MV3 · 5-IN-1 SUPER-APP</span>
             <img src="img/toolkit_preview.png" alt="Own Your Data modular toolkit preview" />
           </div>
           <div class="p-body">
-            <h3>Own Your Data — Modular Toolkit</h3>
-            <p>All 5 SaudaLabs privacy tools bundled behind clean ON/OFF toggles. Uses <code>optional_host_permissions</code> so sites are only touched when you turn a tool on.</p>
+            <h3 data-i18n="kit.title">Own Your Data — Modular Toolkit</h3>
+            <p data-i18n="kit.text">All 5 SaudaLabs privacy tools bundled behind clean ON/OFF toggles. Uses <code>optional_host_permissions</code> so sites are only touched when you turn a tool on.</p>
             <div class="p-actions">
-              <a class="btn btn-cyan" href="https://github.com/saudalabs/own-your-data-toolkit" target="_blank" rel="noopener">GitHub Source ↗</a>
+              <a class="btn btn-cyan" href="https://github.com/saudalabs/own-your-data-toolkit" target="_blank" rel="noopener" data-i18n="btn.source">GitHub Source ↗</a>
             </div>
           </div>
         </article>
 
         <!-- 4. Skinner Box Lab (NEW LIVE PUBLIC REPO & PLAYABLE APP!) -->
-        <article class="p-card" data-destructible data-battle-tile>
+        <article class="p-card" data-destructible data-build>
           <div class="p-visual">
-            <span class="p-pill mint">PLAYABLE SIMULATOR · PSYCHOLOGY × CODE</span>
+            <span class="p-pill mint" data-i18n="skin.pill">PLAYABLE SIMULATOR · PSYCHOLOGY × CODE</span>
             <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <linearGradient id="skBg" x1="0" y1="0" x2="1" y2="1">
@@ -440,19 +232,19 @@
             </svg>
           </div>
           <div class="p-body">
-            <h3>Skinner Box Lab — Operant Rat Simulator</h3>
-            <p>Interactive behavioral psychology sandbox! Test reinforcement schedules (FR, VR, FI, VI), watch live cumulative curves, and experiment right in your browser.</p>
+            <h3 data-i18n="skin.title">Skinner Box Lab — Operant Rat Simulator</h3>
+            <p data-i18n="skin.text">Interactive behavioral psychology sandbox! Test reinforcement schedules (FR, VR, FI, VI), watch live cumulative curves, and experiment right in your browser.</p>
             <div class="p-actions">
-              <a class="btn btn-gold" href="https://saudalabs.github.io/skinner-box-lab/" target="_blank" rel="noopener">▶ Play Live ↗</a>
-              <a class="btn btn-cyan" href="https://github.com/saudalabs/skinner-box-lab" target="_blank" rel="noopener">GitHub MIT ↗</a>
+              <a class="btn btn-gold" href="https://saudalabs.github.io/skinner-box-lab/" target="_blank" rel="noopener" data-i18n="btn.play">▶ Play Live ↗</a>
+              <a class="btn btn-cyan" href="https://github.com/saudalabs/skinner-box-lab" target="_blank" rel="noopener" data-i18n="btn.github">GitHub MIT ↗</a>
             </div>
           </div>
         </article>
 
         <!-- 5. AI Chat Exporter -->
-        <article class="p-card" data-destructible data-battle-tile>
+        <article class="p-card" data-destructible data-build data-demo="ai-chat-exporter">
           <div class="p-visual">
-            <span class="p-pill cyan">5 AI PLATFORMS · LOCAL EXPORT</span>
+            <span class="p-pill cyan" data-i18n="chat.pill">5 AI PLATFORMS · LOCAL EXPORT</span>
             <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
               <rect width="640" height="360" fill="#0b1222"/>
               <rect x="52" y="54" width="320" height="62" rx="14" fill="#172440" stroke="#4b94ff" stroke-width="2"/>
@@ -465,18 +257,18 @@
           </div>
           <div class="p-body">
             <h3>AI Chat Exporter</h3>
-            <p>Back up conversations from ChatGPT, Claude, Gemini, Perplexity &amp; DeepSeek to clean Markdown, JSON, or HTML — 100% locally.</p>
+            <p data-i18n="chat.text">Back up conversations from ChatGPT, Claude, Gemini, Perplexity &amp; DeepSeek to clean Markdown, JSON, or HTML — 100% locally.</p>
             <div class="p-actions">
-              <a class="btn" href="https://addons.mozilla.org/en-US/firefox/addon/ai-chat-exporter-saudalabs/" target="_blank" rel="noopener">Firefox ↗</a>
-              <a class="btn btn-cyan" href="https://github.com/saudalabs/ai-chat-exporter" target="_blank" rel="noopener">GitHub MIT ↗</a>
+              <a class="btn" href="https://addons.mozilla.org/firefox/addon/ai-chat-exporter-saudalabs/" target="_blank" rel="noopener" data-i18n="btn.firefox">Firefox ↗</a>
+              <a class="btn btn-cyan" href="https://github.com/saudalabs/ai-chat-exporter" target="_blank" rel="noopener" data-i18n="btn.github">GitHub MIT ↗</a>
             </div>
           </div>
         </article>
 
         <!-- 6. YouTube Transcript Exporter -->
-        <article class="p-card" data-destructible data-battle-tile>
+        <article class="p-card" data-destructible data-build data-demo="youtube-transcript-exporter">
           <div class="p-visual">
-            <span class="p-pill gold">COPY CLEAN · OBSIDIAN MD · SRT</span>
+            <span class="p-pill gold" data-i18n="yt.pill">COPY CLEAN · OBSIDIAN MD · SRT</span>
             <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
               <rect width="640" height="360" fill="#110e1a"/>
               <rect x="54" y="64" width="210" height="140" rx="26" fill="#ff4d2e" opacity="0.9"/>
@@ -492,18 +284,18 @@
           </div>
           <div class="p-body">
             <h3>YouTube Transcript Exporter</h3>
-            <p>Search video transcripts by keyword, click timestamps to jump straight there, and export clean Copy, TXT, Obsidian Markdown, or SRT subtitles.</p>
+            <p data-i18n="yt.text">Search video transcripts by keyword, click timestamps to jump straight there, and export clean Copy, TXT, Obsidian Markdown, or SRT subtitles.</p>
             <div class="p-actions">
-              <a class="btn" href="https://addons.mozilla.org/en-US/firefox/addon/youtube-transcript-exporter/" target="_blank" rel="noopener">Firefox ↗</a>
-              <a class="btn btn-cyan" href="https://github.com/saudalabs/youtube-transcript-exporter" target="_blank" rel="noopener">GitHub MIT ↗</a>
+              <a class="btn" href="https://addons.mozilla.org/firefox/addon/youtube-transcript-exporter/" target="_blank" rel="noopener" data-i18n="btn.firefox">Firefox ↗</a>
+              <a class="btn btn-cyan" href="https://github.com/saudalabs/youtube-transcript-exporter" target="_blank" rel="noopener" data-i18n="btn.github">GitHub MIT ↗</a>
             </div>
           </div>
         </article>
 
         <!-- 7. X Bookmarks & IG Top Posts -->
-        <article class="p-card" data-destructible data-battle-tile>
+        <article class="p-card" data-destructible data-build data-demo="x-bookmarks instagram-top-posts">
           <div class="p-visual">
-            <span class="p-pill cyan">SOCIAL ARCHIVE · 2 FREE ADD-ONS</span>
+            <span class="p-pill cyan" data-i18n="soc.pill">SOCIAL ARCHIVE · 2 FREE ADD-ONS</span>
             <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
               <rect width="640" height="360" fill="#09111f"/>
               <rect x="44" y="60" width="260" height="236" rx="18" fill="#131e36" stroke="#22d3ee" stroke-width="2"/>
@@ -517,19 +309,35 @@
             </svg>
           </div>
           <div class="p-body">
-            <h3>X Bookmarks &amp; Instagram Top Posts</h3>
-            <p>Two lightweight local extensions: search &amp; back up your X bookmarks, or sort any Instagram profile's posts &amp; Reels by most likes, comments, or views.</p>
+            <h3 data-i18n="soc.title">X Bookmarks &amp; Instagram Top Posts</h3>
+            <p data-i18n="soc.text">Two lightweight local extensions: search &amp; back up your X bookmarks, or sort any Instagram profile's posts &amp; Reels by most likes, comments, or views.</p>
             <div class="p-actions">
-              <a class="btn" href="https://addons.mozilla.org/en-US/firefox/addon/x-bookmarks-search-export/" target="_blank" rel="noopener">X Add-on ↗</a>
-              <a class="btn" href="https://addons.mozilla.org/en-US/firefox/addon/top-posts-for-instagram/" target="_blank" rel="noopener">IG Add-on ↗</a>
+              <a class="btn" href="https://addons.mozilla.org/firefox/addon/x-bookmarks-search-export/" target="_blank" rel="noopener" data-i18n="soc.x">X Add-on ↗</a>
+              <a class="btn" href="https://addons.mozilla.org/firefox/addon/top-posts-for-instagram/" target="_blank" rel="noopener" data-i18n="soc.ig">IG Add-on ↗</a>
             </div>
           </div>
         </article>
 
-        <!-- 8. VooCalmo 3D/VR R&D Showcase -->
-        <article class="p-card" data-destructible data-battle-tile>
+        <!-- 8. The 270 conjectures map -->
+        <article class="p-card" data-destructible data-build>
           <div class="p-visual">
-            <span class="p-pill gold">PRIVATE R&amp;D PROTOTYPE · WEBXR / 3D</span>
+            <span class="p-pill mint" data-i18n="conj.pill">MAP · SCIENCE × DESIGN</span>
+            <img src="img/conjectures/claude-conjectures-map-en-thumb.jpg" data-lang-src="img/conjectures/claude-conjectures-map-{lang}-thumb.jpg" alt="Neuron-shaped map with eight coloured branches, one per chapter, holding 270 conjectures" loading="lazy" />
+          </div>
+          <div class="p-body">
+            <h3 data-i18n="conj.title">The 270 Claude Conjectures, as a neuron</h3>
+            <p data-i18n="conj.text">All 270 hypotheses of Catalog I (Genome Gazing), found by AI agents in public biology data, in a single drawing: eight dendrites, one per chapter, and one spine for every conjecture. Fan-made map, not affiliated with Anthropic.</p>
+            <div class="p-actions">
+              <a class="btn btn-gold" href="img/conjectures/claude-conjectures-map-en.jpg" data-lang-href="img/conjectures/claude-conjectures-map-{lang}.jpg" target="_blank" rel="noopener" data-i18n="conj.full">🔍 Open the full map ↗</a>
+              <a class="btn btn-cyan" href="https://claude.ai/artifact/KBHZ4wwD1B6HTxKpd7hc8a" target="_blank" rel="noopener" data-i18n="conj.explore">Explore ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 9. VooCalmo 3D/VR R&D Showcase -->
+        <article class="p-card" data-destructible data-build>
+          <div class="p-visual">
+            <span class="p-pill gold" data-i18n="voo.pill">PRIVATE R&amp;D PROTOTYPE · WEBXR / 3D</span>
             <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <linearGradient id="skyV" x1="0" y1="0" x2="0" y2="1">
@@ -547,10 +355,10 @@
             </svg>
           </div>
           <div class="p-body">
-            <h3>VooCalmo — 3D / VR Flight Exposure R&amp;D</h3>
-            <p>Experimental interactive 3D/WebXR airplane cabin built with Three.js, Rapier3D &amp; evidence-based CBT protocol for fear-of-flying exposure research.</p>
+            <h3 data-i18n="voo.title">VooCalmo — 3D / VR Flight Exposure R&amp;D</h3>
+            <p data-i18n="voo.text">Experimental interactive 3D/WebXR airplane cabin built with Three.js, Rapier3D &amp; evidence-based CBT protocol for fear-of-flying exposure research.</p>
             <div class="p-actions">
-              <span class="btn" style="opacity:0.75;cursor:default;">🔒 Private R&amp;D Showcase</span>
+              <span class="btn is-static" data-i18n="voo.btn">🔒 Private R&amp;D Showcase</span>
             </div>
           </div>
         </article>
@@ -560,48 +368,48 @@
 
     <!-- ==================== TAB 2: ABOUT ME TIMELINE ==================== -->
     <section id="tab-about" class="tab-panel">
-      <section class="card" data-battle-tile>
-        <div class="eyebrow">The Human Behind SaudaLabs</div>
-        <h2>From soldering irons &amp; Challenger LoL to Psychology &amp; AI.</h2>
-        <p>
+      <section class="card" data-build>
+        <div class="eyebrow" data-i18n="about.eyebrow">The Human Behind SaudaLabs</div>
+        <h2 data-i18n="about.title">From soldering irons &amp; Challenger LoL to Psychology &amp; AI.</h2>
+        <p data-i18n="about.text">
           Nothing about my path was a straight line — and that's probably why this lab mixes behavioral science, browser tools, interactive art, music, and 3D printing under the same roof.
         </p>
 
         <div class="timeline">
-          <div class="t-step">
-            <div class="t-head"><span class="t-icon">🔌</span><span class="t-num">CHAPTER 01</span></div>
-            <h3>IFSC — Electronics</h3>
-            <p>Started out studying electronics at IFSC — circuits, logic, and learning how machines actually work under the hood before realizing my real curiosity was people.</p>
+          <div class="t-step" data-build>
+            <div class="t-head"><span class="t-icon">🔌</span><span class="t-num" data-i18n="ch1.num">CHAPTER 01</span></div>
+            <h3 data-i18n="ch1.title">IFSC — Electronics</h3>
+            <p data-i18n="ch1.text">Started out studying electronics at IFSC — circuits, logic, and learning how machines actually work under the hood before realizing my real curiosity was people.</p>
           </div>
 
-          <div class="t-step">
-            <div class="t-head"><span class="t-icon">🧠</span><span class="t-num">CHAPTER 02</span></div>
-            <h3>The Pivot to Psychology</h3>
-            <p>Left electronics to study Psychology. Fell in love with behavioral analysis, learning systems, and how small environmental shifts reshape human habits.</p>
+          <div class="t-step" data-build>
+            <div class="t-head"><span class="t-icon">🧠</span><span class="t-num" data-i18n="ch2.num">CHAPTER 02</span></div>
+            <h3 data-i18n="ch2.title">The Pivot to Psychology</h3>
+            <p data-i18n="ch2.text">Left electronics to study Psychology. Fell in love with behavioral analysis, learning systems, and how small environmental shifts reshape human habits.</p>
           </div>
 
-          <div class="t-step">
-            <div class="t-head"><span class="t-icon">🏆</span><span class="t-num">CHAPTER 03</span></div>
-            <h3>Challenger &amp; Pro LoL Coach (SaudaLoL)</h3>
-            <p>Hit Challenger in League of Legends and coached professional competitive rosters for <strong>Team Unity</strong> and <strong>GTZ</strong> — living inside strategy, team dynamics, and high-pressure calls.</p>
+          <div class="t-step" data-build>
+            <div class="t-head"><span class="t-icon">🏆</span><span class="t-num" data-i18n="ch3.num">CHAPTER 03</span></div>
+            <h3 data-i18n="ch3.title">Challenger &amp; Pro LoL Coach (SaudaLoL)</h3>
+            <p data-i18n="ch3.text">Hit Challenger in League of Legends and coached professional competitive rosters for <strong>Team Unity</strong> and <strong>GTZ</strong> — living inside strategy, team dynamics, and high-pressure calls.</p>
           </div>
 
-          <div class="t-step">
-            <div class="t-head"><span class="t-icon">💓</span><span class="t-num">CHAPTER 04</span></div>
-            <h3>Cardiac Biofeedback</h3>
-            <p>Explored the intersection of physiology sensors, heart-rate variability, and self-regulation — turning invisible body signals into real-time visual feedback.</p>
+          <div class="t-step" data-build>
+            <div class="t-head"><span class="t-icon">💓</span><span class="t-num" data-i18n="ch4.num">CHAPTER 04</span></div>
+            <h3 data-i18n="ch4.title">Cardiac Biofeedback</h3>
+            <p data-i18n="ch4.text">Explored the intersection of physiology sensors, heart-rate variability, and self-regulation — turning invisible body signals into real-time visual feedback.</p>
           </div>
 
-          <div class="t-step">
-            <div class="t-head"><span class="t-icon">🌿</span><span class="t-num">CHAPTER 05</span></div>
-            <h3>Clinical Practice</h3>
-            <p>Moved into day-to-day clinical work helping real humans (kept strictly separate from this creative playground).</p>
+          <div class="t-step" data-build>
+            <div class="t-head"><span class="t-icon">🌿</span><span class="t-num" data-i18n="ch5.num">CHAPTER 05</span></div>
+            <h3 data-i18n="ch5.title">Clinical Practice</h3>
+            <p data-i18n="ch5.text">Moved into day-to-day clinical work helping real humans (kept strictly separate from this creative playground).</p>
           </div>
 
-          <div class="t-step">
-            <div class="t-head"><span class="t-icon">✨</span><span class="t-num">CHAPTER 06 · NOW</span></div>
-            <h3>AI Era → SaudaLabs</h3>
-            <p>With AI lowering the wall between ideas and execution, decades of shelved concepts are finally becoming real: free open-source extensions, <strong>VELA · 10</strong>, psychology simulators, music channels, and 3D prints.</p>
+          <div class="t-step" data-build>
+            <div class="t-head"><span class="t-icon">✨</span><span class="t-num" data-i18n="ch6.num">CHAPTER 06 · NOW</span></div>
+            <h3 data-i18n="ch6.title">AI Era → SaudaLabs</h3>
+            <p data-i18n="ch6.text">With AI lowering the wall between ideas and execution, decades of shelved concepts are finally becoming real: free open-source extensions, <strong>VELA · 10</strong>, psychology simulators, music channels, and 3D prints.</p>
           </div>
         </div>
       </section>
@@ -609,57 +417,57 @@
 
     <!-- ==================== TAB 3: SUPPORT & $20+ COMMISSIONS ==================== -->
     <section id="tab-support" class="tab-panel">
-      <section class="card" data-battle-tile>
-        <div class="eyebrow">100% Free Digital Model · Voluntary Support</div>
-        <h2>Use everything for free. Pay only to support or commission custom work.</h2>
-        <p>
+      <section class="card" data-build>
+        <div class="eyebrow" data-i18n="sup.eyebrow">100% Free Digital Model · Voluntary Support</div>
+        <h2 data-i18n="sup.title">Use everything for free. Pay only to support or commission custom work.</h2>
+        <p data-i18n="sup.text">
           Every extension, audio pack, and open-source experiment I release digitally stays <strong>100% free ($0+ Pay What You Want)</strong>. If my tools saved you time — or you want me to build something custom for your channel, workflow, or study room — here's how to team up:
         </p>
 
         <div class="grid-3">
-          <div class="tier-card highlight">
-            <span class="p-pill gold" style="position:static;width:fit-content;">MOST POPULAR · MULTI-HOUR OFFER</span>
+          <div class="tier-card highlight" data-build>
+            <span class="p-pill gold is-static" data-i18n="t1.pill">MOST POPULAR · MULTI-HOUR OFFER</span>
             <div class="tier-price">$20+</div>
-            <h3>Custom Instrumental Music (1 Track OR 1–4+ Hours!)</h3>
-            <p>Zero vocals, 100% DMCA-safe (zero Content ID). Choose your genre (Bossa-Noir, Muted Brass Rain, Tape Ambient, Indie OST, Felt Piano) and request either a dedicated 48 kHz WAV + MIDI track <strong>or hours of continuous background audio</strong> for YouTube, Twitch, cafés, or study rooms.</p>
-            <div class="cta-row" style="margin-top:auto;">
-              <a class="btn btn-gold" style="flex:1;" href="https://ko-fi.com/saudalabs/commissions" target="_blank" rel="noopener">Order on Ko-fi ↗</a>
-              <a class="btn" style="flex:1;" href="https://saudalabs.gumroad.com/l/nomib" target="_blank" rel="noopener">Gumroad ↗</a>
+            <h3 data-i18n="t1.title">Custom Instrumental Music (1 Track OR 1–4+ Hours!)</h3>
+            <p data-i18n="t1.text">Zero vocals, 100% DMCA-safe (zero Content ID). Choose your genre (Bossa-Noir, Muted Brass Rain, Tape Ambient, Indie OST, Felt Piano) and request either a dedicated 48 kHz WAV + MIDI track <strong>or hours of continuous background audio</strong> for YouTube, Twitch, cafés, or study rooms.</p>
+            <div class="cta-row">
+              <a class="btn btn-gold" href="https://ko-fi.com/saudalabs/commissions" target="_blank" rel="noopener" data-i18n="t1.kofi">Order on Ko-fi ↗</a>
+              <a class="btn" href="https://saudalabs.gumroad.com/l/nomib" target="_blank" rel="noopener">Gumroad ↗</a>
             </div>
           </div>
 
-          <div class="tier-card">
-            <span class="p-pill cyan" style="position:static;width:fit-content;">OPEN-SOURCE DEVELOPMENT</span>
+          <div class="tier-card" data-build>
+            <span class="p-pill cyan is-static" data-i18n="t2.pill">OPEN-SOURCE DEVELOPMENT</span>
             <div class="tier-price">$20+</div>
-            <h3>Priority Feature Request</h3>
-            <p>Need a tweak, format, or new capability in any of the 5 free Firefox/Chromium extensions? Your feature goes to the top of the queue and ships free &amp; MIT open source for everyone.</p>
-            <div class="cta-row" style="margin-top:auto;">
-              <a class="btn btn-cyan" style="flex:1;" href="https://ko-fi.com/saudalabs/commissions" target="_blank" rel="noopener">Request on Ko-fi ↗</a>
+            <h3 data-i18n="t2.title">Priority Feature Request</h3>
+            <p data-i18n="t2.text">Need a tweak, format, or new capability in any of the 5 free Firefox/Chromium extensions? Your feature goes to the top of the queue and ships free &amp; MIT open source for everyone.</p>
+            <div class="cta-row">
+              <a class="btn btn-cyan" href="https://ko-fi.com/saudalabs/commissions" target="_blank" rel="noopener" data-i18n="t2.kofi">Request on Ko-fi ↗</a>
             </div>
           </div>
 
-          <div class="tier-card">
-            <span class="p-pill neon" style="position:static;width:fit-content;">BUILD FROM SCRATCH</span>
+          <div class="tier-card" data-build>
+            <span class="p-pill neon is-static" data-i18n="t3.pill">BUILD FROM SCRATCH</span>
             <div class="tier-price">$100+</div>
-            <h3>Custom Mini-Tool, Extension or 3D Model</h3>
-            <p>Have a specific browser utility, workflow script, or printable 3D piece in mind? Message first with your idea and let's build it together.</p>
-            <div class="cta-row" style="margin-top:auto;">
-              <a class="btn" style="flex:1;" href="https://ko-fi.com/saudalabs/commissions" target="_blank" rel="noopener">Message on Ko-fi ↗</a>
+            <h3 data-i18n="t3.title">Custom Mini-Tool, Extension or 3D Model</h3>
+            <p data-i18n="t3.text">Have a specific browser utility, workflow script, or printable 3D piece in mind? Message first with your idea and let's build it together.</p>
+            <div class="cta-row">
+              <a class="btn" href="https://ko-fi.com/saudalabs/commissions" target="_blank" rel="noopener" data-i18n="t3.kofi">Message on Ko-fi ↗</a>
             </div>
           </div>
         </div>
 
-        <div style="display:flex;flex-wrap:wrap;gap:10px;padding-top:6px;">
-          <a class="btn btn-gold" href="https://saudalabs.gumroad.com" target="_blank" rel="noopener">⬇ Grab Free $0+ WAV + MIDI Packs on Gumroad ↗</a>
-          <a class="btn" href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener">☕ Drop a Voluntary Coffee ($10+ Mood Idea) ↗</a>
+        <div class="cta-row" data-build>
+          <a class="btn btn-gold" href="https://saudalabs.gumroad.com" target="_blank" rel="noopener" data-i18n="sup.packs">⬇ Grab Free $0+ WAV + MIDI Packs on Gumroad ↗</a>
+          <a class="btn" href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener" data-i18n="sup.coffee">☕ Drop a Voluntary Coffee ($10+ Mood Idea) ↗</a>
         </div>
       </section>
     </section>
 
   </main>
 
-  <footer>
-    <div><strong>SaudaLabs</strong> — 100% Free, Local &amp; MIT Open Source · Built with curiosity</div>
+  <footer data-build>
+    <div data-i18n="foot.text"><strong>SaudaLabs</strong> — 100% Free, Local &amp; MIT Open Source · Built with curiosity</div>
     <div>
       <a href="https://github.com/saudalabs" target="_blank" rel="noopener">GitHub</a> ·
       <a href="https://saudalabs.github.io/vela10-site/" target="_blank" rel="noopener">VELA · 10</a> ·
@@ -668,15 +476,20 @@
       <a href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener">Ko-fi</a>
     </div>
   </footer>
+  </div><!-- /world -->
 
-  <script>
-    function switchTab(id) {
-      document.querySelectorAll(".tab-btn[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + id));
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  </script>
+  <dialog class="demo-dialog" id="demoDialog">
+    <header><h2></h2><button class="btn" type="button" data-i18n-label="demo.close">✕</button></header>
+    <div class="demo-slot"></div>
+  </dialog>
+
+  <!-- Order matters: sound, music, effects, words, site, toys, and then the circus. -->
+  <script src="js/audio.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/site.js"></script>
   <script src="js/card-physics.js"></script>
-  <script src="js/osu-vela.js"></script>
+  <script src="js/intro.js"></script>
 </body>
 </html>

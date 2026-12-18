@@ -1,0 +1,152 @@
+/*!
+ * SaudaLabs — shared audio
+ *
+ * One AudioContext for the whole page and zero audio files. Every sound is an
+ * oscillator or a burst of noise wearing a tiny envelope as a hat.
+ *
+ * Hello, source reader! You opened the dev tools on a website that makes people
+ * play a game before it loads. We are going to get along just fine.
+ */
+window.SaudaAudio = (() => {
+  'use strict';
+
+  const LEVEL = 0.5;
+  const MUTE_KEY = 'saudalabs_muted';
+
+  let ctx = null;
+  let bus = null;    // every sound ends up here
+  let filter = null; // low-pass on the way out; Act 2 closes it so the world sounds frozen
+  let noise = null;  // one second of white noise, recycled by every whoosh, hat and crackle
+  let muted = false;
+  try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (_) { /* private mode: stay loud */ }
+
+  /* Browsers only allow sound after a click, so the context is born on first use. */
+  function wake() {
+    const Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) return null;
+    if (!ctx) {
+      ctx = new Ctor();
+      bus = ctx.createGain();
+      bus.gain.value = muted ? 0 : LEVEL;
+      filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 20000;
+      const limiter = ctx.createDynamicsCompressor(); // seatbelt for 24 cards shattering at once
+      bus.connect(filter).connect(limiter).connect(ctx.destination);
+
+      noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const data = noise.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  }
+
+  /* Shared envelope: optional attack, then an exponential fall to silence. */
+  function envelope(t, peak, dur, attack) {
+    const amp = ctx.createGain();
+    if (attack) {
+      amp.gain.setValueAtTime(0.001, t);
+      amp.gain.linearRampToValueAtTime(peak, t + attack);
+    } else {
+      amp.gain.setValueAtTime(peak, t);
+    }
+    amp.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    return amp;
+  }
+
+  /* Pitched sound. `f` is [start, [freq, seconds], …]; `t` is absolute context time. */
+  function blip({ type = 'sine', f, g, d, t = ctx.currentTime, attack = 0, out = bus }) {
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    osc.frequency.setValueAtTime(f[0], t);
+    for (let i = 1; i < f.length; i++) osc.frequency.exponentialRampToValueAtTime(f[i][0], t + f[i][1]);
+    osc.connect(envelope(t, g, d, attack)).connect(out);
+    osc.start(t);
+    osc.stop(t + d + 0.02);
+  }
+
+  /* Unpitched sound: the same idea, but with filtered noise. */
+  function hiss({ type = 'bandpass', f, q = 1, g, d, t = ctx.currentTime, attack = 0, out = bus }) {
+    const src = ctx.createBufferSource();
+    const band = ctx.createBiquadFilter();
+    src.buffer = noise;
+    src.loop = true;
+    band.type = type;
+    band.Q.value = q;
+    band.frequency.setValueAtTime(f[0], t);
+    for (let i = 1; i < f.length; i++) band.frequency.exponentialRampToValueAtTime(f[i][0], t + f[i][1]);
+    src.connect(band).connect(envelope(t, g, d, attack)).connect(out);
+    src.start(t, Math.random() * 0.5);
+    src.stop(t + d + 0.02);
+  }
+
+  const recipes = {
+    burn(now) {
+      hiss({ f: [520, [1450, 0.16], [280, 0.42]], q: 1.4, g: 0.36, d: 0.44, attack: 0.04, t: now });
+      for (let i = 0; i < 6; i++) {
+        hiss({ type: 'highpass', f: [1900 + Math.random() * 2200], g: 0.24, d: 0.034, t: now + 0.03 + i * 0.052 + Math.random() * 0.025 });
+      }
+    },
+    /* A burn played backwards: the roar swells, then a stone lands. */
+    ignite(now) {
+      hiss({ f: [260, [1500, 0.34]], q: 1.2, g: 0.2, d: 0.42, attack: 0.3, t: now });
+      blip({ f: [120, [46, 0.12]], g: 0.4, d: 0.2, t: now + 0.34 });
+    },
+    freeze(now) {
+      [1760, 2349, 3136].forEach((f, i) => blip({ f: [f, [f * 1.12, 0.14]], g: 0.14, d: 0.22, t: now + i * 0.025 }));
+      const crack = now + 0.155;
+      hiss({ type: 'highpass', f: [3200], g: 0.4, d: 0.24, t: crack });
+      [2637, 3520, 4186, 2960].forEach((f, i) => blip({ type: 'triangle', f: [f, [f * 0.78, 0.14]], g: 0.12, d: 0.15, t: crack + i * 0.024 }));
+    },
+    sling(now) {
+      blip({ type: 'triangle', f: [160, [480, 0.11], [110, 0.3]], g: 0.32, d: 0.32, t: now });
+      hiss({ f: [400, [2000, 0.18]], g: 0.28, d: 0.22, t: now });
+    },
+    snap(now) { blip({ type: 'triangle', f: [210, [130, 0.1]], g: 0.14, d: 0.11, t: now }); },
+    restore(now) { [440, 554.37, 659.25].forEach((f, i) => blip({ f: [f], g: 0.12, d: 0.22, t: now + i * 0.045 })); },
+    hit(now, combo = 0) {
+      const base = 520 + Math.min(420, combo * 14);
+      blip({ f: [base, [base * 1.4, 0.07]], g: 0.3, d: 0.1, t: now });
+      hiss({ type: 'highpass', f: [2600], g: 0.2, d: 0.04, t: now });
+    },
+    hammer(now, n = 0) {
+      blip({ type: 'square', f: [1180 + n * 90, [760, 0.05]], g: 0.1, d: 0.08, t: now });
+      hiss({ type: 'highpass', f: [4200], g: 0.16, d: 0.05, t: now });
+    },
+    zap(now) { blip({ type: 'sawtooth', f: [940, [190, 0.19]], g: 0.16, d: 0.2, t: now }); },
+    bonk(now) { blip({ type: 'triangle', f: [330, [120, 0.14]], g: 0.4, d: 0.18, t: now }); },
+    dodge(now) { blip({ f: [420, [900, 0.09]], g: 0.12, d: 0.11, t: now }); },
+    /* Sad trombone. Four notes of pure disappointment. */
+    lame(now) {
+      [233.08, 220, 207.65].forEach((f, i) => blip({ type: 'sawtooth', f: [f, [f * 0.985, 0.26]], g: 0.2, d: 0.34, t: now + i * 0.32, attack: 0.04 }));
+      blip({ type: 'sawtooth', f: [196, [191, 0.3], [199, 0.45], [189, 0.6], [150, 1.1]], g: 0.24, d: 1.2, t: now + 0.96, attack: 0.05 });
+    }
+  };
+
+  /* sfx.burn(), sfx.hit(combo)… each one wakes the context and respects mute. */
+  const sfx = {};
+  for (const name of Object.keys(recipes)) {
+    sfx[name] = arg => { if (!muted && wake()) recipes[name](ctx.currentTime, arg); };
+  }
+
+  function setMuted(value) {
+    muted = Boolean(value);
+    try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (_) { /* fine, forget it */ }
+    if (ctx) bus.gain.setTargetAtTime(muted ? 0 : LEVEL, ctx.currentTime, 0.02);
+  }
+
+  return {
+    wake,
+    blip,
+    hiss,
+    sfx,
+    setMuted,
+    isMuted: () => muted,
+    now: () => (ctx ? ctx.currentTime : 0),
+    bus: () => bus,
+    context: () => ctx,
+    /* 20000 Hz = wide open, 400 Hz = the neighbours' party heard through a glacier */
+    setFilter(freq, t) { if (ctx) filter.frequency.setTargetAtTime(freq, t || ctx.currentTime, 0.06); }
+  };
+})();

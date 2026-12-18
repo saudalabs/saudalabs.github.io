@@ -1,0 +1,159 @@
+/* =====================================================================
+   SaudaLabs — intro.css
+   The gate ("play game to unlock website") and the stage where it happens.
+   If this page looks like a 2009 download button, then it is working.
+   ===================================================================== */
+
+/* ---------- gate ---------- */
+
+#gate { display: none; }
+html.gated { overflow: hidden; }
+html.gated #world { visibility: hidden; }
+html.gated #gate {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(100px, 19vh, 170px);
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #2b1c52, #0c0a18 62%);
+  color: #fff;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+}
+.gate-lang { position: absolute; top: 14px; right: 16px; padding: 6px 12px; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 999px; background: none; color: #fff; font-weight: 700; cursor: pointer; }
+
+.gate-center { position: relative; display: grid; place-items: center; }
+.gate-play {
+  position: relative;
+  z-index: 2;
+  max-width: min(620px, 84vw);
+  margin: 0;
+  padding: 22px 38px 18px;
+  border: 5px solid #fff;
+  border-radius: 24px;
+  background: linear-gradient(#fff3a8, #ffd02e 45%, #ff9c1a);
+  color: #3a1500;
+  cursor: pointer;
+  box-shadow: 0 0 0 6px #ff3d2e, 0 10px 0 6px #a81d10, 0 0 80px 18px rgba(255, 190, 40, 0.65);
+  animation: gatePulse 0.469s ease-in-out infinite alternate; /* 128 BPM. Even the button practises. */
+}
+.gate-play b { display: block; font: 900 clamp(1.5rem, 4.6vw, 2.9rem)/1.04 Impact, "Arial Black", system-ui, sans-serif; letter-spacing: 0.01em; text-wrap: balance; }
+.gate-play small { display: block; margin-top: 7px; font-size: clamp(0.95rem, 2vw, 1.15rem); font-weight: 700; }
+.gate-play::after { /* the shine that sells it */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.85) 50%, transparent 58%) 160% 0 / 260% 100% no-repeat;
+  animation: gateShine 1.9s linear infinite;
+}
+.gate-play:hover { filter: brightness(1.08); }
+.gate-halo { position: absolute; width: 150%; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 220, 110, 0.2) 0 9deg, transparent 9deg 20deg); mask: radial-gradient(closest-side, #000 30%, transparent); animation: gateSpin 16s linear infinite; }
+@keyframes gatePulse { from { transform: scale(1); } to { transform: scale(1.045); } }
+@keyframes gateShine { from { background-position: 160% 0; } to { background-position: -60% 0; } }
+@keyframes gateSpin { to { transform: rotate(1turn); } }
+
+.gate-arrows i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(48px, 8vw, 86px);
+  height: clamp(30px, 5vw, 52px);
+  margin: -26px 0 0 -43px;
+  transform: translate(calc(var(--x) * clamp(170px, 34vw, 450px)), calc(var(--y) * clamp(150px, 25vh, 215px))) rotate(var(--turn));
+  transition: transform 0.9s cubic-bezier(0.5, 0, 0.9, 0.5), opacity 0.9s;
+}
+.gate-arrows i::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 86 52'%3E%3Cpath d='M4 17h42V4l36 22-36 22V35H4z' fill='%23ff2d1f' stroke='%23fff' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: gatePoke 0.469s ease-in-out var(--wait) infinite alternate;
+}
+@keyframes gatePoke { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
+.gate-sticker { position: absolute; z-index: 3; pointer-events: none; padding: 4px 11px; border: 2px solid #fff; border-radius: 6px; background: #ff2d1f; color: #fff; font-weight: 800; font-size: clamp(0.8rem, 1.6vw, 1.05rem); white-space: nowrap; transform: rotate(var(--tilt)); }
+.gate-sticker:nth-of-type(1) { --tilt: -11deg; left: -5%; top: -13%; }
+.gate-sticker:nth-of-type(2) { --tilt: 8deg; right: -4%; top: -14%; background: #1667ff; }
+.gate-sticker:nth-of-type(3) { --tilt: -6deg; right: -5%; bottom: -15%; background: #0b7a3d; }
+.gate-sticker:nth-of-type(4) { --tilt: 7deg; left: -4%; bottom: -14%; background: #7a2bd6; }
+
+.gate-skip { z-index: 4; padding: 11px 18px; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 10px; background: #1b1730; color: #d5d0e6; font-size: 15px; cursor: pointer; transition: transform 0.17s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.gate-skip.tired { animation: gatePant 0.6s ease-in-out infinite alternate; border-color: #ffd02e; color: #fff; }
+@keyframes gatePant { to { letter-spacing: 0.02em; } }
+
+/* The walk of shame */
+.lame-card { display: none; position: absolute; inset: 0; z-index: 10; place-content: center; text-align: center; background: rgba(12, 10, 24, 0.82); }
+#gate.lame .lame-card { display: grid; }
+#gate.lame .gate-arrows i { transform: translate(calc(var(--x) * 34vw), 90vh) rotate(90deg); opacity: 0.3; }
+#gate.lame .gate-play { animation: none; filter: grayscale(1) brightness(0.6); }
+.lame-card b { font: 900 clamp(4rem, 17vw, 12rem)/1 Impact, "Arial Black", sans-serif; color: #fff; -webkit-text-stroke: 4px #000; paint-order: stroke fill; transform: rotate(-7deg); animation: lameStamp 0.34s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.lame-card span { margin-top: 18px; font-size: clamp(1rem, 2.4vw, 1.4rem); }
+@keyframes lameStamp { from { transform: rotate(14deg) scale(3.4); opacity: 0; } }
+
+/* ---------- stage ---------- */
+
+html.playing { overflow: hidden; }
+html.playing #world { height: auto; transform-origin: 50% 0; transition: transform 0.62s cubic-bezier(0.3, 0.8, 0.3, 1); will-change: transform; }
+html.playing .topbar { position: relative; }
+
+#stage { position: fixed; inset: 0; z-index: 90; font-family: "Space Grotesk", system-ui, sans-serif; pointer-events: none; }
+#stage::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s; background: radial-gradient(ellipse at center, transparent 42%, rgba(150, 226, 255, 0.75)); }
+html.frozen #stage::before { opacity: 1; }
+
+.hud { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 16px; background: rgba(9, 11, 24, 0.88); color: #f4f7ff; pointer-events: auto; }
+.hud-acts { display: flex; gap: 8px; font-size: 17px; }
+.hud-acts span { opacity: 0.32; filter: grayscale(1); transition: 0.3s; }
+#stage[data-act="1"] .hud-acts span:nth-child(1),
+#stage[data-act="2"] .hud-acts span:nth-child(2),
+#stage[data-act="3"] .hud-acts span:nth-child(3) { opacity: 1; filter: none; transform: scale(1.3); }
+.hud-clock { font-size: 14.5px; }
+.hud-clock b { font-variant-numeric: tabular-nums; color: #ffd66b; }
+.hud button { padding: 6px 11px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 8px; background: #1a1f38; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+.fields { position: absolute; left: 0; right: 0; bottom: 16px; display: flex; justify-content: center; gap: 0; padding: 0 16px; transition: gap 0.5s; }
+.field { display: flex; flex-direction: column; width: min(520px, 46vw); height: min(378px, 47vh); border: 2px solid rgba(255, 255, 255, 0.75); border-radius: 16px; background: rgba(10, 12, 28, 0.62); color: #fff; overflow: hidden; pointer-events: auto; transition: width 0.5s, opacity 0.5s, border-width 0.5s; }
+.field header { display: flex; align-items: center; gap: 9px; padding: 7px 13px; background: rgba(8, 10, 22, 0.8); font-size: 13.5px; white-space: nowrap; }
+.field header b { font-size: 15px; }
+.field header i { margin-left: auto; font-style: normal; opacity: 0.9; overflow: hidden; text-overflow: ellipsis; }
+.field header img { width: 26px; height: 26px; border-radius: 7px; object-fit: cover; }
+.field-play { flex: 1; min-height: 0; }
+#fieldYou { cursor: crosshair; touch-action: none; outline-offset: 4px; }
+#youCombo { margin-left: auto; color: #ffd66b; font-variant-numeric: tabular-nums; }
+
+/* Her half: faded, hatched and with a "no" cursor. Subtle as a brick. */
+#fieldVela { position: relative; width: 0; opacity: 0; border-width: 0; border-style: dashed; border-color: rgba(127, 233, 255, 0.7); cursor: not-allowed; background: repeating-linear-gradient(45deg, rgba(127, 233, 255, 0.09) 0 10px, transparent 10px 22px), rgba(10, 12, 28, 0.42); }
+#stage.duel .fields { gap: 26px; }
+#stage.duel #fieldVela { width: min(400px, 36vw); opacity: 0.8; border-width: 2px; }
+
+#velaSays { position: absolute; right: max(16px, calc(50vw - 460px)); bottom: calc(min(378px, 47vh) + 28px); max-width: min(340px, 76vw); margin: 0; padding: 10px 15px; border-radius: 14px 14px 3px 14px; background: #fff; color: #171a26; font-size: 15.5px; font-weight: 600; opacity: 0; transform: translateY(10px) scale(0.94); transition: 0.22s; }
+#velaSays.show { opacity: 1; transform: none; }
+
+#bigText { position: absolute; left: 0; right: 0; top: 21vh; display: grid; justify-items: center; gap: 8px; opacity: 0; text-align: center; padding: 0 16px; }
+#bigText strong { padding: 2px 24px; border-radius: 10px; background: rgba(9, 11, 24, 0.86); color: #fff; font-family: var(--display); font-size: clamp(2.1rem, 6vw, 4.4rem); font-weight: 700; line-height: 1.15; }
+#bigText span { padding: 5px 15px; border-radius: 8px; background: rgba(9, 11, 24, 0.86); color: #fff; font-size: clamp(0.98rem, 1.8vw, 1.2rem); }
+#bigText.show { animation: bigText calc(var(--stay) + 0.6s) ease both; }
+@keyframes bigText { 0% { opacity: 0; transform: scale(1.5); } 12%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-26px); } }
+
+/* ---------- the end panel ---------- */
+
+#endPanel { position: fixed; left: 50%; bottom: 22px; z-index: 120; width: min(600px, 94vw); transform: translateX(-50%); padding: 20px 22px; border: 2px solid var(--cyan); border-radius: 14px; background: var(--surface); color: var(--text); text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55); animation: endIn 0.4s cubic-bezier(0.2, 1.3, 0.4, 1); }
+@keyframes endIn { from { opacity: 0; transform: translate(-50%, 40px); } }
+#endPanel h2 { font-size: clamp(1.4rem, 4vw, 2rem); }
+#endPanel p { margin-top: 5px; }
+.end-looks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 14px 0; }
+.end-looks .btn[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--gold); }
+
+@media (max-width: 760px) {
+  .fields { flex-direction: column-reverse; align-items: center; bottom: 10px; }
+  .field { width: 94vw; height: 40vh; }
+  #fieldVela { width: 62vw; height: 0; }
+  #stage.duel .fields { gap: 8px; }
+  #stage.duel #fieldYou { height: 36vh; }
+  #stage.duel #fieldVela { width: 62vw; height: 17vh; }
+  .field header i { font-size: 11.5px; }
+  #velaSays { bottom: 57vh; right: 16px; }
+  .gate-play { padding: 18px 20px 14px; }
+}
