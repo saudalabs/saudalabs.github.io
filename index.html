@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SaudaLabs — Independent Creative &amp; Privacy-First Software Studio</title>
+  <meta name="description" content="100% Free, Local, Zero-Tracking & Open Source tools and creative worlds by SaudaLabs. Home of Own Your Data browser extensions and VELA · 10." />
+  <meta property="og:title" content="SaudaLabs — Free Local Tools &amp; Creative Worlds" />
+  <meta property="og:description" content="100% Free, Local, Zero-Tracking & Open Source — Pay only to support voluntarily or commission custom work." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://saudalabs.github.io/" />
+  <link rel="icon" type="image/png" href="img/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-elevated: #0d1424;
+      --bg-card: rgba(15, 23, 42, 0.72);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-gold: rgba(245, 185, 91, 0.38);
+      --border-cyan: rgba(34, 211, 238, 0.38);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --gold: #f5b95b;
+      --gold-soft: rgba(245, 185, 91, 0.12);
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(34, 211, 238, 0.12);
+      --emerald: #34d399;
+      --radius: 16px;
+      --max-w: 1140px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 18% 0%, rgba(245, 185, 91, 0.09), transparent 60%),
+        radial-gradient(ellipse 70% 45% at 85% 12%, rgba(34, 211, 238, 0.09), transparent 60%),
+        linear-gradient(180deg, rgba(7, 11, 20, 0) 0%, #05080f 100%);
+      color: var(--text);
+      font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Subtle technical grid backdrop */
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at 50% 20%, black 25%, transparent 80%);
+    }
+
+    /* Top Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 11, 20, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 68px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      font-size: 1.05rem;
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border-gold);
+      object-fit: cover;
+    }
+    .brand-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--cyan);
+      background: var(--cyan-soft);
+      border: 1px solid var(--border-cyan);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text);
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+      cursor: pointer;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(241, 245, 249, 0.35);
+      background: rgba(30, 41, 59, 0.9);
+    }
+    .btn-sm { padding: 8px 13px; font-size: 0.83rem; border-radius: 8px; }
+    .btn-gold {
+      background: linear-gradient(135deg, #f5b95b, #d9932e);
+      color: #070b14;
+      border-color: transparent;
+      box-shadow: 0 8px 26px rgba(245, 185, 91, 0.22);
+    }
+    .btn-gold:hover {
+      background: linear-gradient(135deg, #f8c673, #e5a13b);
+      color: #070b14;
+      border-color: transparent;
+    }
+    .btn-cyan {
+      background: rgba(34, 211, 238, 0.12);
+      border-color: var(--border-cyan);
+      color: #a5f3fc;
+    }
+    .btn-cyan:hover {
+      background: rgba(34, 211, 238, 0.22);
+      border-color: var(--cyan);
+      color: #ffffff;
+    }
+
+    /* Typography helpers */
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .serif { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+    .eyebrow-cyan { color: var(--cyan); }
+
+    section { padding: 76px 0; }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 36px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(1.9rem, 3.4vw, 2.65rem);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+    }
+    .section-head p {
+      margin: 10px 0 0;
+      color: var(--text-muted);
+      max-width: 640px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 60px;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .hero h1 {
+      margin: 0 0 18px;
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      line-height: 1.04;
+      letter-spacing: -0.025em;
+    }
+    .hero h1 .serif-accent {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--gold);
+    }
+    .hero-lead {
+      font-size: clamp(1.06rem, 1.8vw, 1.24rem);
+      color: #cbd5e1;
+      max-width: 640px;
+      margin: 0 0 28px;
+    }
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.77rem;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.7);
+      color: #cbd5e1;
+    }
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    .hero-emblem-card {
+      position: relative;
+      background: radial-gradient(circle at 50% 35%, rgba(245, 185, 91, 0.14), rgba(13, 20, 36, 0.92) 70%);
+      border: 1px solid var(--border-gold);
+      border-radius: 24px;
+      padding: 28px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .hero-emblem-card img {
+      width: 100%;
+      max-width: 260px;
+      margin: 0 auto 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .hero-emblem-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Cards & Grids */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .card:hover {
+      border-color: rgba(148, 163, 184, 0.36);
+      transform: translateY(-2px);
+    }
+    .card-featured {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.08), rgba(15, 23, 42, 0.88) 55%, rgba(245, 185, 91, 0.08));
+      border-color: var(--border-cyan);
+      margin-bottom: 24px;
+    }
+    .card-featured-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .card h3 {
+      margin: 0;
+      font-size: 1.18rem;
+      line-height: 1.3;
+    }
+    .card p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.85);
+    }
+    .badge-gold {
+      color: var(--gold);
+      border-color: var(--border-gold);
+      background: var(--gold-soft);
+    }
+    .badge-cyan {
+      color: #67e8f9;
+      border-color: var(--border-cyan);
+      background: var(--cyan-soft);
+    }
+    .badge-green {
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.35);
+      background: rgba(52, 211, 153, 0.1);
+    }
+    .card-actions {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .card-actions .btn { flex: 1 1 auto; }
+
+    /* VELA Showcase */
+    .vela-showcase {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      border: 1px solid var(--border-gold);
+      background:
+        radial-gradient(circle at 88% 18%, rgba(245, 185, 91, 0.18), transparent 48%),
+        radial-gradient(circle at 12% 88%, rgba(34, 211, 238, 0.12), transparent 50%),
+        linear-gradient(145deg, #0c1322, #070b14);
+      padding: 40px;
+    }
+    .vela-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .vela-panel {
+      background: rgba(7, 11, 20, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .vela-pack-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.65);
+      transition: border-color 0.15s ease;
+    }
+    .vela-pack-item:hover { border-color: var(--border-gold); }
+
+    /* Commissions & Support */
+    .commission-hero {
+      border-color: var(--border-gold);
+      background: linear-gradient(145deg, rgba(245, 185, 91, 0.13), rgba(15, 23, 42, 0.85) 60%);
+    }
+    .price-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    /* Roadmap */
+    .roadmap-item {
+      border-left: 2px solid var(--border-cyan);
+      padding-left: 18px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 42px 0 56px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+    .footer-links a:hover { color: var(--gold); }
+
+    @media (max-width: 960px) {
+      .hero-grid, .vela-grid, .grid-3 { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .vela-showcase { padding: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <header>
+    <div class="container nav">
+      <a href="#top" class="brand">
+        <img src="img/favicon.png" alt="SaudaLabs Emblem" />
+        <span>SaudaLabs</span>
+        <span class="brand-tag">INDIE STUDIO</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#tools">Free Tools</a>
+        <a href="#vela10">VELA · 10</a>
+        <a href="#commissions">Commissions</a>
+        <a href="#roadmap">Lab Roadmap</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-sm" href="https://github.com/saudalabs" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-sm btn-gold" href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener">Ko-fi</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 1. HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">✦ Independent Software &amp; Creative Lab</div>
+          <h1>
+            Own your data.<br />
+            <span class="serif-accent">Create without noise.</span>
+          </h1>
+          <p class="hero-lead">
+            <strong>100% Free, Local, Zero-Tracking &amp; Open Source</strong> — Pay only to support voluntarily or commission custom work.
+            SaudaLabs is the umbrella indie studio behind privacy-first browser utilities and creative worlds like <strong>VELA · 10</strong>.
+          </p>
+          <div class="hero-ctas">
+            <a class="btn btn-gold" href="#tools">↓ Explore Free Tools</a>
+            <a class="btn btn-cyan" href="https://saudalabs.github.io/vela10-site/" target="_blank" rel="noopener">✦ Visit VELA · 10</a>
+            <a class="btn" href="https://github.com/saudalabs" target="_blank" rel="noopener">⌘ GitHub Org</a>
+            <a class="btn" href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener">☕ Ko-fi</a>
+          </div>
+          <div class="trust-strip">
+            <span class="pill"><span class="pill-dot"></span> 100% Local Execution</span>
+            <span class="pill">Zero Telemetry / Zero Servers</span>
+            <span class="pill">MIT Open Source</span>
+            <span class="pill">No Paywalls</span>
+          </div>
+        </div>
+
+        <aside class="hero-emblem-card" aria-label="SaudaLabs Studio Identity">
+          <img src="img/logo.png" alt="SaudaLabs Official Studio Logo" />
+          <p style="margin:0 0 14px; font-size:0.92rem; color:#cbd5e1;">
+            Antique craft meets open-source local tooling — built for people who want control over their browser, exports, and creative soundscapes.
+          </p>
+          <div class="hero-emblem-meta">
+            <span>LICENSE: MIT</span>
+            <span>TRACKERS: 0</span>
+            <span>STACK: LOCAL-FIRST</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 2. FREE PRIVACY-FIRST BROWSER EXTENSIONS -->
+    <section id="tools">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow eyebrow-cyan">01 · MIT Open Source Browser Tools</div>
+            <h2>Free Privacy-First Browser Extensions</h2>
+            <p>
+              Zero external servers, zero analytics, zero accounts, zero paywalls. Every line runs locally inside your browser — inspect the full source code on GitHub.
+            </p>
+          </div>
+          <a class="btn btn-sm" href="https://github.com/saudalabs" target="_blank" rel="noopener">All Repositories ↗</a>
+        </div>
+
+        <!-- Modular Chromium Toolkit Highlight -->
+        <article class="card card-featured">
+          <div class="card-featured-inner">
+            <div style="max-width: 720px;">
+              <div class="badge-row" style="margin-bottom: 10px;">
+                <span class="badge badge-cyan">CHROMIUM MV3</span>
+                <span class="badge badge-green">5-IN-1 MODULAR</span>
+                <span class="badge">OPTIONAL PERMISSIONS</span>
+              </div>
+              <h3 style="font-size: 1.45rem; margin-bottom: 8px;">Own Your Data — Modular Toolkit (Chromium MV3)</h3>
+              <p>
+                One lightweight extension for Chrome, Brave, Edge, Arc, and Vivaldi that bundles all 5 SaudaLabs utilities behind clean <strong>ON / OFF switches</strong>. Uses <code>optional_host_permissions</code> so you only grant site access to the exact modules you enable.
+              </p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <a class="btn btn-cyan" href="https://github.com/saudalabs/own-your-data-toolkit" target="_blank" rel="noopener">GitHub Source (MV3) ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5 Firefox Add-ons -->
+        <div class="grid-3">
+          <article class="card">
+            <div class="badge-row">
+              <span class="badge badge-gold">FIREFOX AMO</span>
+              <span class="badge badge-green">MIT</span>
+            </div>
+            <h3>Full Page Capture – PNG, JPG &amp; PDF</h3>
+            <p>
+              Scroll-stitch full web pages into crisp PNG, JPG, or multi-page A4 PDF — with an offline editor for blur/pixelate redactions, highlights, arrows, and cropping.
+            </p>
+            <div class="card-actions">
+              <a class="btn btn-sm btn-gold" href="https://addons.mozilla.org/en-US/firefox/addon/full-page-capture-png-jpg-pdf/" target="_blank" rel="noopener">Firefox Add-ons ↗</a>
+              <a class="btn btn-sm" href="https://github.com/saudalabs/full-page-capture" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="badge-row">
+              <span class="badge badge-gold">FIREFOX AMO</span>
+              <span class="badge badge-green">MIT</span>
+            </div>
+            <h3>AI Chat Exporter – ChatGPT, Claude &amp; Gemini</h3>
+            <p>
+              Save and export your AI conversations cleanly to Markdown, JSON, or printable HTML directly from your browser tab without touching any cloud converter.
+            </p>
+            <div class="card-actions">
+              <a class="btn btn-sm btn-gold" href="https://addons.mozilla.org/en-US/firefox/addon/ai-chat-exporter-saudalabs/" target="_blank" rel="noopener">Firefox Add-ons ↗</a>
+              <a class="btn btn-sm" href="https://github.com/saudalabs/ai-chat-exporter" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="badge-row">
+              <span class="badge badge-gold">FIREFOX AMO</span>
+              <span class="badge badge-green">MIT</span>
+            </div>
+            <h3>YouTube Transcript Exporter – Copy &amp; SRT</h3>
+            <p>
+              One-click copy or download of YouTube transcripts as clean plain text, timestamped notes, or standard <code>.srt</code> subtitle files — 100% locally.
+            </p>
+            <div class="card-actions">
+              <a class="btn btn-sm btn-gold" href="https://addons.mozilla.org/en-US/firefox/addon/youtube-transcript-exporter/" target="_blank" rel="noopener">Firefox Add-ons ↗</a>
+              <a class="btn btn-sm" href="https://github.com/saudalabs/youtube-transcript-exporter" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="badge-row">
+              <span class="badge badge-gold">FIREFOX AMO</span>
+              <span class="badge badge-green">MIT</span>
+            </div>
+            <h3>Bookmarks Search &amp; Export for X (Twitter)</h3>
+            <p>
+              Index, filter, search, and export your saved X/Twitter bookmarks into structured local files so your research never vanishes behind feed changes.
+            </p>
+            <div class="card-actions">
+              <a class="btn btn-sm btn-gold" href="https://addons.mozilla.org/en-US/firefox/addon/x-bookmarks-search-export/" target="_blank" rel="noopener">Firefox Add-ons ↗</a>
+              <a class="btn btn-sm" href="https://github.com/saudalabs/x-bookmarks-search-export" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="badge-row">
+              <span class="badge badge-gold">FIREFOX AMO</span>
+              <span class="badge badge-green">MIT</span>
+            </div>
+            <h3>Top Posts for Instagram – Sort &amp; Search</h3>
+            <p>
+              Sort profile grids by likes or comments, search captions locally, and open top-performing posts fast without third-party scrapers or logins.
+            </p>
+            <div class="card-actions">
+              <a class="btn btn-sm btn-gold" href="https://addons.mozilla.org/en-US/firefox/addon/top-posts-for-instagram/" target="_blank" rel="noopener">Firefox Add-ons ↗</a>
+              <a class="btn btn-sm" href="https://github.com/saudalabs/top-posts-for-instagram" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </article>
+
+          <article class="card" style="border-style:dashed;">
+            <div class="badge-row">
+              <span class="badge badge-cyan">OPEN SOURCE PHILOSOPHY</span>
+            </div>
+            <h3>Why Zero Servers Matters</h3>
+            <p>
+              Your bookmarks, AI prompts, transcripts, and screenshots belong on your machine. SaudaLabs tools never phone home, never inject ads, and never lock core features behind subscriptions.
+            </p>
+            <div class="card-actions">
+              <a class="btn btn-sm btn-cyan" href="https://github.com/saudalabs" target="_blank" rel="noopener">Inspect Code on GitHub ↗</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. FEATURED CREATIVE WORLD — VELA · 10 -->
+    <section id="vela10">
+      <div class="container">
+        <div class="vela-showcase">
+          <div class="vela-grid">
+            <div>
+              <div class="eyebrow">02 · Featured Creative World inside SaudaLabs</div>
+              <h2 style="margin:0 0 14px; font-size: clamp(2rem, 3.8vw, 2.9rem); line-height:1.08;">
+                VELA · 10 <span class="serif" style="color:var(--gold); font-style:italic;">✦ Atmospheric Instrumental Radio</span>
+              </h2>
+              <p style="margin:0 0 22px; color:#cbd5e1; max-width:580px;">
+                VELA · 10 is SaudaLabs’ flagship audio-visual project: long-form instrumental focus &amp; deep-work sessions, lore, interactive web experiences, and free <strong>$0+ WAV + MIDI</strong> packs safe for YouTube, Twitch, podcasts, and indie games.
+              </p>
+              <div style="display:flex; flex-wrap:wrap; gap:12px;">
+                <a class="btn btn-gold" href="https://saudalabs.github.io/vela10-site/" target="_blank" rel="noopener">✦ Open VELA · 10 Interactive Site ↗</a>
+                <a class="btn btn-cyan" href="https://www.youtube.com/@vela10radio" target="_blank" rel="noopener">▶ YouTube Radio (@vela10radio) ↗</a>
+                <a class="btn" href="https://saudalabs.gumroad.com" target="_blank" rel="noopener">⬇ All Gumroad Packs ($0+) ↗</a>
+              </div>
+            </div>
+
+            <div class="vela-panel">
+              <div class="mono" style="font-size:0.78rem; color:var(--gold); letter-spacing:0.06em;">FREE $0+ WAV + MIDI RELEASES</div>
+              <a class="vela-pack-item" href="https://saudalabs.gumroad.com/l/mhgexl" target="_blank" rel="noopener">
+                <div>
+                  <strong style="display:block; font-size:0.95rem;">VELA · 10 — WAV + MIDI Pack 01</strong>
+                  <span style="font-size:0.8rem; color:var(--text-muted);">DMCA-safe stems &amp; loops · Pay What You Want</span>
+                </div>
+                <span class="badge badge-green">$0+ ↗</span>
+              </a>
+              <a class="vela-pack-item" href="https://saudalabs.gumroad.com/l/mwenvg" target="_blank" rel="noopener">
+                <div>
+                  <strong style="display:block; font-size:0.95rem;">VELA · 10 — WAV + MIDI Pack 02</strong>
+                  <span style="font-size:0.8rem; color:var(--text-muted);">Ambient &amp; focus instrumentals · Free download</span>
+                </div>
+                <span class="badge badge-green">$0+ ↗</span>
+              </a>
+              <a class="vela-pack-item" href="https://www.youtube.com/@vela10radio" target="_blank" rel="noopener">
+                <div>
+                  <strong style="display:block; font-size:0.95rem;">2-Hour Premiere Radio Stream</strong>
+                  <span style="font-size:0.8rem; color:var(--text-muted);">Zero vocals · Built for coding, reading &amp; streams</span>
+                </div>
+                <span class="badge badge-cyan">LIVE ↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. VOLUNTARY SUPPORT & CUSTOM COMMISSIONS -->
+    <section id="commissions">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">03 · Voluntary Support &amp; Custom Commissions ($10+ to $100+)</div>
+            <h2>Support the Lab or Commission Custom Work</h2>
+            <p>
+              Everything published by SaudaLabs stays 100% free. If our tools or soundscapes saved you hours — or you want something bespoke built for your stream, channel, or workflow — you can back us directly.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:22px;">
+          <!-- Killer Custom Music Offer -->
+          <article class="card commission-hero" style="grid-column: span 2;">
+            <div class="card-featured-inner">
+              <div style="max-width:700px;">
+                <div class="badge-row" style="margin-bottom:10px;">
+                  <span class="badge badge-gold">FLAGSHIP COMMISSION</span>
+                  <span class="badge badge-green">ZERO VOCALS · DMCA-SAFE</span>
+                  <span class="badge">WAV + LOOP / FULL SESSION</span>
+                </div>
+                <h3 style="font-size:1.5rem; margin-bottom:8px;">
+                  Custom Instrumental Music — 1 Track OR 1–4+ Hour Continuous Session
+                </h3>
+                <p>
+                  Tailored mood, tempo, and instrumentation for YouTubers, Twitch streamers, podcasters, study channels, and indie game devs. Zero vocals, clean licensing, DMCA-safe, delivered ready to drop into your timeline or stream.
+                </p>
+              </div>
+              <div style="display:flex; flex-direction:column; align-items:flex-start; gap:10px; min-width:250px;">
+                <div class="price-tag">$20+ <span style="font-size:0.85rem; color:var(--text-muted); font-weight:400;">starting tier</span></div>
+                <div style="display:flex; flex-wrap:wrap; gap:10px; width:100%;">
+                  <a class="btn btn-gold" style="flex:1;" href="https://ko-fi.com/saudalabs/commissions" target="_blank" rel="noopener">Commission on Ko-fi ↗</a>
+                  <a class="btn btn-cyan" style="flex:1;" href="https://saudalabs.gumroad.com/l/nomib" target="_blank" rel="noopener">Order on Gumroad ↗</a>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <div class="badge-row">
+              <span class="badge badge-gold">$10+</span>
+              <span class="badge">CREATIVE</span>
+            </div>
+            <h3>Mood / Song Idea for VELA · 10</h3>
+            <p>
+              Pitch a vibe, scene, aesthetic, or rhythm prompt to inspire an upcoming VELA · 10 track or long-form radio session — credited in the release notes if you’d like.
+            </p>
+            <div class="card-actions">
+              <a class="btn btn-sm btn-gold" href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener">Send Idea on Ko-fi ↗</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="badge-row">
+              <span class="badge badge-cyan">$20+</span>
+              <span class="badge">OPEN SOURCE</span>
+            </div>
+            <h3>Priority Open-Source Feature Request</h3>
+            <p>
+              Need a specific export format, filter, keyboard shortcut, or site support inside one of the free SaudaLabs extensions? Bump it straight to the top of the dev queue.
+            </p>
+            <div class="card-actions">
+              <a class="btn btn-sm btn-cyan" href="https://ko-fi.com/saudalabs/commissions" target="_blank" rel="noopener">Prioritize Feature ↗</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="badge-row">
+              <span class="badge badge-gold">$100+</span>
+              <span class="badge">BESPOKE BUILD</span>
+            </div>
+            <h3>Custom Mini-Tool / Extension / 3D Model</h3>
+            <p>
+              Commission a dedicated local browser extension, Python/web utility, or custom 3D printable model tailored to your exact workflow or creative project.
+            </p>
+            <div class="card-actions">
+              <a class="btn btn-sm" href="https://ko-fi.com/saudalabs/commissions" target="_blank" rel="noopener">Book on Ko-fi ↗</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. WHAT'S COOKING IN THE LAB (ROADMAP) -->
+    <section id="roadmap" style="border-top: 1px solid var(--border);">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow eyebrow-cyan">04 · What’s Cooking in the Lab</div>
+            <h2>Studio Roadmap</h2>
+            <p>Upcoming open releases, store rollouts, and creative experiments on the bench.</p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <article class="card roadmap-item">
+            <div class="badge-row">
+              <span class="badge badge-cyan">IN ROLLOUT</span>
+            </div>
+            <h3>Chrome Web Store &amp; Edge Add-ons</h3>
+            <p>
+              Bringing <strong>Full Page Capture</strong> and the <strong>Own Your Data Modular Toolkit (MV3)</strong> to the Chrome Web Store and Microsoft Edge Add-ons for one-click install across Chrome, Brave, Edge, Arc, and Vivaldi.
+            </p>
+          </article>
+
+          <article class="card roadmap-item">
+            <div class="badge-row">
+              <span class="badge badge-gold">IN PRODUCTION</span>
+            </div>
+            <h3>Bilingual Comedy Music Channels (PT-BR &amp; EN)</h3>
+            <p>
+              Expanding SaudaLabs’ audio experiments into sharp, sarcastic, multi-genre musical comedy channels in both Portuguese and English — zero corporate polish, pure creative play.
+            </p>
+          </article>
+
+          <article class="card roadmap-item">
+            <div class="badge-row">
+              <span class="badge badge-green">ON THE BENCH</span>
+            </div>
+            <h3>Free 3D Printable Models</h3>
+            <p>
+              Releasing practical desk gadgets, studio mounts, and sculptural collectibles ready for home PLA printing — free to download, remix, and print locally.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong style="color:var(--text);">SaudaLabs</strong> · Independent Creative &amp; Privacy-First Software Studio<br />
+        <span class="mono" style="font-size:0.78rem;">100% Free, Local, Zero-Tracking &amp; MIT Open Source</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/saudalabs" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener">Ko-fi</a>
+        <a href="https://saudalabs.gumroad.com" target="_blank" rel="noopener">Gumroad</a>
+        <a href="https://saudalabs.github.io/vela10-site/" target="_blank" rel="noopener">VELA · 10</a>
+        <a href="https://www.youtube.com/@vela10radio" target="_blank" rel="noopener">YouTube</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
