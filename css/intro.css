@@ -104,6 +104,7 @@ html.gated #gate {
 #gate.freed .bug-shackle { transform: translateY(-9px) rotate(32deg); }
 .bug-meter { width: min(260px, 60vw); height: 18px; border: 3px solid #fff; border-radius: 999px; overflow: hidden; background: rgba(255, 255, 255, 0.12); }
 .bug-meter i { display: block; height: 100%; background: linear-gradient(90deg, #86e04e, #ffd02e); transform: scaleX(0); transform-origin: 0 50%; }
+.bug-how { color: #fff; }
 .bug-how b { display: block; font: 900 clamp(1.5rem, 4.2vw, 2.5rem)/1.1 Impact, "Arial Black", system-ui, sans-serif; }
 .bug-how span { display: block; margin-top: 4px; font-size: 0.98rem; opacity: 0.85; }
 @keyframes bugIn { from { transform: scale(0.1) rotate(-40deg); } }
@@ -179,7 +180,7 @@ html.frozen .snow { display: block; }
 .vela[data-face="calm"] .vela-face { background-position-x: calc(-384px * var(--px)); }
 .vela[data-hand="1"] .vela-hands { background-position-x: calc(-96px * var(--px)); }
 
-#fieldVela { display: flex; flex-direction: column; border: 3px solid #fff; background: #0e1a27; color: #fff; cursor: not-allowed; visibility: hidden; opacity: 0; transform: scaleY(0.1); transform-origin: 50% 0; }
+#fieldVela { display: flex; flex-direction: column; border: 3px solid #fff; background: #0e1a27; color: #fff; cursor: not-allowed; visibility: hidden; opacity: 0; transform: translateY(14px); } /* never scale it: intro.js measures this box while it is hidden */
 #stage.duel #fieldVela { visibility: visible; opacity: 1; transform: none; transition: opacity 0.15s, transform 0.25s; pointer-events: auto; }
 #fieldVela header { display: flex; align-items: center; gap: 14px; padding: 4px 11px; font: 600 13px "JetBrains Mono", ui-monospace, monospace; white-space: nowrap; }
 #fieldVela .field-play { flex: none; height: calc(var(--her) * 0.6875); }
