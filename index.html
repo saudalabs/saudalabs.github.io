@@ -34,6 +34,11 @@
   <canvas id="fxCanvas" aria-hidden="true"></canvas>
 
   <section id="gate" aria-label="Play game to unlock website">
+    <div class="gate-audio" role="group" data-i18n-label="audio.group">
+      <button type="button" data-audio-preset="mute" aria-pressed="false" data-i18n="audio.mute">🔇 Mute</button>
+      <button type="button" data-audio-preset="low" aria-pressed="true" data-i18n="audio.low">🔈 Low</button>
+      <button type="button" data-audio-preset="normal" aria-pressed="false" data-i18n="audio.normal">🔊 Normal</button>
+    </div>
     <button class="gate-lang" type="button" data-lang-toggle data-i18n-label="lang.other">PT</button>
     <div class="gate-center">
       <div class="gate-halo" aria-hidden="true"></div>
@@ -83,6 +88,7 @@
       <div class="field-play"></div>
       <span class="field-tip" data-i18n="game.yours">click the circles</span>
       <b id="youCombo">0x</b>
+      <span class="you-acc" id="youAcc" data-i18n-label="defense.label" hidden>🛡️ 100%</span>
     </div>
     <div id="cutIn" role="status"><i></i><strong></strong><span></span></div>
     <div id="rival">
@@ -111,7 +117,11 @@
       <button class="btn" type="button" data-mode-toggle><span class="mode-icon">☀️</span></button>
     </div>
     <button class="btn" id="endShare" type="button"></button>
-    <button class="btn btn-gold" id="endGo" type="button" data-i18n="end.go">Explore the site →</button>
+    <div class="end-actions">
+      <button class="btn" type="button" data-rematch-vela data-i18n="end.rematch">⚔ Rematch VELA</button>
+      <button class="btn" type="button" data-replay-intro data-i18n="end.replay">↺ Start</button>
+      <button class="btn btn-gold" id="endGo" type="button" data-i18n="end.go">Explore the site →</button>
+    </div>
   </section>
 
   <div id="world">
@@ -132,7 +142,14 @@
         <button class="tab-btn" data-tab="about" type="button" data-i18n="nav.about">🧭 About Me</button>
         <button class="tab-btn" data-tab="support" type="button" data-i18n="nav.support">☕ Support &amp; $20+ Audio</button>
         
-        <button class="boss-btn" type="button" data-start-game>⚔ OSU! vs VELA</button>
+        <div class="boss-split">
+          <button class="boss-btn" type="button" data-rematch-vela>⚔ OSU! vs VELA</button>
+          <button class="boss-more" id="bossMoreBtn" type="button" aria-haspopup="menu" aria-expanded="false" data-i18n-label="nav.more">▾</button>
+          <div class="boss-menu" id="bossMenu" role="menu" hidden>
+            <button type="button" role="menuitem" data-rematch-vela data-i18n="nav.rematch">⚔ Rematch VELA now</button>
+            <button type="button" role="menuitem" data-replay-intro data-i18n="nav.replay">↺ Replay full intro</button>
+          </div>
+        </div>
         <span class="look" role="group" data-i18n-label="look.group">
           <button class="look-btn" type="button" data-look-set="medieval" data-i18n-label="look.medieval">🏰</button>
           <button class="look-btn" type="button" data-look-set="scifi" data-i18n-label="look.scifi">🤖</button>
@@ -147,6 +164,19 @@
 
   <main class="wrap" id="siteMain">
 
+    <!-- Tactile Destruction Toy Bar (protected & persists across all tabs!) -->
+    <div class="toy-bar" id="toyBar">
+      <div class="toy-tools">
+        <span class="toy-label" data-i18n="toy.label">PLAY WITH SITE:</span>
+        <button class="tool-btn active" data-mode-set="browse" type="button" data-i18n="toy.browse">👆 Browse</button>
+        <button class="tool-btn" data-mode-set="burn" type="button" data-i18n="toy.burn">🔥 Burn</button>
+        <button class="tool-btn" data-mode-set="freeze" type="button" data-i18n="toy.freeze">❄️ Freeze</button>
+        <button class="tool-btn" data-mode-set="slingshot" type="button" data-i18n="toy.sling">🏹 Slingshot</button>
+        <button class="tool-btn" id="btnRestoreCards" type="button" hidden></button>
+      </div>
+      <span class="toy-hint" id="toyHint">Click links normally — or switch to Burn / Freeze / Slingshot to wreck anything on the site!</span>
+    </div>
+
     <!-- ==================== TAB 1: VISUAL PORTFOLIO + PHYSICS ==================== -->
     <section id="tab-portfolio" class="tab-panel active">
       <section class="hero-strip" data-build>
@@ -158,8 +188,8 @@
           </p>
           <div class="cta-row">
             <a class="btn btn-gold" href="https://github.com/saudalabs" target="_blank" rel="noopener" data-i18n="hero.github">⌘ GitHub (9 MIT Repos) ↗</a>
-            <a class="btn btn-cyan" href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener" data-i18n="hero.kofi">☕ Ko-fi &amp; Requests ↗</a>
-            <button class="btn" type="button" data-start-game data-i18n="hero.challenge">⚔ Challenge VELA (Rhythm Mode)</button>
+            <a class="btn btn-cyan" href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener" data-i18n="hero.kofi">☕ Ko-fi: feature, tweak or app ↗</a>
+            <button class="btn" type="button" data-rematch-vela data-i18n="hero.challenge">⚔ Challenge VELA (Rhythm Mode)</button>
           </div>
         </div>
         <div class="hero-quick-stats">
@@ -169,19 +199,6 @@
           <div class="stat-tile"><span class="stat-num">1–4h</span><span class="stat-lbl" data-i18n="stat.audio">$20+ Custom Audio</span></div>
         </div>
       </section>
-
-      <!-- Tactile Destruction Toy Bar -->
-      <div class="toy-bar" id="toyBar" data-build>
-        <div class="toy-tools">
-          <span class="toy-label" data-i18n="toy.label">PLAY WITH CARDS:</span>
-          <button class="tool-btn active" data-mode-set="browse" type="button" data-i18n="toy.browse">👆 Browse</button>
-          <button class="tool-btn" data-mode-set="burn" type="button" data-i18n="toy.burn">🔥 Burn</button>
-          <button class="tool-btn" data-mode-set="freeze" type="button" data-i18n="toy.freeze">❄️ Freeze</button>
-          <button class="tool-btn" data-mode-set="slingshot" type="button" data-i18n="toy.sling">🏹 Slingshot</button>
-          <button class="tool-btn" id="btnRestoreCards" type="button" hidden></button>
-        </div>
-        <span class="toy-hint" id="toyHint">Click links normally — or switch to Burn / Freeze / Slingshot to clear cards you've seen!</span>
-      </div>
 
       <!-- Visual-First Portfolio Grid -->
       <div class="portfolio-grid" id="portfolioGrid">
@@ -456,7 +473,7 @@
         <div class="eyebrow" data-i18n="sup.eyebrow">100% Free Digital Model · Voluntary Support</div>
         <h2 data-i18n="sup.title">Use everything for free. Pay only to support or commission custom work.</h2>
         <p data-i18n="sup.text">
-          Every extension, audio pack, and open-source experiment I release digitally stays <strong>100% free ($0+ Pay What You Want)</strong>. If my tools saved you time — or you want me to build something custom for your channel, workflow, or study room — here's how to team up:
+          Every extension, audio pack, and open-source experiment I release digitally stays <strong>100% free ($0+ Pay What You Want)</strong>. If my tools saved you time — or you want to request a <strong>new feature, tweak, or new app</strong> (or custom audio) — here's how to team up:
         </p>
 
         <div class="grid-3">
@@ -474,8 +491,8 @@
           <div class="tier-card" data-build>
             <span class="p-pill cyan is-static" data-i18n="t2.pill">OPEN-SOURCE DEVELOPMENT</span>
             <div class="tier-price">$20+</div>
-            <h3 data-i18n="t2.title">Priority Feature Request</h3>
-            <p data-i18n="t2.text">Need a tweak, format, or new capability in any of the 5 free Firefox/Chromium extensions? Your feature goes to the top of the queue and ships free &amp; MIT open source for everyone.</p>
+            <h3 data-i18n="t2.title">Priority New Feature, Tweak or App</h3>
+            <p data-i18n="t2.text">Need a <strong>new feature, tweak, or new app</strong>? Your request goes to the top of the queue and ships free &amp; MIT open source for everyone.</p>
             <div class="cta-row">
               <a class="btn btn-cyan" href="https://ko-fi.com/saudalabs/commissions" target="_blank" rel="noopener" data-i18n="t2.kofi">Request on Ko-fi ↗</a>
             </div>
@@ -484,8 +501,8 @@
           <div class="tier-card" data-build>
             <span class="p-pill neon is-static" data-i18n="t3.pill">BUILD FROM SCRATCH</span>
             <div class="tier-price">$100+</div>
-            <h3 data-i18n="t3.title">Custom Mini-Tool, Extension or 3D Model</h3>
-            <p data-i18n="t3.text">Have a specific browser utility, workflow script, or printable 3D piece in mind? Message first with your idea and let's build it together.</p>
+            <h3 data-i18n="t3.title">Custom New App, Extension or 3D Model</h3>
+            <p data-i18n="t3.text">Want a <strong>new app</strong>, tweak, browser utility, or printable 3D piece built from scratch? Message first on Ko-fi and let's build it together.</p>
             <div class="cta-row">
               <a class="btn" href="https://ko-fi.com/saudalabs/commissions" target="_blank" rel="noopener" data-i18n="t3.kofi">Message on Ko-fi ↗</a>
             </div>
@@ -494,7 +511,7 @@
 
         <div class="cta-row" data-build>
           <a class="btn btn-gold" href="https://saudalabs.gumroad.com" target="_blank" rel="noopener" data-i18n="sup.packs">⬇ Grab Free $0+ WAV + MIDI Packs on Gumroad ↗</a>
-          <a class="btn" href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener" data-i18n="sup.coffee">☕ Drop a Voluntary Coffee ($10+ Mood Idea) ↗</a>
+          <a class="btn" href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener" data-i18n="sup.coffee">☕ Support on Ko-fi (suggest a new feature, tweak or new app) ↗</a>
         </div>
       </section>
     </section>

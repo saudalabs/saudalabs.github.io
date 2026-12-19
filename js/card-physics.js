@@ -1,11 +1,10 @@
 /*!
- * SaudaLabs — the toy bar
+ * SaudaLabs — the toy bar (now works on LITERALLY the whole site!)
  *
- * Burn, freeze or slingshot the cards you have already seen. The fire and the ice
- * themselves live in fx.js; this file only decides who deserves them.
- *
- * Yes, you can throw the portfolio of the person who made this website off the
- * screen. No, they will not take it personally. (They will.)
+ * Burn, freeze or slingshot almost any element across every tab: header, hero,
+ * titles, nav items, cards, timeline steps, badges, buttons, images, and footer.
+ * The ONLY protected pieces are the toy bar itself and the Restore button —
+ * because even chaos needs an undo button.
  */
 (() => {
   'use strict';
@@ -18,30 +17,77 @@
   const FLING_AT = 35;  // px of pull before the rubber band means business
   const MAX_PULL = 140;
 
+  const PROTECTED_SELECTOR = '#toyBar, #gate, #stage, #endPanel, #demoDialog, #fxCanvas';
+  // Structural containers we never vaporize directly (so a stray pixel click doesn't delete a whole tab).
+  const SHELL_SELECTOR = 'html, body, #world, #siteMain, .tab-panel, .portfolio-grid, .timeline, .grid-3, .topbar-inner, .nav-row, .hero-quick-stats';
+  // Meaningful atomic units we snap to when clicking nested text/spans.
+  const TARGET_SELECTOR = [
+    '.btn', '.tab-btn', '.boss-btn', '.boss-more', '.look-btn', '.brand',
+    '.p-pill', '.eyebrow', '.t-head', '.t-icon', '.t-num', '.tier-price',
+    '.stat-tile', '.cta-row', '.p-actions', '.p-visual',
+    'h1', 'h2', 'h3', 'p', 'img', 'svg', 'a', 'code',
+    '.p-card', '.t-step', '.tier-card', '.hero-strip', '.card',
+    '.topbar', 'footer', '.look'
+  ].join(', ');
+
   const buttons = [...document.querySelectorAll('.tool-btn[data-mode-set]')];
-  const cards = [...document.querySelectorAll('[data-destructible]')];
   const restoreBtn = document.getElementById('btnRestoreCards');
   const hint = document.getElementById('toyHint');
+  const world = document.getElementById('world');
 
   let mode = 'browse';
   let drag = null;
+  let hovered = null;
   let ignoreClicksUntil = 0;
   let leave = null; // our way out of the shared animation loop
-  const ghosts = []; // cards currently in flight
+  const ghosts = []; // elements currently in flight
+  const destroyed = new Set();
 
-  const gone = card => card.classList.contains('dismissed') || card.dataset.busy === '1';
+  const gone = el => el.classList.contains('dismissed') || el.dataset.busy === '1';
+
+  function isProtected(el) {
+    if (!el || !world.contains(el)) return true;
+    if (el.closest(PROTECTED_SELECTOR)) return true;
+    if (el.matches(SHELL_SELECTOR)) return true;
+    return false;
+  }
+
+  /* Picks the exact element under the pointer without accidentally nuking #world or #toyBar. */
+  function pickTarget(raw) {
+    if (!(raw instanceof Element)) return null;
+    if (!world.contains(raw) || raw.closest(PROTECTED_SELECTOR)) return null;
+    let el = raw.closest(TARGET_SELECTOR);
+    while (el && (isProtected(el) || el.classList.contains('dismissed'))) {
+      el = el.parentElement ? el.parentElement.closest(TARGET_SELECTOR) : null;
+    }
+    if (!el || isProtected(el)) return null;
+    // Don't accidentally grab an ancestor that wraps #toyBar (safety belt).
+    const toyBar = document.getElementById('toyBar');
+    if (toyBar && el.contains(toyBar)) return null;
+    // Skip zero-size or hidden elements.
+    const r = el.getBoundingClientRect();
+    if (r.width < 6 || r.height < 6) return null;
+    return el;
+  }
+
+  function clearHover() {
+    if (hovered) { hovered.classList.remove('fx-target'); hovered = null; }
+  }
 
   function refresh() {
-    const n = cards.filter(c => c.classList.contains('dismissed')).length;
+    const n = destroyed.size;
     restoreBtn.hidden = n === 0;
     restoreBtn.textContent = t('toy.restore', { n });
     hint.textContent = t('toy.hint.' + mode);
   }
 
-  function dismiss(card) {
-    delete card.dataset.busy;
-    FX.tidy(card);
-    card.classList.add('dismissed');
+  function dismiss(el) {
+    delete el.dataset.busy;
+    if (el === hovered) clearHover();
+    if (el.dataset.origDisplay) { el.style.display = el.dataset.origDisplay; delete el.dataset.origDisplay; }
+    FX.tidy(el);
+    el.classList.add('dismissed');
+    destroyed.add(el);
     refresh();
   }
 
@@ -53,10 +99,33 @@
       b.setAttribute('aria-pressed', String(b.dataset.modeSet === mode));
     });
     if (drag) letGo(false);
+    clearHover();
     refresh();
   }
 
+  /* ---------- hover highlight in destruction mode ---------- */
+
+  document.addEventListener('pointermove', e => {
+    if (mode === 'browse' || drag) { clearHover(); return; }
+    if (document.documentElement.classList.contains('playing')) { clearHover(); return; }
+    const next = pickTarget(e.target);
+    if (next === hovered) return;
+    clearHover();
+    if (next && !gone(next)) {
+      hovered = next;
+      hovered.classList.add('fx-target');
+    }
+  }, { passive: true });
+
+  document.addEventListener('pointerleave', clearHover);
+
   /* ---------- slingshot ---------- */
+
+  function labelOf(el) {
+    const head = el.querySelector && el.querySelector('h3, h2, h1');
+    const txt = (head ? head.textContent : el.textContent || el.getAttribute('alt') || el.tagName) || '';
+    return txt.replace(/\s+/g, ' ').trim().slice(0, 34) || 'YEET';
+  }
 
   function letGo(withSound) {
     const { card } = drag;
@@ -64,10 +133,13 @@
     card.style.transition = 'transform 0.28s cubic-bezier(0.22, 1.4, 0.36, 1)';
     card.style.transform = '';
     if (withSound) A.sfx.snap();
-    setTimeout(() => { card.style.transition = ''; }, 300);
+    setTimeout(() => {
+      card.style.transition = '';
+      if (card.dataset.origDisplay) { card.style.display = card.dataset.origDisplay; delete card.dataset.origDisplay; }
+    }, 300);
   }
 
-  function fling(card, rect, dx, dy) {
+  function fling(el, rect, dx, dy) {
     const dist = Math.hypot(dx, dy);
     const nx = -dx / dist;
     const ny = -dy / dist;
@@ -80,13 +152,13 @@
       vy: ny * speed - 120,
       rot: 0,
       spin: (nx >= 0 ? 1 : -1) * (3.5 + Math.min(7, dist / 28)),
-      w: rect.width,
-      h: rect.height,
-      title: card.querySelector('h3').textContent.trim().slice(0, 38)
+      w: Math.max(64, Math.min(rect.width, 460)),
+      h: Math.max(34, Math.min(rect.height, 260)),
+      title: labelOf(el)
     });
     FX.burst(x, y, ['#f5b95b', '#22d3ee', '#ff6b35'], 20);
     A.sfx.sling();
-    dismiss(card);
+    dismiss(el);
   }
 
   function startPainting() {
@@ -95,12 +167,19 @@
 
   document.addEventListener('pointerdown', e => {
     if (mode !== 'slingshot' || e.button !== 0) return;
-    const card = e.target.closest('[data-destructible]');
-    if (!card || gone(card)) return;
+    if (document.documentElement.classList.contains('playing')) return;
+    const el = pickTarget(e.target);
+    if (!el || gone(el)) return;
     e.preventDefault();
-    card.style.transition = 'none';
-    drag = { card, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, rect: card.getBoundingClientRect() };
-    card.setPointerCapture(e.pointerId);
+    e.stopPropagation();
+    clearHover();
+    if (getComputedStyle(el).display === 'inline') {
+      el.dataset.origDisplay = el.style.display || 'inline';
+      el.style.display = 'inline-block';
+    }
+    el.style.transition = 'none';
+    drag = { card: el, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, rect: el.getBoundingClientRect() };
+    try { el.setPointerCapture(e.pointerId); } catch (_) { /* SVG or detached node */ }
     startPainting();
   }, true);
 
@@ -147,12 +226,12 @@
     ctx.lineWidth = 3.5 + Math.min(1, dist / MAX_PULL) * 2.5;
     ctx.strokeStyle = ready ? '#f5b95b' : 'rgba(154, 169, 196, 0.75)';
     ctx.beginPath();
-    ctx.moveTo(rect.left + 26, cy);
+    ctx.moveTo(rect.left + Math.min(26, rect.width * 0.2), cy);
     ctx.lineTo(x, y);
-    ctx.lineTo(rect.right - 26, cy);
+    ctx.lineTo(rect.right - Math.min(26, rect.width * 0.2), cy);
     ctx.stroke();
 
-    if (dist > 10) { // the arrow points where the card is about to have a very bad day
+    if (dist > 10) { // the arrow points where this element is about to have a very bad day
       const len = Math.min(190, 28 + dist * 1.15);
       ctx.save();
       ctx.translate(cx, cy);
@@ -209,10 +288,10 @@
       ctx.fillRect(-g.w / 2, -g.h / 2, g.w, g.h);
       ctx.strokeRect(-g.w / 2, -g.h / 2, g.w, g.h);
       ctx.fillStyle = 'rgba(34, 211, 238, 0.16)';
-      ctx.fillRect(-g.w / 2 + 12, -g.h / 2 + 12, g.w - 24, g.h * 0.42);
+      ctx.fillRect(-g.w / 2 + 8, -g.h / 2 + 8, g.w - 16, Math.max(10, g.h * 0.38));
       ctx.fillStyle = '#f3f0e9';
-      ctx.font = '700 16px system-ui, sans-serif';
-      ctx.fillText(g.title, -g.w / 2 + 22, 24);
+      ctx.font = '700 14px system-ui, sans-serif';
+      ctx.fillText(g.title, -g.w / 2 + 12, 6);
       ctx.restore();
     }
     if (drag) paintBand(ctx);
@@ -222,21 +301,35 @@
 
   buttons.forEach(b => b.addEventListener('click', () => setMode(b.dataset.modeSet)));
 
-  cards.forEach(card => card.addEventListener('click', e => {
+  // Capture-phase delegation across the whole #world so links, buttons, tabs,
+  // header items, hero, footer, images, badges, and newly visited tabs all play along!
+  document.addEventListener('click', e => {
+    if (document.documentElement.classList.contains('playing')) return;
+    if (e.target instanceof Element && e.target.closest(PROTECTED_SELECTOR)) return;
     if (mode === 'browse' && Date.now() >= ignoreClicksUntil) return;
-    e.preventDefault(); // links must not open while their card is on fire
+    if (mode === 'slingshot' || Date.now() < ignoreClicksUntil) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    const el = pickTarget(e.target);
+    if (!el || gone(el)) return;
+    e.preventDefault(); // links & buttons must not navigate while on fire
     e.stopPropagation();
-    if ((mode !== 'burn' && mode !== 'freeze') || gone(card)) return;
-    card.dataset.busy = '1';
-    FX[mode](card).then(() => dismiss(card));
-  }, true));
+    el.dataset.busy = '1';
+    FX[mode](el).then(() => dismiss(el));
+  }, true);
 
   restoreBtn.addEventListener('click', () => {
+    if (!destroyed.size) return;
     A.sfx.restore();
-    cards.filter(c => c.classList.contains('dismissed')).forEach(card => {
-      card.classList.remove('dismissed');
-      card.classList.add('restoring');
-      setTimeout(() => card.classList.remove('restoring'), 420);
+    const list = [...destroyed];
+    destroyed.clear();
+    list.forEach(el => {
+      el.classList.remove('dismissed');
+      FX.tidy(el);
+      el.classList.add('restoring');
+      setTimeout(() => el.classList.remove('restoring'), 420);
     });
     refresh();
   });

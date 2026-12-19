@@ -12,20 +12,46 @@ window.SaudaAudio = (() => {
 
   const MUTE_KEY = 'saudalabs_muted';
   const VOLUME_KEY = 'saudalabs_volume';
+  const PRESET_KEY = 'saudalabs_audio_preset';
 
   /* Three knobs from 0 to 1, like in osu!: everything, the music, the effects.
-     Ears are not linear, so the knobs are squared. */
-  const volume = { master: 0.7, music: 0.8, fx: 0.8 };
-  try { Object.assign(volume, JSON.parse(localStorage.getItem(VOLUME_KEY))); } catch (_) { /* factory settings it is */ }
+     Ears are not linear, so the knobs are squared:
+       low    = 0.42 -> ~0.176 master gain (soft & headphone-friendly DEFAULT!)
+       normal = 0.78 -> ~0.608 master gain */
+  const PRESETS = { mute: 0, low: 0.42, normal: 0.78 };
+  const volume = { master: PRESETS.low, music: 0.8, fx: 0.8 };
+  let muted = false;
+  let preset = 'low';
+  const listeners = new Set();
+
+  // Always start on gentle Low unless the visitor explicitly changed their preference before.
+  try {
+    const saved = JSON.parse(localStorage.getItem(VOLUME_KEY));
+    if (saved && typeof saved === 'object') {
+      if (typeof saved.music === 'number') volume.music = Math.max(0, Math.min(1, saved.music));
+      if (typeof saved.fx === 'number') volume.fx = Math.max(0, Math.min(1, saved.fx));
+    }
+    const savedPreset = localStorage.getItem(PRESET_KEY);
+    if (savedPreset === 'mute') { preset = 'mute'; muted = true; }
+    else if (savedPreset === 'normal') { preset = 'normal'; volume.master = PRESETS.normal; muted = false; }
+    else { preset = 'low'; volume.master = PRESETS.low; muted = false; }
+  } catch (_) { /* factory settings: gentle Low it is */ }
   const gainOf = { master: v => v * v, music: v => (v * v) / 0.64, fx: v => (v * v) / 0.64 };
+
+  function emit() {
+    listeners.forEach(fn => { try { fn({ muted, preset, volume: { ...volume } }); } catch (_) {} });
+  }
+
+  function inferPreset() {
+    if (muted || volume.master <= 0.01) return 'mute';
+    return volume.master >= 0.6 ? 'normal' : 'low';
+  }
 
   let ctx = null;
   let bus = null;    // every sound ends up here, after passing through its lane
   const lanes = { music: null, fx: null };
   let filter = null; // low-pass on the way out; Act 2 closes it so the world sounds frozen
   let noise = null;  // one second of white noise, recycled by every whoosh, hat and crackle
-  let muted = false;
-  try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (_) { /* private mode: stay loud */ }
 
   /* Browsers only allow sound after a click, so the context is born on first use. */
   function wake() {
@@ -158,15 +184,48 @@ window.SaudaAudio = (() => {
 
   function setMuted(value) {
     muted = Boolean(value);
-    try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (_) { /* fine, forget it */ }
+    preset = inferPreset();
+    try {
+      localStorage.setItem(MUTE_KEY, muted ? '1' : '0');
+      localStorage.setItem(PRESET_KEY, preset);
+    } catch (_) { /* fine, forget it */ }
     if (ctx) bus.gain.setTargetAtTime(muted ? 0 : gainOf.master(volume.master), ctx.currentTime, 0.02);
+    emit();
   }
 
   function setVolume(name, value) {
     volume[name] = Math.round(Math.max(0, Math.min(1, value)) * 100) / 100;
-    try { localStorage.setItem(VOLUME_KEY, JSON.stringify(volume)); } catch (_) { /* your ears will remember */ }
-    if (!ctx || (name === 'master' && muted)) return;
-    (lanes[name] || bus).gain.setTargetAtTime(gainOf[name](volume[name]), ctx.currentTime, 0.02);
+    if (name === 'master') preset = inferPreset();
+    try {
+      localStorage.setItem(VOLUME_KEY, JSON.stringify(volume));
+      localStorage.setItem(PRESET_KEY, preset);
+    } catch (_) { /* your ears will remember */ }
+    if (ctx && !(name === 'master' && muted)) {
+      (lanes[name] || bus).gain.setTargetAtTime(gainOf[name](volume[name]), ctx.currentTime, 0.02);
+    }
+    emit();
+  }
+
+  function setPreset(next) {
+    if (next === 'mute') {
+      preset = 'mute';
+      muted = true;
+    } else if (next === 'normal') {
+      preset = 'normal';
+      muted = false;
+      volume.master = PRESETS.normal;
+    } else {
+      preset = 'low';
+      muted = false;
+      volume.master = PRESETS.low;
+    }
+    try {
+      localStorage.setItem(MUTE_KEY, muted ? '1' : '0');
+      localStorage.setItem(PRESET_KEY, preset);
+      localStorage.setItem(VOLUME_KEY, JSON.stringify(volume));
+    } catch (_) { /* private mode */ }
+    if (ctx) bus.gain.setTargetAtTime(muted ? 0 : gainOf.master(volume.master), ctx.currentTime, 0.02);
+    emit();
   }
 
   return {
@@ -178,6 +237,9 @@ window.SaudaAudio = (() => {
     isMuted: () => muted,
     now: () => (ctx ? ctx.currentTime : 0),
     setVolume,
+    setPreset,
+    getPreset: () => preset,
+    onChange: fn => { listeners.add(fn); return () => listeners.delete(fn); },
     volume: name => volume[name],
     lane: name => lanes[name],
     context: () => ctx,

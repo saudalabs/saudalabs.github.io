@@ -40,8 +40,8 @@
   const ACT = Music.BEATS / 3;        // 24 beats, 10 seconds
   const END = Music.BEATS * BEAT;     // exactly 30 s
   const FIELD = { w: 480, h: 330 };   // circles are placed on this grid and scaled to the real box
-  const WIN_AT = 0.7;                 // share of Act 2 you must hit to empty VELA's HP
-  const SHIELD_AT = 6;                // hits in a row that protect a piece from the ice
+  const WIN_AT = 0.9;                 // 90%+ accuracy in Act 2 cancels VELA's overwrite!
+  const SHIELD_AT = 6;                // hits in a row that can also shield a piece
 
   const FILL = { 1: '#4a1e0c', 2: '#0e304a', 3: '#161a48' }; // inside of a circle, per act
   const HUES = ['#ffb020', '#4fd67c', '#5fb0ff', '#ff7387'];  // one colour per combo, the osu! way
@@ -144,26 +144,27 @@
     // ---- Act 2: VELA, bottom to top
     at(23, cutscene);
     at(24, () => { A.sfx.land(); root.classList.add('frozen'); g.streak = 0; });
-    at(26, () => { stage.classList.add('duel'); speak('vela.hi'); });
-    at(30.5, () => speak('vela.fast'));
+    at(26, () => { stage.classList.add('duel'); speak('vela.hi'); updateDefenseUI(); });
+    at(30.5, () => { if (!g.heldOnce) speak('vela.fast'); });
     const doomed = [footer, ...backwards(support), ...backwards(about), ...backwards(portfolio)];
-    doomed.forEach((el, i) => at(26.5 + (i * 17) / doomed.length, () => doom(el)));
+    doomed.forEach((el, i) => at(26.5 + (i * 17) / doomed.length, () => { if (!g.won) doom(el); }));
     at(44, lastStand);
     at(45, () => { if (!g.won) { announce('void', 0.8); speak('vela.oops'); emptyLot(); } });
     at(46.7, () => { if (!g.won) speak('vela.fix'); });
 
-    // ---- Act 3: the robots, bottom to top
+    // ---- Act 3: the robots, bottom to top (skipped cleanly when player defends at 90%+)
     const order = [footer, ...support, ...about, ...backwards(portfolio)];
     at(48, () => {
+      if (g.won) return;
       emptyLot();
       FX.crew.call();
       announce('act3');
       speak('vela.truce');
       g.queue = [...order];
     });
-    order.forEach((el, i) => at(48.7 + (i * 19) / order.length, () => { g.due = i + 1; if (g.built < g.due) robots(i % 2 > 0); }));
-    at(68.5, () => { show(document.querySelector('.hero-strip')); FX.crew.parade(spot(document.querySelector('.hero-strip'))); });
-    at(Music.BEATS, () => finish(false));
+    order.forEach((el, i) => at(48.7 + (i * 19) / order.length, () => { if (g.won) return; g.due = i + 1; if (g.built < g.due) robots(i % 2 > 0); }));
+    at(68.5, () => { if (g.won) return; show(document.querySelector('.hero-strip')); FX.crew.parade(spot(document.querySelector('.hero-strip'))); });
+    at(Music.BEATS, () => { if (!g.defendOutro) finish(false); });
 
     return cues.sort((a, b) => a[0] - b[0]);
   }
@@ -242,22 +243,89 @@
     return spot(el);
   }
 
+  const act2Acc = () => (g && g.act2.all > 0 ? g.act2.hit / g.act2.all : 1);
+  const act2MaxAcc = () => (g && g.act2Total > 0 ? (g.act2.hit + Math.max(0, g.act2Total - g.act2.all)) / g.act2Total : 1);
+  const isHoldingPace = () => Boolean(g && g.act2.all >= 2 && act2Acc() >= WIN_AT);
+
+  function updateDefenseUI() {
+    const pill = $('youAcc');
+    if (!g || !stage.classList.contains('duel')) {
+      pill.hidden = true;
+      stage.classList.remove('defending');
+      root.classList.remove('resisting');
+      return;
+    }
+    const pct = Math.round(act2Acc() * 100);
+    const holding = isHoldingPace();
+    const canWin = act2MaxAcc() >= WIN_AT;
+    pill.hidden = false;
+    pill.textContent = `🛡️ ${pct}%`;
+    pill.dataset.pace = holding ? 'hold' : canWin ? 'close' : 'lost';
+    stage.classList.toggle('defending', holding);
+    root.classList.toggle('resisting', holding);
+  }
+
+  function recoilVela() {
+    her.classList.remove('recoil');
+    void her.offsetWidth;
+    her.classList.add('recoil');
+  }
+
   function doom(el) {
     show(el);
-    if (g.streak >= SHIELD_AT) { // you earned this one
+    const holding = isHoldingPace();
+    if (holding || g.streak >= SHIELD_AT) { // player's shield holds the line!
       const r = spot(el);
-      FX.burst(r.left + r.width / 2, r.top + r.height / 2, FX.colors.FIRE, 22);
-      FX.label(r.left + r.width / 2, r.top + r.height / 2, t('hit.saved'), '#ffb020');
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      if (g.her) {
+        // Incoming ice beam hits the shield and rebounds back toward VELA.
+        FX.zap(g.her.x, g.her.y, cx, cy, '#7fe9ff', 0.14);
+        FX.zap(cx, cy, g.her.x, g.her.y, '#ffcf56', 0.28);
+      }
+      FX.burst(cx, cy, FX.colors.FIRE, holding ? 26 : 18);
+      FX.label(cx, cy, t(holding ? 'hit.deflect' : 'hit.saved'), holding ? '#ffe066' : '#ffb020');
+      recoilVela();
+      if (holding && !g.bounced) {
+        g.bounced = true;
+        speak('vela.bounce');
+      }
       return;
     }
     const me = g;
     if (g.her) { const r = spot(el); FX.zap(g.her.x, g.her.y, r.left + r.width / 2, r.top + r.height / 2, '#7fe9ff', 0.22); }
-    FX.freeze(el).then(() => { if (g === me) hide(el); });
+    FX.freeze(el).then(() => { if (g === me) { g.frozenEls.add(el); hide(el); } });
   }
 
   function lastStand() {
-    g.won = g.act2.hit >= g.goal;
-    if (g.won) { speak('vela.wow'); return; }
+    const finalAcc = g.act2Total > 0 ? g.act2.hit / g.act2Total : 0;
+    g.won = finalAcc >= WIN_AT;
+    if (g.won) {
+      // Cancel VELA's freeze & rebuild — old-school castle survives!
+      g.defendOutro = true;
+      root.classList.remove('frozen', 'resisting');
+      stage.classList.remove('defending');
+      const restored = [...g.frozenEls];
+      g.frozenEls.clear();
+      restored.forEach((el, i) => {
+        el.classList.remove('unbuilt');
+        FX.tidy(el);
+        if (i < 6) {
+          const r = spot(el);
+          FX.burst(r.left + r.width / 2, r.top + r.height / 2, FX.colors.FIRE, 12);
+        }
+      });
+      const hero = document.querySelector('.hero-strip');
+      if (hero) {
+        show(hero);
+        FX.burst(window.innerWidth / 2, window.innerHeight * 0.42, FX.colors.FIRE, 34);
+      }
+      A.sfx.unlock();
+      announce('defend', 2.4);
+      speak('vela.yield');
+      later(2.8, () => finish(false));
+      return;
+    }
     const me = g;
     const middle = window.innerHeight / 2;
     const far = r => Math.abs(r.top + r.height / 2 - middle);
@@ -287,7 +355,17 @@
     big.classList.add('show');
   }
 
-  const FACE = { 'vela.fast': 'smug', 'vela.oops': 'laugh', 'vela.wow': 'wow', 'vela.mine': 'wow' };
+  const FACE = {
+    'vela.fast': 'smug',
+    'vela.oops': 'laugh',
+    'vela.wow': 'wow',
+    'vela.hold': 'wow',
+    'vela.bounce': 'wow',
+    'vela.sweat': 'wow',
+    'vela.gotcha': 'smug',
+    'vela.yield': 'laugh',
+    'vela.mine': 'wow'
+  };
   const sprite = $('velaSprite');
 
   function speak(key) {
@@ -298,7 +376,7 @@
     clearTimeout(speak.timer);
     speak.timer = setTimeout(() => {
       bubble.classList.remove('show');
-      sprite.dataset.face = g && g.act2.hit > g.goal * 0.6 ? 'wow' : 'calm'; // you are good. She noticed.
+      sprite.dataset.face = g && g.won ? 'smile' : (g && isHoldingPace() ? 'wow' : 'calm'); // you are good. She noticed.
     }, 2300);
   }
 
@@ -499,40 +577,82 @@
 
   function undress() {
     stage.hidden = true;
-    root.classList.remove('playing', 'frozen');
+    stage.classList.remove('defending', 'duel', 'rival', 'live');
+    root.classList.remove('playing', 'frozen', 'resisting');
+    $('youAcc').hidden = true;
+    her.classList.remove('recoil');
     FX.fence(null);
     FX.locate(null);
     was = null;
   }
 
-  function start() {
+  function start({ mode = 'full' } = {}) {
     if (g) return;
+    const isDuel = mode === 'duel';
     A.wake();
     dress();
+    const chart = writeChart();
+    const act2Notes = chart.filter(n => n.act === 2);
     g = {
-      t: 0, now: performance.now(), step: 0, cue: 0, notes: writeChart(), queue: [], shotEnd: 0, built: 0, due: 0,
-      combo: 0, best: 0, hits: 0, streak: 0, act2: { hit: 0, all: 0 }, goal: 0, won: false,
-      mouse: null, her: null, herNext: 0, herWait: 0, hand: 0, shown: '', before: was
+      t: isDuel ? 22.8 * BEAT : 0,
+      now: performance.now(),
+      step: isDuel ? Math.floor(22.8 * 4) : 0,
+      cue: 0,
+      notes: isDuel ? chart.filter(n => n.act >= 2) : chart,
+      queue: [],
+      shotEnd: 0,
+      built: 0,
+      due: 0,
+      combo: 0,
+      best: 0,
+      hits: 0,
+      streak: 0,
+      act2: { hit: 0, all: 0 },
+      act2Total: act2Notes.length,
+      goal: Math.ceil(act2Notes.length * WIN_AT),
+      won: false,
+      defendOutro: false,
+      bounced: false,
+      heldOnce: false,
+      sweatOnce: false,
+      droppedOnce: false,
+      frozenEls: new Set(),
+      mouse: null,
+      her: null,
+      herNext: 0,
+      herWait: 0,
+      hand: 0,
+      shown: '',
+      before: was
     };
-    g.goal = Math.ceil(g.notes.filter(n => n.act === 2).length * WIN_AT);
     $('velaHp').style.transform = '';
+    $('youAcc').hidden = true;
     stage.classList.add('live');
     $('cutIn').classList.remove('show');
     gate.classList.remove('bugged', 'freed');
     $('bugBox').hidden = true;
     $('endPanel').hidden = true;
-    allPieces().forEach(hide); // the rehearsal is over, everybody off the stage
+    if (isDuel) {
+      // Direct rematch: keep the old-school medieval site standing behind VELA!
+      allPieces().forEach(el => { FX.tidy(el); el.classList.remove('unbuilt', 'dismissed'); });
+    } else {
+      allPieces().forEach(hide); // full intro: build it from scratch!
+    }
     root.classList.remove('gated');
     world.inert = true;
     FX.locate(spot);
     you.focus({ preventScroll: true });
     g.script = writeScript();
+    if (isDuel) {
+      while (g.cue < g.script.length && g.script[g.cue][0] < 22.9 * BEAT) g.cue++;
+    }
     g.stop = FX.join({ move: frame });
   }
 
   function finish(skipped) {
     if (!g) return;
-    const { hits, best, won, before, stop } = g;
+    const { hits, best, won, before, stop, act2, act2Total } = g;
+    const accPct = act2Total > 0 ? Math.round((act2.hit / act2Total) * 100) : 0;
     stop();
     g = null;
     hers.cursor = null;
@@ -545,25 +665,43 @@
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (skipped) { Site.setLook(before.look, before.mode); return; }
 
-    Site.setLook('scifi', 'dark');
-    if (won) { Site.store.set('crown', '1'); root.dataset.crown = '1'; }
+    // Holding 90%+ keeps the site old-school! Below 90%, VELA's robots rebuild it sci-fi.
+    if (won) {
+      Site.setLook('medieval', 'light');
+      Site.store.set('crown', '1');
+      root.dataset.crown = '1';
+    } else {
+      Site.setLook('scifi', 'dark');
+    }
     $('endTitle').textContent = t(won ? 'end.win' : 'end.title');
     const record = +Site.store.get('best') || 0;
     if (hits > record) Site.store.set('best', String(hits));
-    $('endStats').textContent = t('end.stats', { hits, combo: best }) + (record ? t(hits > record ? 'end.newRecord' : 'end.record', { n: record }) : '');
+    const accLine = act2.all > 0 ? t('end.acc', { acc: accPct }) : '';
+    const extra = won ? ' — ' + t('end.defend', { acc: accPct }) : '';
+    $('endStats').textContent = t('end.stats', { hits, combo: best }) + accLine + (record ? t(hits > record ? 'end.newRecord' : 'end.record', { n: record }) : '') + extra;
     $('endShare').textContent = t('end.share');
-    $('endShare').dataset.brag = t(won ? 'end.bragWin' : 'end.brag', { hits, combo: best });
+    $('endShare').dataset.brag = t(won ? 'end.bragWin' : 'end.brag', { hits, combo: best, acc: accPct });
     $('endPanel').hidden = false;
     $('endGo').focus({ preventScroll: true });
   }
 
   function judge(note, good, when) {
     note.done = true;
-    if (note.act === 2) { g.act2.all++; if (good) g.act2.hit++; }
+    if (note.act === 2) {
+      g.act2.all++;
+      if (good) g.act2.hit++;
+    }
     if (!good) {
       g.combo = 0;
       g.streak = 0;
       mine.say(note, t('hit.miss'), '#ff8a75');
+      if (note.act === 2) {
+        updateDefenseUI();
+        if (g.heldOnce && !g.droppedOnce && act2Acc() < WIN_AT) {
+          g.droppedOnce = true;
+          speak('vela.gotcha');
+        }
+      }
       return;
     }
     const perfect = Math.abs(note.t - when) < 0.13;
@@ -572,7 +710,19 @@
     g.streak++;
     g.best = Math.max(g.best, g.combo);
     A.sfx.hit(g.combo);
-    if (note.act === 2) $('velaHp').style.transform = `scaleX(${Math.max(0, 1 - g.act2.hit / g.goal)})`;
+    if (note.act === 2) {
+      $('velaHp').style.transform = `scaleX(${Math.max(0, 1 - g.act2.hit / g.goal)})`;
+      updateDefenseUI();
+      if (isHoldingPace()) {
+        if (!g.heldOnce && g.act2.all >= 5) {
+          g.heldOnce = true;
+          speak('vela.hold');
+        } else if (!g.sweatOnce && g.act2.all >= 20) {
+          g.sweatOnce = true;
+          speak('vela.sweat');
+        }
+      }
+    }
     mine.burst(note, note.act === 1 ? FX.colors.FIRE : note.act === 2 ? FX.colors.ICE : FX.colors.VOLT, 14);
     mine.say(note, t(perfect ? 'hit.perfect' : 'hit.good'), perfect ? '#ffe066' : '#ffffff');
     if (note.act === 1) buildSome();
@@ -672,53 +822,59 @@
 
   /* ==================== the gate ==================== */
 
-  /* The shy button: it runs while you chase it, gets tired after about a second
-     and a bit, and then accepts its fate. Keyboard users are never teased. */
+  /* The shy button: two tiny playful side-steps and then it cheerfully accepts
+     its fate. Never leaps across the room, and keyboard users are never teased. */
   function makeShy(btn) {
-    let breath = 1.3;
+    const MAX_DODGES = 2;
     let x = 0;
     let y = 0;
-    let lastSeen = 0;
     let lastJump = 0;
     let dodges = 0;
+    let gaveUp = false;
 
-    const tired = () => breath <= 0;
+    const tired = () => gaveUp;
     function giveUp() {
-      breath = 0;
+      gaveUp = true;
       btn.classList.add('tired');
       btn.textContent = t('gate.tired');
     }
     function jump(px, py) {
+      if (dodges >= MAX_DODGES) { giveUp(); return; }
       const r = btn.getBoundingClientRect();
       const cx = r.left + r.width / 2;
       const cy = r.top + r.height / 2;
-      const away = Math.atan2(cy - py, cx - px) + (Math.random() - 0.5) * 1.2;
-      const goX = clamp(cx + Math.cos(away) * 190, r.width / 2 + 12, window.innerWidth - r.width / 2 - 12);
-      const goY = clamp(cy + Math.sin(away) * 130, r.height / 2 + 12, window.innerHeight - r.height / 2 - 12);
-      const stuck = Math.hypot(goX - cx, goY - cy) < 60; // cornered: leap over the mouse
-      x += (stuck ? window.innerWidth / 2 : goX) - cx;
-      y += (stuck ? window.innerHeight * 0.8 : goY) - cy;
+      const away = Math.atan2(cy - py, cx - px) + (Math.random() - 0.5) * 0.7;
+      // Short playful nudge (~78px sideways, ~42px up/down) so it's cheeky, never annoying.
+      const goX = clamp(cx + Math.cos(away) * 78, r.width / 2 + 16, window.innerWidth - r.width / 2 - 16);
+      const goY = clamp(cy + Math.sin(away) * 42, r.height / 2 + 16, window.innerHeight - r.height / 2 - 16);
+      x += goX - cx;
+      y += goY - cy;
       btn.style.transform = `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px)`;
-      A.context() && A.sfx.dodge(); // no sound before the first click: browser's rules, not ours
+      A.context() && A.sfx.dodge();
       dodges++;
+      if (dodges >= MAX_DODGES) setTimeout(giveUp, 450);
     }
+
+    btn.resetShy = () => {
+      x = 0; y = 0; dodges = 0; gaveUp = false; lastJump = 0;
+      btn.style.transform = '';
+      btn.classList.remove('tired');
+      btn.innerHTML = t('gate.skip') === 'gate.skip' ? (window.SaudaI18n.lang === 'pt' ? 'Não gosto de jogos, ir direto pro site' : "I don't like games, go straight to website") : t('gate.skip');
+    };
 
     window.addEventListener('pointermove', e => {
       if (tired() || e.pointerType !== 'mouse' || !root.classList.contains('gated') || FX.calm) return;
       const r = btn.getBoundingClientRect();
       const d = Math.hypot(e.clientX - clamp(e.clientX, r.left, r.right), e.clientY - clamp(e.clientY, r.top, r.bottom));
       const now = performance.now();
-      if (d < 240 && dodges) breath -= Math.min(0.12, (now - lastSeen) / 1000);
-      lastSeen = now;
-      if (tired()) { giveUp(); return; }
-      if (d < 70 && now - lastJump > 170) { lastJump = now; jump(e.clientX, e.clientY); }
+      if (d < 44 && now - lastJump > 420) { lastJump = now; jump(e.clientX, e.clientY); }
     });
     btn.addEventListener('pointerdown', e => {
       if (tired() || e.pointerType === 'mouse' || FX.calm) return;
-      if (dodges < 2) { e.preventDefault(); btn.dataset.dodged = '1'; jump(e.clientX, e.clientY); } else giveUp();
+      if (dodges < MAX_DODGES) { e.preventDefault(); btn.dataset.dodged = '1'; jump(e.clientX, e.clientY); } else giveUp();
     });
     btn.addEventListener('click', e => {
-      if (btn.dataset.dodged && e.detail) { delete btn.dataset.dodged; return; } // that tap was the dodge
+      if (btn.dataset.dodged && e.detail) { delete btn.dataset.dodged; return; }
       lame();
     });
   }
@@ -758,11 +914,11 @@
   function makeBug(bug) {
     const meter = gate.querySelector('.bug-meter i');
     const pupils = bug.querySelector('.bug-pupils');
-    const enough = FX.small ? 1500 : 2600; // pixels of shaking. Phones are small, wrists are not.
+    const enough = FX.small ? 520 : 820; // friendly to small wrist shakes AND big swings!
     let hand = null;   // where the hand is, while it is holding him
     let grab = null;   // where it grabbed him
     let way = [0, 0];  // the direction of the last movement
-    let turned = 0;    // when that direction last flipped: a straight line is a walk, not a shake
+    let turned = 0;    // when that direction last flipped
     let dizzy = 0;     // 0 = smug, 1 = free website
     let mood = 0;
     let hug = 0;
@@ -809,9 +965,15 @@
       if (!hand) return;
       const dx = e.clientX - hand[0];
       const dy = e.clientY - hand[1];
-      if (Math.hypot(dx, dy) < 2) return;
-      if (dx * way[0] + dy * way[1] < 0) {
-        if (e.timeStamp - turned > 70) A.sfx.rattle(dizzy);
+      const mag = Math.hypot(dx, dy);
+      if (mag < 1) return; // catch compact micro-shakes too!
+      const reversed = dx * way[0] + dy * way[1] < 0;
+      if (reversed) {
+        if (e.timeStamp - turned > 55) {
+          A.sfx.rattle(dizzy);
+          // Reversal bonus: small rapid back-and-forth wrist wiggles fill the meter reliably.
+          shake(0.055);
+        }
         turned = e.timeStamp;
       }
       way = [dx, dy];
@@ -820,7 +982,8 @@
       const high = window.innerHeight * 0.3;
       bug.style.transform = `translate(${clamp(hand[0] - grab[0], -wide, wide)}px, ${clamp(hand[1] - grab[1], -high, high)}px) rotate(${clamp(dx, -24, 24)}deg)`;
       pupils.style.transform = `translate(${clamp(-dx / 3, -6, 6)}px, ${clamp(-dy / 3, -8, 8)}px)`;
-      if (turned && e.timeStamp - turned < 400) shake(Math.min(120, Math.hypot(dx, dy)) / enough);
+      // Extended reversal window + cumulative micro-shake energy so both tiny & wide shakes feel snappy.
+      shake((turned && e.timeStamp - turned < 650 ? Math.min(120, mag) : Math.min(20, mag * 0.35)) / enough);
     });
     for (const type of ['pointerup', 'pointercancel']) bug.addEventListener(type, () => {
       if (!hand) return;
@@ -834,41 +997,100 @@
       A.sfx.rattle(dizzy);
       way = [way[0] > 0 ? -30 : 30, 0];
       bug.style.transform = `translateX(${way[0]}px)`;
-      shake(0.08);
+      shake(0.12);
     });
   }
 
+  let gateReady = false;
   function openGate() {
     world.inert = true;
-    const ring = gate.querySelector('.gate-arrows');
-    for (let i = 0; i < 4; i++) { // there used to be twelve. We have matured.
-      const a = (i < 2 ? 0 : Math.PI) + (i % 2 ? 0.34 : -0.34);
-      const arrow = document.createElement('i');
-      arrow.style.setProperty('--x', Math.cos(a).toFixed(3));
-      arrow.style.setProperty('--y', Math.sin(a).toFixed(3));
-      arrow.style.setProperty('--turn', Math.atan2(-Math.sin(a) * 0.55, -Math.cos(a)).toFixed(3) + 'rad');
-      ring.appendChild(arrow);
-    }
-    makeBug($('gateBug'));
-    makeShy($('gateSkip'));
-    const sky = stage.querySelector('.snow');
-    for (let i = 0; i < (FX.small ? 7 : 14); i++) { // unpaid extras for Act 2
-      const flake = document.createElement('i');
-      flake.style.cssText = `--x: ${(i * 37) % 100}%; --d: ${2.6 + (i % 5) * 0.5}s; --w: ${-i * 0.7}s`;
-      sky.appendChild(flake);
+    if (!gateReady) {
+      gateReady = true;
+      const ring = gate.querySelector('.gate-arrows');
+      for (let i = 0; i < 4; i++) { // there used to be twelve. We have matured.
+        const a = (i < 2 ? 0 : Math.PI) + (i % 2 ? 0.34 : -0.34);
+        const arrow = document.createElement('i');
+        arrow.style.setProperty('--x', Math.cos(a).toFixed(3));
+        arrow.style.setProperty('--y', Math.sin(a).toFixed(3));
+        arrow.style.setProperty('--turn', Math.atan2(-Math.sin(a) * 0.55, -Math.cos(a)).toFixed(3) + 'rad');
+        ring.appendChild(arrow);
+      }
+      makeBug($('gateBug'));
+      makeShy($('gateSkip'));
+      const sky = stage.querySelector('.snow');
+      for (let i = 0; i < (FX.small ? 7 : 14); i++) { // unpaid extras for Act 2
+        const flake = document.createElement('i');
+        flake.style.cssText = `--x: ${(i * 37) % 100}%; --d: ${2.6 + (i % 5) * 0.5}s; --w: ${-i * 0.7}s`;
+        sky.appendChild(flake);
+      }
     }
     // Dress the stage behind the curtain, after the gate itself is on screen.
-    window.addEventListener('load', () => { openGate.timer = setTimeout(() => { if (!g && root.classList.contains('gated')) dress(); }, 350); });
+    if (document.readyState === 'complete') {
+      openGate.timer = setTimeout(() => { if (!g && root.classList.contains('gated')) dress(); }, 350);
+    } else {
+      window.addEventListener('load', () => { openGate.timer = setTimeout(() => { if (!g && root.classList.contains('gated')) dress(); }, 350); }, { once: true });
+    }
+  }
+
+  function replayIntro() {
+    closeBossMenu();
+    if (g) finish(true);
+    $('endPanel').hidden = true;
+    gate.classList.remove('bugged', 'freed', 'lame');
+    $('bugBox').hidden = true;
+    const skipBtn = $('gateSkip');
+    if (skipBtn && skipBtn.resetShy) skipBtn.resetShy();
+    root.classList.add('gated');
+    world.inert = true;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    openGate();
+    syncAudioUI();
   }
 
   /* ==================== wiring ==================== */
 
-  function refresh() {
+  const presetBtns = [...document.querySelectorAll('[data-audio-preset]')];
+  function syncAudioUI() {
+    const active = A.getPreset();
+    presetBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.audioPreset === active)));
     $('hudMute').textContent = A.isMuted() ? '🔇' : '🔊';
     $('hudMute').setAttribute('aria-label', t(A.isMuted() ? 'sound.on' : 'sound.off'));
+    drawRings();
+  }
+  A.onChange(syncAudioUI);
+  presetBtns.forEach(b => b.addEventListener('click', () => {
+    const next = b.dataset.audioPreset;
+    A.setPreset(next);
+    if (next !== 'mute') { A.wake(); A.sfx.tick(); }
+  }));
+
+  function refresh() {
     $('hudSkip').textContent = t('game.skip');
     you.setAttribute('aria-label', t('game.area'));
-    drawRings();
+    syncAudioUI();
+  }
+
+  // Header split popover (Rematch VELA / Replay full intro)
+  const bossMoreBtn = $('bossMoreBtn');
+  const bossMenu = $('bossMenu');
+  function closeBossMenu() {
+    if (!bossMenu || !bossMoreBtn) return;
+    bossMenu.hidden = true;
+    bossMoreBtn.setAttribute('aria-expanded', 'false');
+  }
+  if (bossMoreBtn && bossMenu) {
+    bossMoreBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const open = bossMenu.hidden;
+      bossMenu.hidden = !open;
+      bossMoreBtn.setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('click', e => {
+      if (!bossMenu.hidden && !e.target.closest('.boss-split')) closeBossMenu();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !bossMenu.hidden) closeBossMenu();
+    });
   }
 
   /* Volume, the osu! way: three rings. The wheel turns the one under the mouse, or the
@@ -909,7 +1131,9 @@
   }, { passive: true });
 
   $('gatePlay').addEventListener('click', meetBug);
-  document.querySelectorAll('[data-start-game]').forEach(b => b.addEventListener('click', start));
+  document.querySelectorAll('[data-start-game]').forEach(b => b.addEventListener('click', () => { closeBossMenu(); start({ mode: 'full' }); }));
+  document.querySelectorAll('[data-rematch-vela]').forEach(b => b.addEventListener('click', () => { closeBossMenu(); start({ mode: 'duel' }); }));
+  document.querySelectorAll('[data-replay-intro]').forEach(b => b.addEventListener('click', replayIntro));
   $('hudSkip').addEventListener('click', () => finish(true));
   $('hudMute').addEventListener('click', mute);
   $('endShare').addEventListener('click', async e => {
@@ -951,8 +1175,10 @@
   /* state().notes is all a bot needs to play this perfectly. VELA found out years ago. */
   window.SaudaIntro = {
     start,
+    rematch: () => start({ mode: 'duel' }),
+    replayIntro,
     skip: () => finish(true),
-    state: () => g && { t: g.t, hits: g.hits, combo: g.combo, won: g.won, act2: { ...g.act2 }, notes: g.notes }
+    state: () => g && { t: g.t, hits: g.hits, combo: g.combo, won: g.won, act2: { ...g.act2 }, act2Total: g.act2Total, notes: g.notes }
   };
 
   /* You read the whole game engine. The site unlocked for you about five hundred

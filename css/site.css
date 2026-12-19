@@ -226,22 +226,62 @@ html[data-crown="1"] .brand-name::after { content: " 👑"; }
 .tab-btn:hover { color: var(--bar-text); border-color: var(--border-strong); }
 .tab-btn.active { color: var(--bar-text); background: var(--gold-soft); border-color: var(--gold); }
 
+.boss-split { position: relative; display: inline-flex; align-items: stretch; }
 .boss-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 14px;
+  padding: 8px 11px 8px 14px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 999px 0 0 999px;
   background: linear-gradient(135deg, #e5391c, #b32411);
   color: #fff;
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 4px 18px rgba(255, 77, 46, 0.38);
-  transition: transform 0.18s, border-color 0.18s;
+  box-shadow: 0 4px 18px rgba(255, 77, 46, 0.35);
+  transition: transform 0.18s, filter 0.18s;
 }
-.boss-btn:hover { transform: translateY(-1px) scale(1.02); filter: brightness(1.08); }
+.boss-more {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 9px 0 7px;
+  border: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 0 999px 999px 0;
+  background: #b32411;
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(255, 77, 46, 0.28);
+}
+.boss-btn:hover, .boss-more:hover { filter: brightness(1.1); }
+.boss-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  min-width: 210px;
+  display: grid;
+  gap: 3px;
+  padding: 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+.boss-menu button {
+  padding: 8px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.boss-menu button:hover { background: var(--cyan-soft); color: var(--cyan); }
 
 /* Look, light/dark and language switches */
 .look { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--border-strong); border-radius: 999px; }
@@ -261,7 +301,7 @@ html[data-crown="1"] .brand-name::after { content: " 👑"; }
 .look-btn[aria-pressed="true"] { background: var(--gold-soft); box-shadow: inset 0 0 0 1.5px var(--gold); }
 .look-sep { width: 1px; height: 16px; margin: 0 3px; background: var(--border-strong); }
 
-.wrap { max-width: 1200px; margin: 0 auto; padding: 26px 20px 80px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 20px 20px 80px; display: flex; flex-direction: column; gap: 18px; }
 .tab-panel { display: none; flex-direction: column; gap: 22px; }
 .tab-panel.active { display: flex; }
 html:not(.playing) .tab-panel.active { animation: fadeIn 0.22s ease; }
@@ -366,15 +406,13 @@ html:not([data-look="medieval"]) .btn-cyan { color: var(--cyan); }
 .p-card.featured { grid-column: span 2; }
 @media (max-width: 740px) { .p-card.featured { grid-column: span 1; } }
 
-body[data-physics-mode="burn"] .p-card,
-body[data-physics-mode="freeze"] .p-card { cursor: crosshair; }
-body[data-physics-mode="burn"] .p-card:hover { border-color: #ff6b35; box-shadow: 0 0 22px rgba(255, 92, 36, 0.25); }
-body[data-physics-mode="freeze"] .p-card:hover { border-color: #38e0ff; box-shadow: 0 0 22px rgba(56, 224, 255, 0.25); }
-body[data-physics-mode="slingshot"] .p-card { cursor: grab; touch-action: none; }
-body[data-physics-mode="slingshot"] .p-card:active { cursor: grabbing; }
+body[data-physics-mode="burn"] .fx-target { cursor: crosshair !important; outline: 2px dashed rgba(255, 107, 53, 0.9) !important; outline-offset: 2px; box-shadow: 0 0 18px rgba(255, 92, 36, 0.28); }
+body[data-physics-mode="freeze"] .fx-target { cursor: crosshair !important; outline: 2px dashed rgba(56, 224, 255, 0.9) !important; outline-offset: 2px; box-shadow: 0 0 18px rgba(56, 224, 255, 0.28); }
+body[data-physics-mode="slingshot"] .fx-target { cursor: grab !important; touch-action: none; outline: 2px dashed rgba(245, 185, 91, 0.9) !important; outline-offset: 2px; box-shadow: 0 0 18px rgba(245, 185, 91, 0.28); }
+body[data-physics-mode="slingshot"] .fx-target:active { cursor: grabbing !important; }
 
-.p-card.dismissed { display: none !important; }
-.p-card.restoring { animation: popBack 0.36s cubic-bezier(0.22, 1.3, 0.36, 1); }
+.dismissed { display: none !important; }
+.restoring { animation: popBack 0.36s cubic-bezier(0.22, 1.3, 0.36, 1); }
 @keyframes popBack { from { opacity: 0; transform: scale(0.84) translateY(14px); } to { opacity: 1; transform: none; } }
 
 .p-visual {

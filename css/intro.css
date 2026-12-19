@@ -24,6 +24,10 @@ html.gated #gate {
   font-family: "Space Grotesk", system-ui, sans-serif;
 }
 .gate-lang { position: absolute; top: 14px; right: 16px; padding: 6px 12px; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 999px; background: none; color: #fff; font-weight: 700; cursor: pointer; }
+.gate-audio { position: absolute; top: 14px; left: 16px; z-index: 6; display: inline-flex; gap: 3px; padding: 3px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px; background: rgba(12, 10, 24, 0.65); }
+.gate-audio button { padding: 5px 10px; border: 0; border-radius: 999px; background: none; color: rgba(255, 255, 255, 0.78); font: 600 12.5px/1 "Space Grotesk", system-ui, sans-serif; cursor: pointer; transition: background 0.14s, color 0.14s; }
+.gate-audio button:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+.gate-audio button[aria-pressed="true"] { background: #ffd02e; color: #2b1200; }
 
 .gate-center { position: relative; display: grid; place-items: center; }
 .gate-play {
@@ -134,9 +138,11 @@ html.playing .topbar { position: relative; }
 /* Every tab at once, one below the other: the whole site becomes a single tall street. */
 html.playing .tab-panel { display: flex; }
 html.playing .tab-panel + .tab-panel { margin-top: 46px; }
+html.playing #toyBar { display: none; }
 html.playing .p-card::after { animation: none; }
 
-html.frozen body::before { background: radial-gradient(ellipse at 50% 40%, #eefaff, #b3dcee 55%, #79b1cd); }
+html.frozen body::before { background: radial-gradient(ellipse at 50% 40%, #eefaff, #b3dcee 55%, #79b1cd); transition: filter 0.25s ease; }
+html.frozen.resisting body::before { background: radial-gradient(ellipse at 50% 40%, #fff6dc, #dce9d8 52%, #a8c6c8); }
 html.frozen body::after { opacity: 0.06; }
 
 #stage { position: fixed; inset: 0; z-index: 90; font-family: "Space Grotesk", system-ui, sans-serif; pointer-events: none; }
@@ -158,9 +164,13 @@ html.frozen .snow { display: block; }
 /* Your half floats over the construction site, as see-through as we dared. */
 .field-play { position: relative; flex: 1; min-height: 0; }
 .field-play canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-#fieldYou { position: absolute; left: calc(50% - var(--you) / 2); top: calc(50% + 14px - var(--you) * 0.344); display: flex; width: var(--you); height: calc(var(--you) * 0.6875); border: 2px solid rgba(255, 255, 255, 0.55); border-radius: 18px; box-shadow: 0 0 0 1px rgba(10, 12, 28, 0.35); background: rgba(10, 12, 28, 0.12); cursor: crosshair; touch-action: none; outline: none; pointer-events: auto; }
+#fieldYou { position: absolute; left: calc(50% - var(--you) / 2); top: calc(50% + 14px - var(--you) * 0.344); display: flex; width: var(--you); height: calc(var(--you) * 0.6875); border: 2px solid rgba(255, 255, 255, 0.55); border-radius: 18px; box-shadow: 0 0 0 1px rgba(10, 12, 28, 0.35); background: rgba(10, 12, 28, 0.12); cursor: crosshair; touch-action: none; outline: none; pointer-events: auto; transition: border-color 0.2s, box-shadow 0.2s; }
 #fieldYou:focus-visible { border-color: #fff; }
+#stage.defending #fieldYou { border-color: #ffd659; box-shadow: 0 0 0 2px rgba(255, 214, 89, 0.55), 0 0 32px rgba(255, 196, 60, 0.45); }
 #youCombo { position: absolute; left: 16px; bottom: 8px; color: #fff; font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; -webkit-text-stroke: 5px rgba(10, 12, 28, 0.7); paint-order: stroke fill; pointer-events: none; }
+.you-acc { position: absolute; right: 14px; bottom: 10px; padding: 3px 11px; border: 1.5px solid rgba(255, 255, 255, 0.4); border-radius: 999px; background: rgba(10, 12, 28, 0.78); color: #f4f7ff; font: 700 13.5px/1.2 "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; pointer-events: none; transition: border-color 0.2s, color 0.2s, transform 0.15s; }
+.you-acc[data-pace="hold"] { border-color: #ffd659; color: #ffe680; box-shadow: 0 0 14px rgba(255, 214, 89, 0.42); }
+.you-acc[data-pace="lost"] { border-color: rgba(255, 130, 110, 0.55); color: #ffaba0; }
 .field-tip { position: absolute; left: 50%; bottom: 12px; padding: 4px 13px; border-radius: 999px; background: rgba(10, 12, 28, 0.75); color: #fff; font-size: 14px; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
 #stage.live .field-tip { animation: tipOut 0.4s 4s both; }
 @keyframes tipOut { to { opacity: 0; visibility: hidden; } }
@@ -182,6 +192,8 @@ html.frozen .snow { display: block; }
 
 #fieldVela { display: flex; flex-direction: column; border: 3px solid #fff; background: #0e1a27; color: #fff; cursor: not-allowed; visibility: hidden; opacity: 0; transform: translateY(14px); } /* never scale it: intro.js measures this box while it is hidden */
 #stage.duel #fieldVela { visibility: visible; opacity: 1; transform: none; transition: opacity 0.15s, transform 0.25s; pointer-events: auto; }
+#fieldVela.recoil { animation: velaRecoil 0.24s ease-out; }
+@keyframes velaRecoil { 0% { border-color: #ffd659; transform: translateX(0); } 25% { transform: translateX(6px); } 55% { transform: translateX(-4px); } 100% { border-color: #fff; transform: none; } }
 #fieldVela header { display: flex; align-items: center; gap: 14px; padding: 4px 11px; font: 600 13px "JetBrains Mono", ui-monospace, monospace; white-space: nowrap; }
 #fieldVela .field-play { flex: none; height: calc(var(--her) * 0.6875); }
 .hp { display: flex; align-items: center; gap: 7px; flex: 1; }
@@ -227,6 +239,7 @@ html.frozen .snow { display: block; }
 #endPanel p { margin-top: 5px; }
 .end-looks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 14px 0; }
 .end-looks .btn[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--gold); }
+.end-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
 
 @media (max-width: 760px) {
   :root { --camera: 0.72; --you: min(94vw, 60vh); --her: 46vw; --px: 1; }
@@ -245,6 +258,9 @@ html.frozen .snow { display: block; }
   #cutIn span { top: 92px; }
   #cutIn i { left: 50%; }
   .gate-play { padding: 18px 20px 14px; }
+  .gate-audio { left: 10px; top: 10px; }
+  .gate-audio button { padding: 4px 8px; font-size: 11.5px; }
+  .gate-lang { right: 10px; top: 10px; }
 }
 
 @media (max-height: 560px) and (min-width: 761px) { :root { --px: 1; } } /* a phone on its side */

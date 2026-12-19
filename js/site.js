@@ -67,9 +67,12 @@ window.SaudaSite = (() => {
   const lookButtons = [...document.querySelectorAll('[data-look-set]')];
   const modeButtons = [...document.querySelectorAll('[data-mode-toggle]')];
 
+  let lockedLook = root.dataset.look || 'normal';
+
   function paintButtons() {
-    const { look, mode } = root.dataset;
-    lookButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lookSet === look)));
+    const mode = root.dataset.mode;
+    // Pressed state reflects the locked-in choice (so hover previews never lie).
+    lookButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lookSet === lockedLook)));
     const label = I18n.t(mode === 'dark' ? 'mode.light' : 'mode.dark');
     modeButtons.forEach(b => {
       b.querySelector('.mode-icon').textContent = mode === 'dark' ? '☀️' : '🌙';
@@ -90,10 +93,12 @@ window.SaudaSite = (() => {
   function setLook(look, mode, { animate = false, save = true } = {}) {
     if (!LOOKS.includes(look)) look = 'normal';
     loadFonts(look);
-    const changed = root.dataset.look !== look;
+    const prevLook = root.dataset.look;
+    const changed = prevLook !== look;
     root.dataset.look = look;
     root.dataset.mode = mode === 'light' ? 'light' : 'dark';
     if (save) {
+      lockedLook = look;
       store.set('look', look);
       store.set('mode', root.dataset.mode);
     }
@@ -108,8 +113,32 @@ window.SaudaSite = (() => {
     pieces.forEach((el, i) => setTimeout(() => build(el, { quiet: i % 3 > 0 }), i * 80));
   }
 
-  lookButtons.forEach(b => b.addEventListener('click', () => setLook(b.dataset.lookSet, root.dataset.mode, { animate: true })));
-  modeButtons.forEach(b => b.addEventListener('click', () => setLook(root.dataset.look, root.dataset.mode === 'dark' ? 'light' : 'dark')));
+  // Instant hover / keyboard-focus preview on theme buttons: hover to peek, click to keep!
+  let previewing = false;
+  lookButtons.forEach(b => {
+    const peek = () => {
+      const target = b.dataset.lookSet;
+      if (target === lockedLook && root.dataset.look === lockedLook) return;
+      previewing = true;
+      setLook(target, root.dataset.mode, { save: false, animate: false });
+    };
+    const revert = () => {
+      if (!previewing) return;
+      previewing = false;
+      if (root.dataset.look !== lockedLook) setLook(lockedLook, root.dataset.mode, { save: false, animate: false });
+    };
+    b.addEventListener('mouseenter', peek);
+    b.addEventListener('focus', peek);
+    b.addEventListener('mouseleave', revert);
+    b.addEventListener('blur', revert);
+    b.addEventListener('click', () => {
+      const target = b.dataset.lookSet;
+      const shouldAnimate = target !== lockedLook;
+      previewing = false;
+      setLook(target, root.dataset.mode, { save: true, animate: shouldAnimate });
+    });
+  });
+  modeButtons.forEach(b => b.addEventListener('click', () => setLook(lockedLook, root.dataset.mode === 'dark' ? 'light' : 'dark')));
 
   /* ---------- language ---------- */
 
