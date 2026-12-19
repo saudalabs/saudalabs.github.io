@@ -149,7 +149,7 @@
     const doomed = [footer, ...backwards(support), ...backwards(about), ...backwards(portfolio)];
     doomed.forEach((el, i) => at(26.5 + (i * 17) / doomed.length, () => { if (!g.won) doom(el); }));
     at(44, lastStand);
-    at(45, () => { if (!g.won) { announce('void', 0.8); speak('vela.oops'); emptyLot(); } });
+    at(45, () => { if (!g.won) { g.duelOver = true; updateDefenseUI(); announce('void', 0.8); speak('vela.oops'); emptyLot(); } });
     at(46.7, () => { if (!g.won) speak('vela.fix'); });
 
     // ---- Act 3: the robots, bottom to top (skipped cleanly when player defends at 90%+)
@@ -249,7 +249,7 @@
 
   function updateDefenseUI() {
     const pill = $('youAcc');
-    if (!g || !stage.classList.contains('duel')) {
+    if (!g || g.duelOver || !stage.classList.contains('duel')) { // Act 3 is a truce: no shield to show
       pill.hidden = true;
       stage.classList.remove('defending');
       root.classList.remove('resisting');
@@ -1143,7 +1143,10 @@
       $('endShare').textContent = t('end.copied');
     } catch (_) { window.prompt(t('end.share'), brag); } // no clipboard here? Old school it is: Ctrl+C
   });
-  $('endGo').addEventListener('click', () => { $('endPanel').hidden = true; });
+  const closeEnd = () => { $('endPanel').hidden = true; };
+  $('endGo').addEventListener('click', closeEnd);
+  $('endClose').addEventListener('click', closeEnd);
+  $('endPanel').addEventListener('keydown', e => { if (e.key === 'Escape') closeEnd(); });
 
   you.addEventListener('pointermove', e => { if (g) g.mouse = [e.clientX, e.clientY]; });
   you.addEventListener('pointerleave', () => { if (g) g.mouse = null; });

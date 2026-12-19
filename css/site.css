@@ -297,6 +297,7 @@ html[data-crown="1"] .brand-name::after { content: " 👑"; }
   font-weight: 700;
   cursor: pointer;
 }
+.toy-bar .look-btn { color: var(--text); }
 .look-btn:hover { background: var(--cyan-soft); }
 .look-btn[aria-pressed="true"] { background: var(--gold-soft); box-shadow: inset 0 0 0 1.5px var(--gold); }
 .look-sep { width: 1px; height: 16px; margin: 0 3px; background: var(--border-strong); }

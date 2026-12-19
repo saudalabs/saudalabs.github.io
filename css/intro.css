@@ -233,13 +233,16 @@ html.frozen .snow { display: block; }
 
 /* ---------- the end panel ---------- */
 
-#endPanel { position: fixed; left: 50%; bottom: 22px; z-index: 120; width: min(600px, 94vw); transform: translateX(-50%); padding: 20px 22px; border: 2px solid var(--cyan); border-radius: 14px; background: var(--surface); color: var(--text); text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55); animation: endIn 0.4s cubic-bezier(0.2, 1.3, 0.4, 1); }
+#endPanel { position: fixed; left: 50%; bottom: 22px; z-index: 120; width: min(470px, 94vw); transform: translateX(-50%); padding: 16px 18px; border: 2px solid var(--cyan); border-radius: 14px; background: var(--surface); color: var(--text); text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55); animation: endIn 0.4s cubic-bezier(0.2, 1.3, 0.4, 1); }
 @keyframes endIn { from { opacity: 0; transform: translate(-50%, 40px); } }
-#endPanel h2 { font-size: clamp(1.4rem, 4vw, 2rem); }
+#endPanel h2 { padding: 0 30px; font-size: clamp(1.15rem, 3.4vw, 1.5rem); }
 #endPanel p { margin-top: 5px; }
-.end-looks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 14px 0; }
+.end-looks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 11px 0 0; }
 .end-looks .btn[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--gold); }
-.end-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.end-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+.end-go { width: 100%; margin-top: 12px; justify-content: center; }
+.end-x { position: absolute; top: 9px; right: 9px; width: 34px; height: 34px; border: 0; border-radius: 8px; background: none; color: var(--text); font-size: 18px; line-height: 1; cursor: pointer; }
+.end-x:hover { background: var(--cyan-soft); }
 
 @media (max-width: 760px) {
   :root { --camera: 0.72; --you: min(94vw, 60vh); --her: 46vw; --px: 1; }

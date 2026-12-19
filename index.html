@@ -107,21 +107,20 @@
   </section>
 
   <section id="endPanel" aria-labelledby="endTitle" hidden>
+    <button class="end-x" id="endClose" type="button" data-i18n-label="end.close">✕</button>
     <h2 id="endTitle"></h2>
     <p id="endStats"></p>
-    <p data-i18n="end.pick">Pick a look. You can change it any time at the top.</p>
     <div class="end-looks">
       <button class="btn" type="button" data-look-set="medieval">🏰 <span data-i18n="look.medieval">Medieval</span></button>
       <button class="btn" type="button" data-look-set="scifi">🤖 <span data-i18n="look.scifi">Sci-fi</span></button>
       <button class="btn" type="button" data-look-set="normal">◈ <span data-i18n="look.normal">Normal</span></button>
       <button class="btn" type="button" data-mode-toggle><span class="mode-icon">☀️</span></button>
     </div>
-    <button class="btn" id="endShare" type="button"></button>
     <div class="end-actions">
+      <button class="btn" id="endShare" type="button"></button>
       <button class="btn" type="button" data-rematch-vela data-i18n="end.rematch">⚔ Rematch VELA</button>
-      <button class="btn" type="button" data-replay-intro data-i18n="end.replay">↺ Start</button>
-      <button class="btn btn-gold" id="endGo" type="button" data-i18n="end.go">Explore the site →</button>
     </div>
+    <button class="btn btn-gold end-go" id="endGo" type="button" data-i18n="end.go">Close this and explore the site →</button>
   </section>
 
   <div id="world">
@@ -167,7 +166,14 @@
     <!-- Tactile Destruction Toy Bar (protected & persists across all tabs!) -->
     <div class="toy-bar" id="toyBar">
       <div class="toy-tools">
-        <span class="toy-label" data-i18n="toy.label">PLAY WITH SITE:</span>
+        <span class="toy-label" data-i18n="toy.label">CUSTOMIZE THE SITE:</span>
+        <span class="look" role="group" data-i18n-label="look.group">
+          <button class="look-btn" type="button" data-look-set="medieval" data-i18n-label="look.medieval">🏰</button>
+          <button class="look-btn" type="button" data-look-set="scifi" data-i18n-label="look.scifi">🤖</button>
+          <button class="look-btn" type="button" data-look-set="normal" data-i18n-label="look.normal">◈</button>
+          <span class="look-sep"></span>
+          <button class="look-btn" type="button" data-mode-toggle><span class="mode-icon">☀️</span></button>
+        </span>
         <button class="tool-btn active" data-mode-set="browse" type="button" data-i18n="toy.browse">👆 Browse</button>
         <button class="tool-btn" data-mode-set="burn" type="button" data-i18n="toy.burn">🔥 Burn</button>
         <button class="tool-btn" data-mode-set="freeze" type="button" data-i18n="toy.freeze">❄️ Freeze</button>
