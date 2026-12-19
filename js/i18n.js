@@ -117,9 +117,13 @@ window.SaudaI18n = (() => {
     'gate.title': 'JOGUE PARA DESBLOQUEAR O SITE',
     'gate.avg': '(média: 30 segundos)',
     'gate.skip': 'Não gosto de jogos, ir direto pro site',
-    'game.you': 'VOCÊ',
     'game.yours': 'clique nos círculos',
-    'game.notyours': '🔒 só assista, quem joga é ela',
+    'gate.sticker': 'não é vírus',
+    'bug.how': '✊ SEGURE E CHACOALHE!',
+    'bug.why': 'Esse virusinho trancou o site. (É de mentira, relaxa.)',
+    'vol.music': 'Música',
+    'vol.master': 'Geral',
+    'vol.fx': 'Efeitos',
     'game.unlocks': 'O site abre em',
     'end.pick': 'Escolha um visual. Dá para trocar quando quiser, lá em cima.',
     'end.go': 'Explorar o site →',
@@ -149,16 +153,19 @@ window.SaudaI18n = (() => {
       'demo.watch': 'Watch demo',
       'demo.close': 'Close',
       'gate.tired': 'ok, ok… you got me 😮‍💨',
-      'gate.sticker1': 'CLICK HERE!!',
-      'gate.sticker2': 'this one ☝',
-      'gate.sticker3': 'not a virus',
-      'gate.sticker4': 'FREE WEBSITE',
+      'bug.label': 'Hold and shake the virus. On a keyboard, mash the arrow keys.',
+      'bug.say0': 'Hehe. I locked your website.',
+      'bug.say1': 'Hey! Hands off!',
+      'bug.say2': 'Whoa-oa-oa-oa…',
+      'bug.say3': 'I am gonna be siiick…',
+      'bug.more': 'Is that all you got?',
+      'bug.free': 'FINE! TAKE YOUR WEBSITE!',
       'lame.big': 'LAME.',
       'lame.small': 'fine. one boring website, coming right up.',
       'act1.title': 'BUILD IT!',
       'act1.text': 'Every circle you click raises a piece of the website.',
-      'act2.title': 'VELA JOINS THE GAME',
-      'act2.text': 'She has her own circles. Keep clicking yours!',
+      'cut.title': 'CHALLENGER APPEARED!',
+      'cut.text': 'VELA · 10 wants to play',
       'void.title': '404',
       'void.text': '…so, that was the website.',
       'act3.title': 'SEND IN THE ROBOTS',
@@ -206,16 +213,19 @@ window.SaudaI18n = (() => {
       'demo.watch': 'Ver demonstração',
       'demo.close': 'Fechar',
       'gate.tired': 'tá, tá… você me pegou 😮‍💨',
-      'gate.sticker1': 'CLIQUE AQUI!!',
-      'gate.sticker2': 'é esse ☝',
-      'gate.sticker3': 'não é vírus',
-      'gate.sticker4': 'SITE GRÁTIS',
+      'bug.label': 'Segure e chacoalhe o vírus. No teclado, aperte as setas sem parar.',
+      'bug.say0': 'Hehe. Tranquei o seu site.',
+      'bug.say1': 'Ei! Tira a mão!',
+      'bug.say2': 'Opa-pa-pa-pa…',
+      'bug.say3': 'Vou passar maaal…',
+      'bug.more': 'Só isso?',
+      'bug.free': 'TÁ BOM! TOMA SEU SITE!',
       'lame.big': 'SEM GRAÇA.',
       'lame.small': 'tá bom. um site sem emoção, saindo.',
       'act1.title': 'CONSTRUA!',
       'act1.text': 'Cada círculo que você clica ergue um pedaço do site.',
-      'act2.title': 'A VELA ENTROU NO JOGO',
-      'act2.text': 'Ela tem os círculos dela. Continue clicando nos seus!',
+      'cut.title': 'UMA DESAFIANTE APARECEU!',
+      'cut.text': 'VELA · 10 quer jogar',
       'void.title': '404',
       'void.text': '…então, esse era o site.',
       'act3.title': 'MANDEM OS ROBÔS',
@@ -245,10 +255,22 @@ window.SaudaI18n = (() => {
     }
   };
 
+  /* First visit: Portuguese for browsers in Portuguese and for the countries that speak it.
+     The time zone gives the country away, so no visitor is tracked and no service is asked.
+     Everybody else, and everybody we cannot place, gets English. */
+  const LUSOPHONE = new RegExp('^(Brazil/|Portugal$|Europe/Lisbon$|Atlantic/(Azores|Madeira|Cape_Verde)$|Africa/(Luanda|Maputo|Bissau|Sao_Tome)$|Asia/Dili$|' +
+    'America/(Sao_Paulo|Bahia|Fortaleza|Recife|Belem|Maceio|Araguaina|Santarem|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Porto_Acre|Eirunepe|Noronha)$)');
+  function homeLang() {
+    if (/^pt\b/i.test(navigator.language || '')) return 'pt';
+    let zone = '';
+    try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) { /* somewhere on Earth, probably */ }
+    return LUSOPHONE.test(zone) ? 'pt' : 'en';
+  }
+
   const english = new Map(); // element -> the HTML it was born with
   let lang = 'en';
   try { lang = localStorage.getItem(KEY) || ''; } catch (_) { lang = ''; }
-  if (lang !== 'en' && lang !== 'pt') lang = (navigator.language || 'en').toLowerCase().startsWith('pt') ? 'pt' : 'en';
+  if (lang !== 'en' && lang !== 'pt') lang = homeLang();
 
   function t(key, vars = {}) {
     const line = LINES[lang][key] || LINES.en[key] || key;

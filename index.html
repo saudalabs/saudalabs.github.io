@@ -38,11 +38,34 @@
     <div class="gate-center">
       <div class="gate-halo" aria-hidden="true"></div>
       <div class="gate-arrows" aria-hidden="true"></div>
-      <span class="gate-sticker" data-sticker="1" aria-hidden="true"></span>
-      <span class="gate-sticker" data-sticker="2" aria-hidden="true"></span>
-      <span class="gate-sticker" data-sticker="3" aria-hidden="true"></span>
-      <span class="gate-sticker" data-sticker="4" aria-hidden="true"></span>
+      <span class="gate-sticker" data-i18n="gate.sticker" aria-hidden="true">not a virus</span>
       <button class="gate-play" id="gatePlay" type="button"><b data-i18n="gate.title">PLAY GAME TO UNLOCK WEBSITE</b><small data-i18n="gate.avg">(average: 30 seconds)</small></button>
+    </div>
+    <!-- The "virus". A drawing with feelings. It cannot touch anything, not even the key it is holding. -->
+    <div class="bug-box" id="bugBox" hidden>
+      <p class="bug-says" id="bugSays" role="status"></p>
+      <button class="bug" id="gateBug" type="button" data-i18n-label="bug.label">
+        <svg viewBox="-100 -100 200 200" aria-hidden="true">
+          <defs><g id="bugKnob"><path d="M0-54V-78" stroke="#2c5a14" stroke-width="9"/><circle cy="-84" r="10" fill="#ff5fa8" stroke="#2c5a14" stroke-width="4"/></g></defs>
+          <g class="bug-germ" stroke-linecap="round" stroke-linejoin="round">
+            <use href="#bugKnob"/><use href="#bugKnob" transform="rotate(40)"/><use href="#bugKnob" transform="rotate(80)"/><use href="#bugKnob" transform="rotate(120)"/><use href="#bugKnob" transform="rotate(160)"/><use href="#bugKnob" transform="rotate(200)"/><use href="#bugKnob" transform="rotate(240)"/><use href="#bugKnob" transform="rotate(280)"/><use href="#bugKnob" transform="rotate(320)"/>
+            <circle class="bug-skin" r="60" stroke="#2c5a14" stroke-width="5"/>
+            <path d="M-44-22a50 50 0 0 1 22-24M34 34l.1 0M-38 26l.1 0M44 8l.1 0" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="8"/>
+            <g fill="#fff" stroke="#2c5a14" stroke-width="3"><ellipse cx="-20" cy="-12" rx="15" ry="18"/><ellipse cx="20" cy="-12" rx="15" ry="18"/></g>
+            <g class="bug-pupils" fill="#1c1330"><circle cx="-18" cy="-9" r="7"/><circle cx="18" cy="-9" r="7"/></g>
+            <g class="bug-spirals" fill="none" stroke="#1c1330" stroke-width="3"><path d="M-20-12a3 3 0 0 1 5 2a6 6 0 0 1-10 3a9 9 0 0 1 5-14a11 11 0 0 1 11 13"/><path d="M20-12a3 3 0 0 1 5 2a6 6 0 0 1-10 3a9 9 0 0 1 5-14a11 11 0 0 1 11 13"/></g>
+            <path class="bug-brows" d="M-38-38L-10-28M38-38L10-28" stroke="#2c5a14" stroke-width="7"/>
+            <path d="M-24 14Q0 22 24 14Q18 38 0 38T-24 14Z" fill="#5a1230" stroke="#2c5a14" stroke-width="4"/><path d="M-13 18l5 9 5-8zM13 18l-5 9-5-8z" fill="#fff"/>
+          </g>
+          <g class="bug-lock">
+            <path class="bug-shackle" d="M-15 56V40a15 15 0 0 1 30 0V56" fill="none" stroke="#dfe5f2" stroke-width="9"/>
+            <rect x="-29" y="52" width="58" height="42" rx="9" fill="#ffcf3a" stroke="#7a4a00" stroke-width="5"/>
+            <path d="M0 68v12" stroke="#7a4a00" stroke-width="9" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </button>
+      <div class="bug-meter" aria-hidden="true"><i></i></div>
+      <p class="bug-how"><b data-i18n="bug.how">✊ HOLD AND SHAKE IT!</b><span data-i18n="bug.why">This little virus locked the website. (It is fake. Relax.)</span></p>
     </div>
     <button class="gate-skip" id="gateSkip" type="button" data-i18n="gate.skip">I don't like games, go straight to website</button>
     <div class="lame-card" role="status"><b id="lameBig"></b><span id="lameSmall"></span></div>
@@ -56,16 +79,24 @@
       <div><button id="hudMute" type="button">🔊</button> <button id="hudSkip" type="button">Skip ⏭</button></div>
     </div>
     <div id="bigText" role="status"><strong></strong><span></span></div>
-    <p id="velaSays" role="status"></p>
-    <div class="fields">
-      <div class="field" id="fieldYou" tabindex="0" role="application">
-        <header><b data-i18n="game.you">YOU</b><span data-i18n="game.yours">click the circles</span><b id="youCombo">0x</b></header>
-        <div class="field-play"></div>
-      </div>
+    <div class="field" id="fieldYou" tabindex="0" role="application">
+      <div class="field-play"></div>
+      <span class="field-tip" data-i18n="game.yours">click the circles</span>
+      <b id="youCombo">0x</b>
+    </div>
+    <div id="cutIn" role="status"><i></i><strong></strong><span></span></div>
+    <div id="rival">
+      <p id="velaSays" role="status"></p>
+      <div class="vela" id="velaSprite" data-face="smile" aria-hidden="true"><i class="vela-face"></i><i class="vela-hands"></i></div>
       <div class="field" id="fieldVela" aria-hidden="true">
-        <header><img src="img/vela_avatar.jpg" alt="" /><b>VELA · 10</b><i data-i18n="game.notyours">🔒 just watch, this one is hers</i></header>
+        <header><b>VELA</b><span>LV 10</span><span class="hp">HP <i><em id="velaHp"></em></i></span></header>
         <div class="field-play"></div>
       </div>
+    </div>
+    <div class="volume" id="volume">
+      <div class="ring" role="slider" tabindex="0" data-vol="music" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="17" pathLength="100"/></svg><b></b><span data-i18n="vol.music">Music</span></div>
+      <div class="ring" role="slider" tabindex="0" data-vol="master" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="17" pathLength="100"/></svg><b></b><span data-i18n="vol.master">Master</span></div>
+      <div class="ring" role="slider" tabindex="0" data-vol="fx" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="17" pathLength="100"/></svg><b></b><span data-i18n="vol.fx">Effects</span></div>
     </div>
   </section>
 

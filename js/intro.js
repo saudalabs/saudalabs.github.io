@@ -5,11 +5,12 @@
  * and, for about ten seconds, the victim.
  *
  *   Act 1  0–10 s   you click, medieval masons raise the website
- *   Act 2  10–20 s  VELA joins in and freezes everything you built
+ *   Act 2  10–20 s  VELA falls from the sky and freezes everything you built
  *   Act 3  20–30 s  robots put it back together, four centuries later
  *
  * The site opens at 30 s no matter how you played. You are welcome.
- * In a hurry? There is a button for that. It is a little shy.
+ * In a hurry? There is a button for that. It is a little shy. Everybody else has to
+ * shake a virus first. (A drawing of one. We are a website, not a hospital.)
  *
  * Keeping it smooth, even where the browser draws everything on the processor:
  *   - each player has a small canvas of their own (see makeBoard)
@@ -39,14 +40,11 @@
   const ACT = Music.BEATS / 3;        // 24 beats, 10 seconds
   const END = Music.BEATS * BEAT;     // exactly 30 s
   const FIELD = { w: 480, h: 330 };   // circles are placed on this grid and scaled to the real box
-  const WIN_AT = 0.7;                 // share of Act 2 you must hit to impress VELA
+  const WIN_AT = 0.7;                 // share of Act 2 you must hit to empty VELA's HP
   const SHIELD_AT = 6;                // hits in a row that protect a piece from the ice
 
-  const SKIN = {
-    1: { hue: '#ffb020', fill: '#4a1e0c' },
-    2: { hue: '#7fe9ff', fill: '#0e304a' },
-    3: { hue: '#38e8ff', fill: '#161a48' }
-  };
+  const FILL = { 1: '#4a1e0c', 2: '#0e304a', 3: '#161a48' }; // inside of a circle, per act
+  const HUES = ['#ffb020', '#4fd67c', '#5fb0ff', '#ff7387'];  // one colour per combo, the osu! way
 
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   let g = null;   // the running game, or null when everybody is behaving
@@ -66,46 +64,51 @@
   }
 
   /* early/late: seconds a circle is visible before/after its beat.
-     open: how long before the beat a click already counts. */
+     open: how long before the beat a click already counts.
+
+     A combo always reads 1, 2, 3… in one colour, and the next one waits behind the
+     curtain until the last circle of this one is due. So nothing starts at 8. */
   function writeChart() {
     const rand = seeded(10);
     const notes = [];
     let x = FIELD.w / 2;
     let y = FIELD.h / 2;
     let dir = 0;
+    let combos = 0;
 
-    const put = (beat, act, r, jump, early, late, open) => {
+    const combo = (beats, act, r, jump, early, late, open) => {
       const m = r + 12;
+      const hue = HUES[combos++ % HUES.length];
+      const curtain = notes.length ? notes[notes.length - 1].t : -early;
       const crowded = (px, py) => act !== 2 && notes.slice(-3, -1).some(o => Math.hypot(o.x - px, o.y - py) < r * 2 + 6);
-      let nx;
-      let ny;
-      let a;
-      let tries = 0;
-      do { // walk from the last circle, so the next one is always close to the mouse
-        a = dir + (rand() - 0.5) * (tries ? 6.2 : 2);
-        nx = x + Math.cos(a) * jump;
-        ny = y + Math.sin(a) * jump;
-      } while (++tries < 40 && (nx < m || nx > FIELD.w - m || ny < m || ny > FIELD.h - m || crowded(nx, ny)));
-      x = clamp(nx, m, FIELD.w - m);
-      y = clamp(ny, m, FIELD.h - m);
-      dir = a;
-      notes.push({ t: beat * BEAT, act, x, y, r, early, late, open, done: false });
+      beats.forEach((beat, i) => {
+        const leap = act === 2 && jump < 60 && !i ? 140 : jump; // a stream starts with a jump. Tradition.
+        let nx;
+        let ny;
+        let a;
+        let tries = 0;
+        do { // walk from the last circle, so the next one is always close to the mouse
+          a = dir + (rand() - 0.5) * (tries ? 6.2 : 2);
+          nx = x + Math.cos(a) * leap;
+          ny = y + Math.sin(a) * leap;
+        } while (++tries < 40 && (nx < m || nx > FIELD.w - m || ny < m || ny > FIELD.h - m || crowded(nx, ny)));
+        x = clamp(nx, m, FIELD.w - m);
+        y = clamp(ny, m, FIELD.h - m);
+        dir = a;
+        const at = beat * BEAT;
+        notes.push({ t: at, act, x, y, r, n: i + 1, hue, early: Math.min(early, at - curtain), late, open, done: false });
+      });
     };
+    const run = (from, count, gap) => Array.from({ length: count }, (_, i) => from + i * gap);
 
-    // Act 1: a warm hug.
-    for (const b of [2, 4, 6, 8, 10, 12, 13, 14, 16, 18, 19, 20, 22]) put(b, 1, 40, 104, 1.15, 0.8, 1.15);
+    // Act 1: a warm hug, with time to look at the castle growing behind it.
+    for (const [from, count] of [[2, 3], [8, 3], [14, 3], [20, 2]]) combo(run(from, count, 2), 1, 40, 104, 1.15, 0.8, 1.15);
     // Act 2: quarter notes, then eighths, then sixteenth streams. Possible. Technically.
-    for (let b = 25; b < 30; b++) put(b, 2, 33, 116, 0.75, 0.24, 0.3);
-    for (let b = 30; b < 36; b += 0.5) put(b, 2, 29, 92, 0.58, 0.16, 0.2);
-    for (let i = 0; i < 32; i++) if (i % 16 < 14) put(36 + i / 4, 2, 25, i % 16 ? 32 : 140, 0.5, 0.12, 0.14);
+    combo(run(27, 3, 1), 2, 33, 116, 0.75, 0.24, 0.3);
+    for (const [from, count] of [[30, 7], [34, 3]]) combo(run(from, count, 0.5), 2, 29, 92, 0.58, 0.16, 0.2);
+    for (const from of [36, 40]) combo(run(from, 13, 0.25), 2, 25, 32, 0.5, 0.12, 0.14);
     // Act 3: the hug returns, with robots.
-    for (const b of [50, 52, 53, 54, 56, 57, 58, 60, 61, 62, 64, 65, 66, 68]) put(b, 3, 38, 104, 1.05, 0.7, 1.05);
-
-    let n = 0;
-    notes.forEach((note, i) => {
-      if (i && notes[i - 1].act !== note.act) n = 0;
-      note.n = (n++ % 8) + 1; // starts at 1, like a civilised list
-    });
+    for (const [from, count] of [[50, 3], [56, 3], [62, 4]]) combo(run(from, count, 2), 3, 38, 104, 1.05, 0.7, 1.05);
     return notes;
   }
 
@@ -139,8 +142,9 @@
     at(6, () => ['400', '600', '700'].forEach(w => document.fonts && document.fonts.load(w + ' 16px "Chakra Petch"').catch(() => {}))); // Act 3 wants its letters ready
 
     // ---- Act 2: VELA, bottom to top
-    at(22.5, () => { stage.classList.add('duel'); speak('vela.hi'); });
-    at(24, () => { announce('act2'); root.classList.add('frozen'); g.streak = 0; });
+    at(23, cutscene);
+    at(24, () => { A.sfx.land(); root.classList.add('frozen'); g.streak = 0; });
+    at(26, () => { stage.classList.add('duel'); speak('vela.hi'); });
     at(30.5, () => speak('vela.fast'));
     const doomed = [footer, ...backwards(support), ...backwards(about), ...backwards(portfolio)];
     doomed.forEach((el, i) => at(26.5 + (i * 17) / doomed.length, () => doom(el)));
@@ -174,8 +178,8 @@
     setTimeout(() => { if (g === me) fn(); }, seconds * 1000);
   }
 
-  /* The camera is the page's own scroll position. `band` is the strip of screen
-     between the clock and the circles, where the construction site is visible. */
+  /* The camera is the page's own scroll position. `band` is the part of the screen right
+     behind the circles: whatever is being built goes there, so you see it while you play. */
   const cam = { y: 0, from: 0, to: 0, t: 1 }; // t: 0 = just started moving, 1 = arrived
   const band = { top: 0, bottom: 0 };
   const spots = new Map(); // piece -> where it stands on the page
@@ -252,12 +256,14 @@
   }
 
   function lastStand() {
-    g.won = g.act2.hit / Math.max(1, g.act2.all) >= WIN_AT;
+    g.won = g.act2.hit >= g.goal;
     if (g.won) { speak('vela.wow'); return; }
     const me = g;
-    allPieces().filter(el => !el.classList.contains('unbuilt')).forEach(el => {
-      const r = spot(el);
-      if (r.bottom > band.top && r.top < band.bottom) FX.freeze(el).then(() => { if (g === me) hide(el); });
+    const middle = window.innerHeight / 2;
+    const far = r => Math.abs(r.top + r.height / 2 - middle);
+    const left = allPieces().filter(el => !el.classList.contains('unbuilt')).map(el => ({ el, r: spot(el) })).sort((a, b) => far(a.r) - far(b.r));
+    left.forEach(({ el, r }, i) => { // the front row shatters, the back row quietly leaves
+      if (i < 5 && r.bottom > 0 && r.top < window.innerHeight) FX.freeze(el).then(() => { if (g === me) hide(el); });
       else hide(el);
     });
   }
@@ -281,24 +287,55 @@
     big.classList.add('show');
   }
 
+  const FACE = { 'vela.fast': 'smug', 'vela.oops': 'laugh', 'vela.wow': 'wow', 'vela.mine': 'wow' };
+  const sprite = $('velaSprite');
+
   function speak(key) {
     const bubble = $('velaSays');
     bubble.textContent = t(key);
     bubble.classList.add('show');
+    sprite.dataset.face = FACE[key] || 'smile';
     clearTimeout(speak.timer);
-    speak.timer = setTimeout(() => bubble.classList.remove('show'), 2300);
+    speak.timer = setTimeout(() => {
+      bubble.classList.remove('show');
+      sprite.dataset.face = g && g.act2.hit > g.goal * 0.6 ? 'wow' : 'calm'; // you are good. She noticed.
+    }, 2300);
+  }
+
+  /* One second, one landing, zero explanations. She starts falling on beat 23 and hits
+     the floor exactly on beat 24. Ten years of piano lessons were not wasted. */
+  function cutscene() {
+    const cut = $('cutIn');
+    cut.querySelector('strong').textContent = t('cut.title');
+    cut.querySelector('span').textContent = t('cut.text');
+    stage.classList.add('rival');
+    cut.classList.add('show');
+    A.sfx.fall();
+    if (FX.calm || !sprite.animate) return;
+    const r = sprite.getBoundingClientRect();
+    const x = Math.round(window.innerWidth * (FX.small ? 0.5 : 0.7) - (r.left + r.width / 2));
+    const floor = cut.offsetTop + cut.offsetHeight - Math.round(r.bottom) - 14;
+    const stand = `translate(${x}px, ${floor}px) scale(2)`;
+    sprite.animate([
+      { transform: `translate(${x}px, ${-Math.round(r.bottom) - 20}px) scale(2)`, easing: 'cubic-bezier(0.5, 0, 1, 0.8)' },
+      { transform: `translate(${x}px, ${floor}px) scale(2.3, 1.65)`, offset: 0.32, easing: 'ease-out' },
+      { transform: stand, offset: 0.43 },
+      { transform: stand, offset: 0.8, easing: 'cubic-bezier(0.6, 0, 0.2, 1)' },
+      { transform: 'none' }
+    ], BEAT * 3000 + 50);
   }
 
   /* ==================== the two boards ==================== */
 
-  /* Each player gets a canvas exactly the size of their field. The first version
+  /* Each player gets a canvas exactly the size of their field: yours is transparent,
+     because the website is the show and the circles are the excuse. The first version
      drew these circles on a canvas as big as the screen, which is a very elegant
      way to turn a gaming PC into a toaster. */
   function makeBoard(field, hers) {
     const holder = field.querySelector('.field-play');
     const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d', { alpha: false });
-    const paper = document.createElement('canvas'); // the background, painted once
+    const ctx = canvas.getContext('2d', { alpha: !hers });
+    const paper = hers && document.createElement('canvas'); // her background, painted once
     const sparks = FX.emitter(hers ? 40 : 80);
     const discs = new Map();
     const words = [];
@@ -320,38 +357,42 @@
       b.s = Math.min(r.width / FIELD.w, r.height / FIELD.h);
       ox = (r.width - FIELD.w * b.s) / 2;
       oy = (r.height - FIELD.h * b.s) / 2;
-      canvas.width = paper.width = Math.max(1, Math.round(r.width * k));
-      canvas.height = paper.height = Math.max(1, Math.round(r.height * k));
+      canvas.width = Math.max(1, Math.round(r.width * k));
+      canvas.height = Math.max(1, Math.round(r.height * k));
       discs.clear();
       clean = false;
+      if (!hers) return;
 
+      paper.width = canvas.width;
+      paper.height = canvas.height;
       const c = paper.getContext('2d');
-      c.fillStyle = hers ? '#0e1a27' : '#0c0f22';
+      c.fillStyle = '#0e1a27';
       c.fillRect(0, 0, paper.width, paper.height);
-      c.lineWidth = (hers ? 8 : 1.5) * k;
-      c.strokeStyle = hers ? 'rgba(127, 233, 255, 0.07)' : 'rgba(255, 255, 255, 0.05)';
+      c.lineWidth = 8 * k;
+      c.strokeStyle = 'rgba(127, 233, 255, 0.07)';
       c.beginPath();
-      if (hers) for (let x = -paper.height; x < paper.width; x += 26 * k) { c.moveTo(x, paper.height); c.lineTo(x + paper.height, 0); }
-      else for (const q of [0.22, 0.5, 0.8]) { const rr = (paper.height / 2) * q; c.moveTo(paper.width / 2 + rr, paper.height / 2); c.arc(paper.width / 2, paper.height / 2, rr, 0, TAU); }
+      for (let x = -paper.height; x < paper.width; x += 26 * k) { c.moveTo(x, paper.height); c.lineTo(x + paper.height, 0); }
       c.stroke();
     };
 
     /* A circle with its number, drawn once and stamped forever after. */
     function disc(n) {
-      const key = n.act * 1000 + n.r * 10 + n.n;
+      const key = `${n.hue}${n.r}|${n.n}`;
       let img = discs.get(key);
       if (!img) {
         const r = n.r * b.s * k;
-        const { hue, fill } = SKIN[n.act];
         img = document.createElement('canvas');
-        img.width = img.height = Math.ceil((r + 3 * k) * 2);
+        img.width = img.height = Math.ceil((r + 5 * k) * 2);
         const c = img.getContext('2d');
         const m = img.width / 2;
         c.beginPath(); c.arc(m, m, r, 0, TAU);
-        c.fillStyle = fill; c.fill();
+        c.globalAlpha = hers ? 1 : 0.74; // tinted glass: there is a castle going up back there
+        c.fillStyle = FILL[n.act]; c.fill();
+        c.globalAlpha = 1;
+        c.lineWidth = 8 * k; c.strokeStyle = 'rgba(8, 10, 24, 0.5)'; c.stroke();
         c.lineWidth = 3.5 * k; c.strokeStyle = '#ffffff'; c.stroke();
         c.beginPath(); c.arc(m, m, r * 0.82, 0, TAU);
-        c.lineWidth = 2.5 * k; c.strokeStyle = hue; c.stroke();
+        c.lineWidth = 3 * k; c.strokeStyle = n.hue; c.stroke();
         c.textAlign = 'center';
         c.textBaseline = 'middle';
         c.fillStyle = '#ffffff';
@@ -371,7 +412,8 @@
       if (!busy && clean) return; // an untouched canvas costs the browser nothing
       clean = !busy;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.drawImage(paper, 0, 0);
+      if (paper) ctx.drawImage(paper, 0, 0);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.setTransform(k, 0, 0, k, 0, 0);
 
       for (let i = notes.length - 1; i >= 0; i--) { // oldest on top
@@ -386,8 +428,9 @@
         ctx.drawImage(img, x - size / 2, y - size / 2, size, size);
         ctx.beginPath();
         ctx.arc(x, y, r * (1 + clamp(due / n.early, 0, 1) * 1.5), 0, TAU);
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = SKIN[n.act].hue;
+        if (!hers) { ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(8, 10, 24, 0.4)'; ctx.stroke(); } // readable on parchment, ice and neon
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = n.hue;
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
@@ -425,11 +468,13 @@
     mine.fit();
     hers.fit();
     const w = world.getBoundingClientRect();
-    band.top = stage.querySelector('.hud').getBoundingClientRect().bottom + 4;
-    band.bottom = Math.min(you.getBoundingClientRect().top, window.innerWidth <= 760 ? her.getBoundingClientRect().top : Infinity) - 6;
+    const f = you.getBoundingClientRect();
+    const sky = stage.querySelector('.hud').getBoundingClientRect().bottom;
+    band.top = Math.max(sky, f.top - 46);
+    band.bottom = Math.min(window.innerHeight, f.bottom + 46);
     survey();
     const snap = v => Math.floor(v / 4) * 4; // a canvas that starts between two pixels is a blurry canvas
-    FX.fence({ left: snap(Math.max(0, w.left - 70)), right: snap(Math.min(window.innerWidth, w.right + 70)), top: snap(band.top), bottom: snap(band.bottom + 6) });
+    FX.fence({ left: snap(Math.max(0, w.left - 70)), right: snap(Math.min(window.innerWidth, w.right + 70)), top: snap(sky + 4), bottom: window.innerHeight });
   }
 
   /* ==================== the game ==================== */
@@ -466,9 +511,15 @@
     dress();
     g = {
       t: 0, now: performance.now(), step: 0, cue: 0, notes: writeChart(), queue: [], shotEnd: 0, built: 0, due: 0,
-      combo: 0, best: 0, hits: 0, streak: 0, act2: { hit: 0, all: 0 }, won: false,
-      mouse: null, her: null, herNext: 0, herWait: 0, shown: '', before: was
+      combo: 0, best: 0, hits: 0, streak: 0, act2: { hit: 0, all: 0 }, goal: 0, won: false,
+      mouse: null, her: null, herNext: 0, herWait: 0, hand: 0, shown: '', before: was
     };
+    g.goal = Math.ceil(g.notes.filter(n => n.act === 2).length * WIN_AT);
+    $('velaHp').style.transform = '';
+    stage.classList.add('live');
+    $('cutIn').classList.remove('show');
+    gate.classList.remove('bugged', 'freed');
+    $('bugBox').hidden = true;
     $('endPanel').hidden = true;
     allPieces().forEach(hide); // the rehearsal is over, everybody off the stage
     root.classList.remove('gated');
@@ -497,8 +548,8 @@
     Site.setLook('scifi', 'dark');
     if (won) { Site.store.set('crown', '1'); root.dataset.crown = '1'; }
     $('endTitle').textContent = t(won ? 'end.win' : 'end.title');
-    const record = +Site.store.get('record') || 0;
-    if (hits > record) Site.store.set('record', String(hits));
+    const record = +Site.store.get('best') || 0;
+    if (hits > record) Site.store.set('best', String(hits));
     $('endStats').textContent = t('end.stats', { hits, combo: best }) + (record ? t(hits > record ? 'end.newRecord' : 'end.record', { n: record }) : '');
     $('endShare').textContent = t('end.share');
     $('endShare').dataset.brag = t(won ? 'end.bragWin' : 'end.brag', { hits, combo: best });
@@ -521,6 +572,7 @@
     g.streak++;
     g.best = Math.max(g.best, g.combo);
     A.sfx.hit(g.combo);
+    if (note.act === 2) $('velaHp').style.transform = `scaleX(${Math.max(0, 1 - g.act2.hit / g.goal)})`;
     mine.burst(note, note.act === 1 ? FX.colors.FIRE : note.act === 2 ? FX.colors.ICE : FX.colors.VOLT, 14);
     mine.say(note, t(perfect ? 'hit.perfect' : 'hit.good'), perfect ? '#ffe066' : '#ffffff');
     if (note.act === 1) buildSome();
@@ -557,7 +609,9 @@
     const notes = g.notes;
     while (g.herNext < notes.length && (notes[g.herNext].act < 2 || notes[g.herNext].t <= g.t)) {
       const n = notes[g.herNext++];
-      if (n.act > 1) hers.burst(n, FX.colors.ICE, 5);
+      if (n.act < 2) continue;
+      hers.burst(n, FX.colors.ICE, 5);
+      sprite.dataset.hand = g.hand ^= 1; // left, right, left, right. Classical training.
     }
     const visible = [];
     for (let i = g.herNext; i < notes.length && notes[i].t - g.t < notes[i].early; i++) visible.push(notes[i]);
@@ -690,18 +744,112 @@
     }, FX.calm ? 600 : 2100);
   }
 
+  /* You clicked the shiny button, so now there is a virus. A small, round, completely
+     fictional one, sitting on the padlock of the website. Grab him and shake. */
+  function meetBug() {
+    A.wake();
+    A.sfx.pop();
+    gate.classList.add('bugged');
+    $('bugBox').hidden = false;
+    $('bugSays').textContent = t('bug.say0');
+    $('gateBug').focus({ preventScroll: true });
+  }
+
+  function makeBug(bug) {
+    const meter = gate.querySelector('.bug-meter i');
+    const pupils = bug.querySelector('.bug-pupils');
+    const enough = FX.small ? 1500 : 2600; // pixels of shaking. Phones are small, wrists are not.
+    let hand = null;   // where the hand is, while it is holding him
+    let grab = null;   // where it grabbed him
+    let way = [0, 0];  // the direction of the last movement
+    let turned = 0;    // when that direction last flipped: a straight line is a walk, not a shake
+    let dizzy = 0;     // 0 = smug, 1 = free website
+    let mood = 0;
+    let hug = 0;
+
+    const say = key => { $('bugSays').textContent = t(key); };
+
+    function letGo() {
+      clearInterval(hug);
+      hand = null;
+      bug.classList.remove('held');
+      bug.style.transform = pupils.style.transform = '';
+    }
+
+    function shake(amount) {
+      if (dizzy >= 1) return;
+      dizzy = Math.min(1, dizzy + amount);
+      meter.style.transform = `scaleX(${dizzy})`;
+      const now = Math.min(3, Math.floor(dizzy * 4));
+      if (now !== mood) { mood = now; bug.dataset.mood = mood; say('bug.say' + mood); }
+      if (dizzy < 1) return;
+      say('bug.free');
+      A.sfx.unlock();
+      gate.classList.add('freed');
+      letGo();
+      setTimeout(() => {
+        dizzy = mood = 0; // ready for the next visitor
+        delete bug.dataset.mood;
+        meter.style.transform = '';
+        if (root.classList.contains('gated') && !gate.classList.contains('lame')) start();
+      }, FX.calm ? 300 : 800);
+    }
+
+    bug.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      if (dizzy >= 1) return;
+      bug.setPointerCapture(e.pointerId);
+      grab = hand = [e.clientX, e.clientY];
+      turned = 0;
+      bug.classList.add('held');
+      A.wake();
+      if (FX.calm) hug = setInterval(() => shake(0.08), 80); // no shaking required: a firm hug works too
+    });
+    bug.addEventListener('pointermove', e => {
+      if (!hand) return;
+      const dx = e.clientX - hand[0];
+      const dy = e.clientY - hand[1];
+      if (Math.hypot(dx, dy) < 2) return;
+      if (dx * way[0] + dy * way[1] < 0) {
+        if (e.timeStamp - turned > 70) A.sfx.rattle(dizzy);
+        turned = e.timeStamp;
+      }
+      way = [dx, dy];
+      hand = [e.clientX, e.clientY];
+      const wide = window.innerWidth * 0.4;
+      const high = window.innerHeight * 0.3;
+      bug.style.transform = `translate(${clamp(hand[0] - grab[0], -wide, wide)}px, ${clamp(hand[1] - grab[1], -high, high)}px) rotate(${clamp(dx, -24, 24)}deg)`;
+      pupils.style.transform = `translate(${clamp(-dx / 3, -6, 6)}px, ${clamp(-dy / 3, -8, 8)}px)`;
+      if (turned && e.timeStamp - turned < 400) shake(Math.min(120, Math.hypot(dx, dy)) / enough);
+    });
+    for (const type of ['pointerup', 'pointercancel']) bug.addEventListener(type, () => {
+      if (!hand) return;
+      letGo();
+      say('bug.more');
+    });
+    bug.addEventListener('keydown', e => {
+      if (!/^(Arrow|Enter| )/.test(e.key)) return;
+      e.preventDefault();
+      if (e.repeat) return;
+      A.sfx.rattle(dizzy);
+      way = [way[0] > 0 ? -30 : 30, 0];
+      bug.style.transform = `translateX(${way[0]}px)`;
+      shake(0.08);
+    });
+  }
+
   function openGate() {
     world.inert = true;
     const ring = gate.querySelector('.gate-arrows');
-    for (let i = 0; i < 12; i++) { // twelve arrows, because eleven would be subtle
-      const a = (i / 12) * TAU + 0.26;
+    for (let i = 0; i < 4; i++) { // there used to be twelve. We have matured.
+      const a = (i < 2 ? 0 : Math.PI) + (i % 2 ? 0.34 : -0.34);
       const arrow = document.createElement('i');
       arrow.style.setProperty('--x', Math.cos(a).toFixed(3));
       arrow.style.setProperty('--y', Math.sin(a).toFixed(3));
       arrow.style.setProperty('--turn', Math.atan2(-Math.sin(a) * 0.55, -Math.cos(a)).toFixed(3) + 'rad');
-      arrow.style.setProperty('--wait', i % 2 ? '0s' : `${-BEAT}s`);
       ring.appendChild(arrow);
     }
+    makeBug($('gateBug'));
     makeShy($('gateSkip'));
     const sky = stage.querySelector('.snow');
     for (let i = 0; i < (FX.small ? 7 : 14); i++) { // unpaid extras for Act 2
@@ -720,13 +868,50 @@
     $('hudMute').setAttribute('aria-label', t(A.isMuted() ? 'sound.on' : 'sound.off'));
     $('hudSkip').textContent = t('game.skip');
     you.setAttribute('aria-label', t('game.area'));
-    document.querySelectorAll('[data-sticker]').forEach(el => { el.textContent = t('gate.sticker' + el.dataset.sticker); });
+    drawRings();
   }
 
-  $('gatePlay').addEventListener('click', start);
+  /* Volume, the osu! way: three rings. The wheel turns the one under the mouse, or the
+     big one when there is none. Dragging up and down, or the arrow keys, also work. */
+  const rings = [...document.querySelectorAll('[data-vol]')];
+  function drawRings() {
+    for (const ring of rings) {
+      const level = A.isMuted() && ring.dataset.vol === 'master' ? 0 : Math.round(A.volume(ring.dataset.vol) * 100);
+      ring.querySelector('b').textContent = level;
+      ring.querySelector('circle + circle').style.strokeDashoffset = 100 - level;
+      ring.setAttribute('aria-valuenow', level);
+      ring.setAttribute('aria-label', ring.querySelector('span').textContent);
+    }
+  }
+  function turn(name, by) {
+    if (A.isMuted()) A.setMuted(false);
+    A.setVolume(name, A.volume(name) + by);
+    A.sfx.tick();
+    refresh();
+    $('volume').classList.add('on');
+    clearTimeout(turn.timer);
+    turn.timer = setTimeout(() => $('volume').classList.remove('on'), 1400);
+  }
+  const mute = () => { A.setMuted(!A.isMuted()); refresh(); };
+  const ringOf = el => { const ring = el.closest && el.closest('[data-vol]'); return ring ? ring.dataset.vol : 'master'; };
+
+  for (const ring of rings) {
+    let from = null;
+    ring.addEventListener('pointerdown', e => { e.preventDefault(); ring.setPointerCapture(e.pointerId); from = { y: e.clientY, moved: false }; });
+    ring.addEventListener('pointermove', e => {
+      const steps = from ? Math.trunc((from.y - e.clientY) / 8) : 0;
+      if (steps) { from.y -= steps * 8; from.moved = true; turn(ring.dataset.vol, steps * 0.05); }
+    });
+    ring.addEventListener('pointerup', () => { if (from && !from.moved) mute(); from = null; }); // a plain click is the panic button
+  }
+  window.addEventListener('wheel', e => {
+    if (g && e.deltaY && !e.ctrlKey) turn(ringOf(e.target), e.deltaY < 0 ? 0.05 : -0.05);
+  }, { passive: true });
+
+  $('gatePlay').addEventListener('click', meetBug);
   document.querySelectorAll('[data-start-game]').forEach(b => b.addEventListener('click', start));
   $('hudSkip').addEventListener('click', () => finish(true));
-  $('hudMute').addEventListener('click', () => { A.setMuted(!A.isMuted()); refresh(); });
+  $('hudMute').addEventListener('click', mute);
   $('endShare').addEventListener('click', async e => {
     const { brag } = e.currentTarget.dataset;
     try {
@@ -741,8 +926,15 @@
   you.addEventListener('pointerdown', e => { e.preventDefault(); tap(e.clientX, e.clientY, e.timeStamp); });
   her.addEventListener('pointerdown', () => { A.sfx.bonk(); speak('vela.mine'); });
   window.addEventListener('keydown', e => {
-    if (!g || e.repeat) return;
+    if (!g) return;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      turn(ringOf(e.target), e.key === 'ArrowUp' ? 0.05 : -0.05);
+      return;
+    }
+    if (e.repeat) return;
     if (e.key === 'Escape') { finish(true); return; }
+    if (e.key === 'm' || e.key === 'M') { mute(); return; }
     if (e.key === ' ' && e.target.closest('button')) return;
     if (e.key === ' ' || /^[zx]$/i.test(e.key)) {
       e.preventDefault();

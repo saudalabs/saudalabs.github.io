@@ -54,7 +54,7 @@ html.gated #gate {
 .gate-play:hover { filter: brightness(1.08); }
 /* Rays and arrows move in steps, on the beat, like a GIF from 2005. It is funnier,
    and the browser repaints them twice a second instead of 144 times. */
-.gate-halo { position: absolute; width: 150%; aspect-ratio: 1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-100 -100 200 200'%3E%3CradialGradient id='g' cx='0' cy='0' r='100' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='.3' stop-color='%23ffdc6e' stop-opacity='.26'/%3E%3Cstop offset='1' stop-color='%23ffdc6e' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cpath fill='url(%23g)' d='M0 0L99.7 -7.9L99.7 7.9zM0 0L96.4 26.7L91.0 41.5zM0 0L81.4 58.0L71.3 70.1zM0 0L56.7 82.4L43.0 90.3zM0 0L25.1 96.8L9.5 99.5zM0 0L-9.5 99.5L-25.1 96.8zM0 0L-43.0 90.3L-56.7 82.4zM0 0L-71.3 70.1L-81.4 58.0zM0 0L-91.0 41.5L-96.4 26.7zM0 0L-99.7 7.9L-99.7 -7.9zM0 0L-96.4 -26.7L-91.0 -41.5zM0 0L-81.4 -58.0L-71.3 -70.1zM0 0L-56.7 -82.4L-43.0 -90.3zM0 0L-25.1 -96.8L-9.5 -99.5zM0 0L9.5 -99.5L25.1 -96.8zM0 0L43.0 -90.3L56.7 -82.4zM0 0L71.3 -70.1L81.4 -58.0zM0 0L91.0 -41.5L96.4 -26.7z'/%3E%3C/svg%3E") center / contain no-repeat; animation: gateRays 1.6667s steps(4) infinite; }
+.gate-halo { position: absolute; width: 126%; aspect-ratio: 1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-100 -100 200 200'%3E%3CradialGradient id='g' cx='0' cy='0' r='100' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='.3' stop-color='%23ffdc6e' stop-opacity='.26'/%3E%3Cstop offset='1' stop-color='%23ffdc6e' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cpath fill='url(%23g)' d='M0 0L99.7 -7.9L99.7 7.9zM0 0L96.4 26.7L91.0 41.5zM0 0L81.4 58.0L71.3 70.1zM0 0L56.7 82.4L43.0 90.3zM0 0L25.1 96.8L9.5 99.5zM0 0L-9.5 99.5L-25.1 96.8zM0 0L-43.0 90.3L-56.7 82.4zM0 0L-71.3 70.1L-81.4 58.0zM0 0L-91.0 41.5L-96.4 26.7zM0 0L-99.7 7.9L-99.7 -7.9zM0 0L-96.4 -26.7L-91.0 -41.5zM0 0L-81.4 -58.0L-71.3 -70.1zM0 0L-56.7 -82.4L-43.0 -90.3zM0 0L-25.1 -96.8L-9.5 -99.5zM0 0L9.5 -99.5L25.1 -96.8zM0 0L43.0 -90.3L56.7 -82.4zM0 0L71.3 -70.1L81.4 -58.0zM0 0L91.0 -41.5L96.4 -26.7z'/%3E%3C/svg%3E") center / contain no-repeat; animation: gateRays 1.6667s steps(4) infinite; }
 @keyframes gatePulse { from { transform: scale(1); } to { transform: scale(1.045); } }
 @keyframes gateShine { 50%, 100% { transform: translateX(70%); } }
 @keyframes gateRays { to { transform: rotate(20deg); } } /* one ray to the next, so nobody sees the loop */
@@ -63,9 +63,9 @@ html.gated #gate {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: clamp(48px, 8vw, 86px);
-  height: clamp(30px, 5vw, 52px);
-  margin: -26px 0 0 -43px;
+  width: clamp(38px, 5.4vw, 64px);
+  height: clamp(24px, 3.4vw, 40px);
+  margin: -20px 0 0 -32px;
   transform: translate(calc(var(--x) * clamp(170px, 34vw, 450px)), calc(var(--y) * clamp(150px, 25vh, 215px))) rotate(var(--turn));
   transition: transform 0.9s cubic-bezier(0.5, 0, 0.9, 0.5), opacity 0.9s;
 }
@@ -74,14 +74,40 @@ html.gated #gate {
   position: absolute;
   inset: 0;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 86 52'%3E%3Cpath d='M4 17h42V4l36 22-36 22V35H4z' fill='%23ff2d1f' stroke='%23fff' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
-  animation: gatePoke 0.8333s step-end var(--wait) infinite;
+  animation: gatePoke 1.6667s step-end infinite;
 }
-@keyframes gatePoke { 0% { transform: translateX(-11px); } 50% { transform: translateX(11px); } }
-.gate-sticker { position: absolute; z-index: 3; pointer-events: none; padding: 4px 11px; border: 2px solid #fff; border-radius: 6px; background: #ff2d1f; color: #fff; font-weight: 800; font-size: clamp(0.8rem, 1.6vw, 1.05rem); white-space: nowrap; transform: rotate(var(--tilt)); }
-.gate-sticker:nth-of-type(1) { --tilt: -11deg; left: -5%; top: -13%; }
-.gate-sticker:nth-of-type(2) { --tilt: 8deg; right: -4%; top: -14%; background: #1667ff; }
-.gate-sticker:nth-of-type(3) { --tilt: -6deg; right: -5%; bottom: -15%; background: #0b7a3d; }
-.gate-sticker:nth-of-type(4) { --tilt: 7deg; left: -4%; bottom: -14%; background: #7a2bd6; }
+@keyframes gatePoke { 0% { transform: translateX(-7px); } 50% { transform: translateX(7px); } }
+.gate-sticker { position: absolute; z-index: 3; right: -5%; bottom: -15%; pointer-events: none; padding: 4px 11px; border: 2px solid #fff; border-radius: 6px; background: #0b7a3d; color: #fff; font-weight: 800; font-size: clamp(0.8rem, 1.6vw, 1.05rem); white-space: nowrap; transform: rotate(-6deg); } /* about that… */
+
+/* The virus. Round, green and very proud of his padlock. */
+#gate.bugged { gap: clamp(22px, 5vh, 54px); }
+#gate.bugged .gate-center { display: none; }
+.bug-box { display: grid; justify-items: center; gap: 12px; text-align: center; }
+.bug-box[hidden] { display: none; }
+.bug-says { position: relative; min-height: 2.6em; display: grid; place-items: center; padding: 6px 18px; border-radius: 14px; background: #fff; color: #1c1330; font-size: clamp(1rem, 2.2vw, 1.2rem); font-weight: 700; }
+.bug-says::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -9px; border: 9px solid transparent; border-top-color: #fff; }
+.bug { position: relative; z-index: 3; width: clamp(190px, 32vh, 290px); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: none; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; animation: bugIn 0.35s cubic-bezier(0.2, 1.7, 0.4, 1); transition: transform 0.3s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.bug.held { cursor: grabbing; transition: none; }
+.bug svg { width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.bug:not(.held) svg { animation: bugWiggle 1.6667s ease-in-out infinite; } /* he shows you how it is done */
+.bug-skin { fill: #86e04e; transition: fill 0.4s; }
+.bug[data-mood="2"] .bug-skin { fill: #b9e556; }
+.bug[data-mood="3"] .bug-skin { fill: #e2ea7c; }
+.bug-spirals, .bug[data-mood="3"] .bug-pupils { visibility: hidden; }
+.bug[data-mood="3"] .bug-spirals { visibility: visible; }
+.bug-brows { transform-origin: 0 -33px; transition: transform 0.2s; }
+.bug[data-mood="2"] .bug-brows, .bug[data-mood="3"] .bug-brows { transform: translateY(-8px) scaleY(-0.6); }
+.bug-germ, .bug-shackle { transition: transform 0.75s cubic-bezier(0.5, -0.4, 0.8, 0.5); }
+.bug-shackle { transform-origin: 15px 50px; transition-duration: 0.2s; }
+#gate.freed .bug svg { animation: none; }
+#gate.freed .bug-germ { transform: translate(60vw, -70vh) rotate(900deg) scale(0.3); }
+#gate.freed .bug-shackle { transform: translateY(-9px) rotate(32deg); }
+.bug-meter { width: min(260px, 60vw); height: 18px; border: 3px solid #fff; border-radius: 999px; overflow: hidden; background: rgba(255, 255, 255, 0.12); }
+.bug-meter i { display: block; height: 100%; background: linear-gradient(90deg, #86e04e, #ffd02e); transform: scaleX(0); transform-origin: 0 50%; }
+.bug-how b { display: block; font: 900 clamp(1.5rem, 4.2vw, 2.5rem)/1.1 Impact, "Arial Black", system-ui, sans-serif; }
+.bug-how span { display: block; margin-top: 4px; font-size: 0.98rem; opacity: 0.85; }
+@keyframes bugIn { from { transform: scale(0.1) rotate(-40deg); } }
+@keyframes bugWiggle { 0%, 55%, 100% { transform: none; } 62%, 78% { transform: translateX(-16px) rotate(-7deg); } 70%, 86% { transform: translateX(16px) rotate(7deg); } }
 
 .gate-skip { z-index: 4; padding: 11px 18px; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 10px; background: #1b1730; color: #d5d0e6; font-size: 15px; cursor: pointer; transition: transform 0.17s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
 .gate-skip.tired { animation: gatePant 0.6s ease-in-out infinite alternate; border-color: #ffd02e; color: #fff; }
@@ -98,9 +124,10 @@ html.gated #gate {
 
 /* ---------- stage ---------- */
 
-:root { --camera: 0.62; }
+:root { --camera: 0.62; --you: min(600px, 44vw, 80vh); --her: min(340px, calc(50vw - var(--you) / 2 - 40px)); --px: 2; }
 html.playing { overflow: hidden; overflow-anchor: none; }
-html.playing body { padding-top: 62px; }
+html.playing body { padding-top: calc(50vh - 190px); } /* so the first piece is also born behind the circles */
+html.playing #fxCanvas { z-index: 80; } /* fire and ice stay behind the circles too */
 html.playing #world { transform: scale(var(--camera)); transform-origin: 50% 0; }
 html.playing .topbar { position: relative; }
 /* Every tab at once, one below the other: the whole site becomes a single tall street. */
@@ -127,25 +154,65 @@ html.frozen .snow { display: block; }
 .hud-clock b { font-variant-numeric: tabular-nums; color: #ffd66b; }
 .hud button { padding: 6px 11px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 8px; background: #1a1f38; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
 
-.fields { position: absolute; left: 0; right: 0; bottom: 16px; display: grid; grid-template-columns: 1fr min(520px, 46vw) 1fr; column-gap: 26px; align-items: end; padding: 0 16px; }
-.field { display: flex; flex-direction: column; height: min(378px, 47vh); border: 2px solid #c3c8de; border-radius: 14px 14px 5px 5px; background: #0a0c1c; color: #fff; pointer-events: auto; }
-.field header { display: flex; align-items: center; gap: 9px; padding: 7px 13px; font-size: 13.5px; white-space: nowrap; }
-.field header b { font-size: 15px; }
-.field header i { margin-left: auto; font-style: normal; opacity: 0.9; overflow: hidden; text-overflow: ellipsis; }
-.field header img { width: 26px; height: 26px; border-radius: 7px; object-fit: cover; }
+/* Your half floats over the construction site, as see-through as we dared. */
 .field-play { position: relative; flex: 1; min-height: 0; }
 .field-play canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-#fieldYou { grid-column: 2; cursor: crosshair; touch-action: none; outline-offset: 4px; } /* dead centre from the first beat to the last */
-#youCombo { margin-left: auto; color: #ffd66b; font-variant-numeric: tabular-nums; }
+#fieldYou { position: absolute; left: calc(50% - var(--you) / 2); top: calc(50% + 14px - var(--you) * 0.344); display: flex; width: var(--you); height: calc(var(--you) * 0.6875); border: 2px solid rgba(255, 255, 255, 0.55); border-radius: 18px; box-shadow: 0 0 0 1px rgba(10, 12, 28, 0.35); background: rgba(10, 12, 28, 0.12); cursor: crosshair; touch-action: none; outline: none; pointer-events: auto; }
+#fieldYou:focus-visible { border-color: #fff; }
+#youCombo { position: absolute; left: 16px; bottom: 8px; color: #fff; font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; -webkit-text-stroke: 5px rgba(10, 12, 28, 0.7); paint-order: stroke fill; pointer-events: none; }
+.field-tip { position: absolute; left: 50%; bottom: 12px; padding: 4px 13px; border-radius: 999px; background: rgba(10, 12, 28, 0.75); color: #fff; font-size: 14px; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
+#stage.live .field-tip { animation: tipOut 0.4s 4s both; }
+@keyframes tipOut { to { opacity: 0; visibility: hidden; } }
 
-/* Her half: smaller, dimmer, dashed, hatched and with a "no" cursor. Subtle as a brick. */
-#fieldVela { grid-column: 3; width: min(400px, 100%); height: min(308px, 39vh); border-style: dashed; border-color: #4d8799; background: #0e1a27; color: #b9d7e2; cursor: not-allowed; visibility: hidden; opacity: 0; transform: translateY(24px); }
-#stage.duel #fieldVela { visibility: visible; opacity: 1; transform: none; transition: opacity 0.4s, transform 0.4s; }
+/* Her half. Opponent on top, battle box below. Any resemblance to a certain
+   underground RPG is a sign of good taste. */
+#rival { position: absolute; right: 20px; bottom: clamp(16px, calc(100vh - 620px), calc(50% - 14px - var(--you) * 0.344)); width: var(--her); visibility: hidden; }
+#stage.rival #rival { visibility: visible; }
+.vela { position: relative; z-index: 1; width: calc(96px * var(--px)); height: calc(108px * var(--px)); margin: 0 auto -3px; transform-origin: 50% 100%; }
+.vela i { position: absolute; inset: 0; background: url("../img/vela_sprite.png") 0 0 / calc(480px * var(--px)) auto no-repeat; image-rendering: pixelated; }
+.vela .vela-hands { top: calc(72px * var(--px)); background-position: 0 100%; }
+#stage.duel .vela-face { animation: velaNod 0.8333s step-end infinite; }
+@keyframes velaNod { 50% { transform: translateY(calc(1px * var(--px))); } }
+.vela[data-face="laugh"] .vela-face { background-position-x: calc(-96px * var(--px)); }
+.vela[data-face="smug"] .vela-face { background-position-x: calc(-192px * var(--px)); }
+.vela[data-face="wow"] .vela-face { background-position-x: calc(-288px * var(--px)); }
+.vela[data-face="calm"] .vela-face { background-position-x: calc(-384px * var(--px)); }
+.vela[data-hand="1"] .vela-hands { background-position-x: calc(-96px * var(--px)); }
 
-#velaSays { position: absolute; left: calc(50% + min(260px, 23vw) + 26px); right: 16px; bottom: calc(min(308px, 39vh) + 28px); width: fit-content; max-width: 340px; margin: 0; padding: 10px 15px; border-radius: 14px 14px 14px 3px; background: #fff; color: #171a26; font-size: 15.5px; font-weight: 600; opacity: 0; transform: translateY(10px) scale(0.94); transition: opacity 0.22s, transform 0.22s; }
+#fieldVela { display: flex; flex-direction: column; border: 3px solid #fff; background: #0e1a27; color: #fff; cursor: not-allowed; visibility: hidden; opacity: 0; transform: scaleY(0.1); transform-origin: 50% 0; }
+#stage.duel #fieldVela { visibility: visible; opacity: 1; transform: none; transition: opacity 0.15s, transform 0.25s; pointer-events: auto; }
+#fieldVela header { display: flex; align-items: center; gap: 14px; padding: 4px 11px; font: 600 13px "JetBrains Mono", ui-monospace, monospace; white-space: nowrap; }
+#fieldVela .field-play { flex: none; height: calc(var(--her) * 0.6875); }
+.hp { display: flex; align-items: center; gap: 7px; flex: 1; }
+.hp i { flex: 1; height: 11px; background: #c22f2f; }
+.hp em { display: block; height: 100%; background: #ffe14a; transform-origin: 0 50%; transition: transform 0.15s; }
+
+#velaSays { position: absolute; z-index: 2; right: 0; bottom: calc(100% + 8px); width: max-content; max-width: min(340px, 80vw); margin: 0; padding: 9px 14px; border: 3px solid #14142a; border-radius: 12px; background: #fff; color: #14142a; font: 600 15px/1.35 "JetBrains Mono", ui-monospace, monospace; opacity: 0; transform: translateY(8px); transition: opacity 0.15s, transform 0.15s; }
 #velaSays.show { opacity: 1; transform: none; }
 
-#bigText { position: absolute; left: 0; right: 0; top: 21vh; display: grid; justify-items: center; gap: 8px; opacity: 0; text-align: center; padding: 0 16px; }
+/* CHALLENGER APPEARED. A bit over a second, then she gets to work. */
+#cutIn { position: absolute; left: -3%; right: -3%; top: calc(50% - 160px); height: 320px; overflow: hidden; visibility: hidden; border-block: 7px solid #fff; background: repeating-linear-gradient(100deg, #16326f 0 54px, #1d4391 54px 108px); color: #fff; transform: skewY(-3deg); }
+#cutIn.show { visibility: visible; animation: cutIn 1.2s linear both; }
+#cutIn strong { position: absolute; left: 8%; bottom: 44%; width: 50%; font: 900 clamp(2rem, 5.6vw, 5.2rem)/0.98 Impact, "Arial Black", system-ui, sans-serif; text-wrap: balance; -webkit-text-stroke: 8px #0a1333; paint-order: stroke fill; }
+#cutIn span { position: absolute; left: 8.3%; top: 60%; padding: 3px 14px; background: #ff6b2c; color: #14142a; font-size: clamp(1rem, 2vw, 1.5rem); font-weight: 700; }
+#cutIn i { position: absolute; left: 70%; bottom: -70px; width: 560px; height: 300px; margin-left: -280px; background: #fff; clip-path: polygon(0 62%, 22% 58%, 8% 30%, 32% 42%, 34% 8%, 46% 36%, 58% 0, 62% 38%, 86% 14%, 76% 46%, 100% 48%, 82% 62%, 100% 100%, 0 100%); transform: scale(0); transform-origin: 50% 80%; }
+#cutIn.show i { animation: cutHit 0.4s 0.4s ease-out both; }
+@keyframes cutIn { 0% { transform: translateX(-104%) skewY(-3deg); } 13%, 84% { transform: skewY(-3deg); visibility: visible; } 100% { transform: translateX(104%) skewY(-3deg); visibility: hidden; } }
+@keyframes cutHit { 0% { transform: scale(0); } 45% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.1); opacity: 0; } }
+
+/* Three rings, bottom left. If your fingers already know what to do, welcome home. */
+.volume { position: absolute; left: 18px; bottom: 16px; display: flex; align-items: flex-end; gap: 6px; opacity: 0.62; pointer-events: auto; transform-origin: 0 100%; transition: opacity 0.15s, transform 0.15s; }
+.volume:hover, .volume:focus-within, .volume.on { opacity: 1; transform: scale(1.12); }
+.ring { position: relative; width: 62px; display: grid; justify-items: center; border-radius: 12px; color: #fff; cursor: ns-resize; touch-action: none; -webkit-user-select: none; user-select: none; }
+.ring[data-vol="master"] { width: 88px; }
+.ring svg { width: 100%; transform: rotate(-90deg); }
+.ring circle { fill: rgba(10, 12, 28, 0.86); stroke: rgba(255, 255, 255, 0.2); stroke-width: 4; }
+.ring circle + circle { fill: none; stroke: #ff66ab; stroke-dasharray: 100; }
+.ring b { position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 1; display: grid; place-items: center; font-size: 15px; font-variant-numeric: tabular-nums; }
+.ring[data-vol="master"] b { font-size: 22px; }
+.ring span { margin-top: 2px; padding: 1px 8px; border-radius: 999px; background: rgba(10, 12, 28, 0.86); font-size: 12px; font-weight: 600; }
+
+#bigText { position: absolute; left: 0; right: 0; top: 56px; display: grid; justify-items: center; gap: 8px; opacity: 0; text-align: center; padding: 0 16px; }
 #bigText strong { padding: 2px 24px; border-radius: 10px; background: rgba(9, 11, 24, 0.86); color: #fff; font-family: var(--display); font-size: clamp(2.1rem, 6vw, 4.4rem); font-weight: 700; line-height: 1.15; }
 #bigText span { padding: 5px 15px; border-radius: 8px; background: rgba(9, 11, 24, 0.86); color: #fff; font-size: clamp(0.98rem, 1.8vw, 1.2rem); }
 #bigText.show { animation: bigText calc(var(--stay) + 0.6s) ease both; }
@@ -161,16 +228,22 @@ html.frozen .snow { display: block; }
 .end-looks .btn[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--gold); }
 
 @media (max-width: 760px) {
-  :root { --camera: 0.72; }
+  :root { --camera: 0.72; --you: min(94vw, 60vh); --her: 46vw; --px: 1; }
   .hud { gap: 8px; padding: 7px 10px; }
   .hud > div:last-child { display: flex; gap: 6px; }
   .hud-acts { gap: 4px; font-size: 14px; }
   .hud-clock { font-size: 13px; }
   .hud button { padding: 5px 8px; font-size: 12px; white-space: nowrap; }
-  .fields { grid-template-columns: 1fr; justify-items: center; row-gap: 8px; bottom: 10px; padding: 0; }
-  #fieldYou { grid-column: 1; grid-row: 2; width: 94vw; height: 37vh; }
-  #fieldVela { grid-column: 1; width: 62vw; height: 17vh; }
-  .field header i { font-size: 11.5px; }
-  #velaSays { left: auto; right: 16px; bottom: 57vh; max-width: 76vw; }
+  #fieldYou { top: calc(50% - 20px); }
+  #rival { top: 50px; bottom: auto; right: 8px; display: flex; align-items: flex-end; width: auto; }
+  .vela { margin: 0; }
+  #fieldVela { width: var(--her); }
+  #velaSays { bottom: auto; top: calc(100% + 8px); font-size: 14px; }
+  #bigText { top: 262px; }
+  #cutIn strong { bottom: auto; top: 14px; width: 84%; font-size: 2.2rem; }
+  #cutIn span { top: 92px; }
+  #cutIn i { left: 50%; }
   .gate-play { padding: 18px 20px 14px; }
 }
+
+@media (max-height: 560px) and (min-width: 761px) { :root { --px: 1; } } /* a phone on its side */

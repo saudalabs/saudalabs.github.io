@@ -16,6 +16,8 @@ window.SaudaMusic = (() => {
   'use strict';
 
   const A = window.SaudaAudio;
+  const blip = o => A.blip({ out: A.lane('music'), ...o });
+  const hiss = o => A.hiss({ out: A.lane('music'), ...o });
   const BPM = 144;
   const BEATS = 72;
   const BARS = 6; // per act
@@ -46,23 +48,23 @@ window.SaudaMusic = (() => {
   function ducked() {
     if (!duck) {
       duck = A.context().createGain();
-      duck.connect(A.bus());
+      duck.connect(A.lane('music'));
     }
     return duck;
   }
 
   function kick(t, g = 0.85) {
-    A.blip({ f: [150, [45, 0.11]], g, d: 0.2, t });
+    blip({ f: [150, [45, 0.11]], g, d: 0.2, t });
     const gain = ducked().gain;
     gain.setValueAtTime(0.3, t);
     gain.linearRampToValueAtTime(1, t + 0.2);
   }
-  const snare = (t, g = 0.4) => { A.hiss({ f: [1800], q: 0.8, g, d: 0.15, t }); A.blip({ type: 'triangle', f: [210, [150, 0.08]], g: g * 0.5, d: 0.1, t }); };
-  const hat = (t, g = 0.12, d = 0.045) => A.hiss({ type: 'highpass', f: [7000], g, d, t });
-  const bass = (t, midi, g = 0.26, d = 0.16) => A.blip({ type: 'sawtooth', f: [hz(midi - 12)], g, d, t, out: ducked() });
-  const lute = (t, midi, g = 0.2) => { A.blip({ type: 'triangle', f: [hz(midi)], g, d: 0.34, t }); A.blip({ type: 'sawtooth', f: [hz(midi) * 1.003], g: g * 0.22, d: 0.12, t }); };
-  const bell = (t, midi, g = 0.09) => { A.blip({ f: [hz(midi)], g, d: 0.5, t }); A.blip({ f: [hz(midi) * 2.76], g: g * 0.4, d: 0.18, t }); };
-  const chord = (t, notes, type, g, d, attack = 0) => notes.forEach((m, i) => A.blip({ type, f: [hz(m + 12) * (1 + (i - 1) * 0.002)], g, d, t, attack, out: ducked() }));
+  const snare = (t, g = 0.4) => { hiss({ f: [1800], q: 0.8, g, d: 0.15, t }); blip({ type: 'triangle', f: [210, [150, 0.08]], g: g * 0.5, d: 0.1, t }); };
+  const hat = (t, g = 0.12, d = 0.045) => hiss({ type: 'highpass', f: [7000], g, d, t });
+  const bass = (t, midi, g = 0.26, d = 0.16) => blip({ type: 'sawtooth', f: [hz(midi - 12)], g, d, t, out: ducked() });
+  const lute = (t, midi, g = 0.2) => { blip({ type: 'triangle', f: [hz(midi)], g, d: 0.34, t }); blip({ type: 'sawtooth', f: [hz(midi) * 1.003], g: g * 0.22, d: 0.12, t }); };
+  const bell = (t, midi, g = 0.09) => { blip({ f: [hz(midi)], g, d: 0.5, t }); blip({ f: [hz(midi) * 2.76], g: g * 0.4, d: 0.18, t }); };
+  const chord = (t, notes, type, g, d, attack = 0) => notes.forEach((m, i) => blip({ type, f: [hz(m + 12) * (1 + (i - 1) * 0.002)], g, d, t, attack, out: ducked() }));
 
   function actOne(bar, s, t, notes) {
     if (s % 4 === 0) kick(t);
@@ -80,9 +82,9 @@ window.SaudaMusic = (() => {
 
   function actTwo(bar, s, t, notes) {
     if (bar === 5) { // the website is gone: wind, one heartbeat, then a breath in
-      if (s === 0) { A.hiss({ f: [300, [700, 0.8], [240, 1.6]], q: 2, g: 0.22, d: 1.65, attack: 0.45, t }); kick(t, 0.5); }
+      if (s === 0) { hiss({ f: [300, [700, 0.8], [240, 1.6]], q: 2, g: 0.22, d: 1.65, attack: 0.45, t }); kick(t, 0.5); }
       if (s === 8) kick(t, 0.4);
-      if (s === 12) A.hiss({ type: 'highpass', f: [400, [6000, 0.4]], g: 0.35, d: 0.42, attack: 0.39, t });
+      if (s === 12) hiss({ type: 'highpass', f: [400, [6000, 0.4]], g: 0.35, d: 0.42, attack: 0.39, t });
       return;
     }
     const rushing = bar >= 3;
@@ -98,7 +100,7 @@ window.SaudaMusic = (() => {
     if (bar === 5) { // the last chord gets a whole bar to enjoy itself
       if (s === 0) {
         kick(t);
-        A.hiss({ type: 'highpass', f: [3000], g: 0.35, d: 1.4, t });
+        hiss({ type: 'highpass', f: [3000], g: 0.35, d: 1.4, t });
         chord(t, [...notes, notes[0] + 12], 'sawtooth', 0.11, 1.9);
         bell(t, 86, 0.2);
       }
@@ -112,7 +114,7 @@ window.SaudaMusic = (() => {
     if (STABS[s]) chord(t, notes, 'sawtooth', 0.085, 0.2);
     if (s % 2 === 0) {
       const m = ENCORE[bar][s / 2];
-      if (m) A.blip({ type: 'square', f: [hz(m), [hz(m) * 1.01, 0.05]], g: 0.1, d: 0.16, t });
+      if (m) blip({ type: 'square', f: [hz(m), [hz(m) * 1.01, 0.05]], g: 0.1, d: 0.16, t });
     }
   }
 

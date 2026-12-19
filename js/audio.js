@@ -10,11 +10,18 @@
 window.SaudaAudio = (() => {
   'use strict';
 
-  const LEVEL = 0.5;
   const MUTE_KEY = 'saudalabs_muted';
+  const VOLUME_KEY = 'saudalabs_volume';
+
+  /* Three knobs from 0 to 1, like in osu!: everything, the music, the effects.
+     Ears are not linear, so the knobs are squared. */
+  const volume = { master: 0.7, music: 0.8, fx: 0.8 };
+  try { Object.assign(volume, JSON.parse(localStorage.getItem(VOLUME_KEY))); } catch (_) { /* factory settings it is */ }
+  const gainOf = { master: v => v * v, music: v => (v * v) / 0.64, fx: v => (v * v) / 0.64 };
 
   let ctx = null;
-  let bus = null;    // every sound ends up here
+  let bus = null;    // every sound ends up here, after passing through its lane
+  const lanes = { music: null, fx: null };
   let filter = null; // low-pass on the way out; Act 2 closes it so the world sounds frozen
   let noise = null;  // one second of white noise, recycled by every whoosh, hat and crackle
   let muted = false;
@@ -27,7 +34,12 @@ window.SaudaAudio = (() => {
     if (!ctx) {
       ctx = new Ctor();
       bus = ctx.createGain();
-      bus.gain.value = muted ? 0 : LEVEL;
+      bus.gain.value = muted ? 0 : gainOf.master(volume.master);
+      for (const name of Object.keys(lanes)) {
+        lanes[name] = ctx.createGain();
+        lanes[name].gain.value = gainOf[name](volume[name]);
+        lanes[name].connect(bus);
+      }
       filter = ctx.createBiquadFilter();
       filter.type = 'lowpass';
       filter.frequency.value = 20000;
@@ -56,7 +68,7 @@ window.SaudaAudio = (() => {
   }
 
   /* Pitched sound. `f` is [start, [freq, seconds], …]; `t` is absolute context time. */
-  function blip({ type = 'sine', f, g, d, t = ctx.currentTime, attack = 0, out = bus }) {
+  function blip({ type = 'sine', f, g, d, t = ctx.currentTime, attack = 0, out = lanes.fx }) {
     const osc = ctx.createOscillator();
     osc.type = type;
     osc.frequency.setValueAtTime(f[0], t);
@@ -67,7 +79,7 @@ window.SaudaAudio = (() => {
   }
 
   /* Unpitched sound: the same idea, but with filtered noise. */
-  function hiss({ type = 'bandpass', f, q = 1, g, d, t = ctx.currentTime, attack = 0, out = bus }) {
+  function hiss({ type = 'bandpass', f, q = 1, g, d, t = ctx.currentTime, attack = 0, out = lanes.fx }) {
     const src = ctx.createBufferSource();
     const band = ctx.createBiquadFilter();
     src.buffer = noise;
@@ -116,6 +128,20 @@ window.SaudaAudio = (() => {
     },
     zap(now) { blip({ type: 'sawtooth', f: [940, [190, 0.19]], g: 0.16, d: 0.2, t: now }); },
     bonk(now) { blip({ type: 'triangle', f: [330, [120, 0.14]], g: 0.4, d: 0.18, t: now }); },
+    pop(now) { blip({ type: 'triangle', f: [180, [760, 0.09]], g: 0.3, d: 0.14, t: now }); },
+    rattle(now, k = 0) {
+      blip({ type: 'square', f: [240 + k * 420, [170 + k * 300, 0.05]], g: 0.07, d: 0.06, t: now });
+      hiss({ type: 'highpass', f: [3000], g: 0.12, d: 0.035, t: now });
+    },
+    unlock(now) {
+      hiss({ type: 'highpass', f: [2400], g: 0.3, d: 0.05, t: now });
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => blip({ type: 'triangle', f: [f], g: 0.2, d: 0.2, t: now + 0.05 + i * 0.06 }));
+    },
+    /* Somebody with a keyboard falls out of the sky… */
+    fall(now) { blip({ f: [1100, [150, 0.4]], g: 0.16, d: 0.42, t: now }); hiss({ f: [2600, [320, 0.4]], q: 1.5, g: 0.22, d: 0.42, attack: 0.1, t: now }); },
+    /* …and arrives. */
+    land(now) { blip({ f: [150, [38, 0.25]], g: 0.7, d: 0.35, t: now }); hiss({ f: [900, [200, 0.2]], q: 0.7, g: 0.5, d: 0.25, t: now }); },
+    tick(now) { blip({ f: [1500], g: 0.1, d: 0.03, t: now }); },
     dodge(now) { blip({ f: [420, [900, 0.09]], g: 0.12, d: 0.11, t: now }); },
     /* Sad trombone. Four notes of pure disappointment. */
     lame(now) {
@@ -133,7 +159,14 @@ window.SaudaAudio = (() => {
   function setMuted(value) {
     muted = Boolean(value);
     try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (_) { /* fine, forget it */ }
-    if (ctx) bus.gain.setTargetAtTime(muted ? 0 : LEVEL, ctx.currentTime, 0.02);
+    if (ctx) bus.gain.setTargetAtTime(muted ? 0 : gainOf.master(volume.master), ctx.currentTime, 0.02);
+  }
+
+  function setVolume(name, value) {
+    volume[name] = Math.round(Math.max(0, Math.min(1, value)) * 100) / 100;
+    try { localStorage.setItem(VOLUME_KEY, JSON.stringify(volume)); } catch (_) { /* your ears will remember */ }
+    if (!ctx || (name === 'master' && muted)) return;
+    (lanes[name] || bus).gain.setTargetAtTime(gainOf[name](volume[name]), ctx.currentTime, 0.02);
   }
 
   return {
@@ -144,7 +177,9 @@ window.SaudaAudio = (() => {
     setMuted,
     isMuted: () => muted,
     now: () => (ctx ? ctx.currentTime : 0),
-    bus: () => bus,
+    setVolume,
+    volume: name => volume[name],
+    lane: name => lanes[name],
     context: () => ctx,
     /* 20000 Hz = wide open, 400 Hz = the neighbours' party heard through a glacier */
     setFilter(freq, t) { if (ctx) filter.frequency.setTargetAtTime(freq, t || ctx.currentTime, 0.06); }
