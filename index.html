@@ -9,7 +9,9 @@
   <link rel="icon" type="image/png" href="img/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- media="print" + onload: the page never waits for the fonts, the fonts catch up with the page. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" /></noscript>
   <link rel="stylesheet" href="css/site.css" />
   <link rel="stylesheet" href="css/intro.css" />
   <script>
@@ -40,16 +42,17 @@
       <span class="gate-sticker" data-sticker="2" aria-hidden="true"></span>
       <span class="gate-sticker" data-sticker="3" aria-hidden="true"></span>
       <span class="gate-sticker" data-sticker="4" aria-hidden="true"></span>
-      <button class="gate-play" id="gatePlay" type="button"><b data-i18n="gate.title">PLAY GAME TO UNLOCK WEBSITE</b><small data-i18n="gate.avg">(average: 45 seconds)</small></button>
+      <button class="gate-play" id="gatePlay" type="button"><b data-i18n="gate.title">PLAY GAME TO UNLOCK WEBSITE</b><small data-i18n="gate.avg">(average: 30 seconds)</small></button>
     </div>
     <button class="gate-skip" id="gateSkip" type="button" data-i18n="gate.skip">I don't like games, go straight to website</button>
     <div class="lame-card" role="status"><b id="lameBig"></b><span id="lameSmall"></span></div>
   </section>
 
   <section id="stage" aria-label="SaudaLabs intro game" hidden>
+    <div class="snow" aria-hidden="true"></div>
     <div class="hud">
       <div class="hud-acts" aria-hidden="true"><span>🔥</span><span>❄️</span><span>🤖</span></div>
-      <div class="hud-clock"><span data-i18n="game.unlocks">Website unlocks in</span> <b id="hudClock">45</b>s</div>
+      <div class="hud-clock"><span data-i18n="game.unlocks">Website unlocks in</span> <b id="hudClock">30</b>s</div>
       <div><button id="hudMute" type="button">🔊</button> <button id="hudSkip" type="button">Skip ⏭</button></div>
     </div>
     <div id="bigText" role="status"><strong></strong><span></span></div>
@@ -76,6 +79,7 @@
       <button class="btn" type="button" data-look-set="normal">◈ <span data-i18n="look.normal">Normal</span></button>
       <button class="btn" type="button" data-mode-toggle><span class="mode-icon">☀️</span></button>
     </div>
+    <button class="btn" id="endShare" type="button"></button>
     <button class="btn btn-gold" id="endGo" type="button" data-i18n="end.go">Explore the site →</button>
   </section>
 

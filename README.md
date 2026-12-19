@@ -13,8 +13,8 @@ No build step and no dependencies: plain HTML, CSS and JavaScript.
 
 - `index.html` — the whole site (English text; everything works without JavaScript)
 - `css/site.css` — three looks (normal, medieval, sci-fi), each light and dark
-- `css/intro.css`, `js/intro.js` — "play game to unlock website": the gate and the 45-second game
-- `js/fx.js` — fire, bricks, ice and robots, on a single canvas
+- `css/intro.css`, `js/intro.js` — "play game to unlock website": the gate and the 30-second game
+- `js/fx.js` — fire, bricks, ice and robots, on one small canvas that follows the action
 - `js/audio.js`, `js/music.js` — sound effects and the electronic track, synthesised in the browser
 - `js/i18n.js` — Portuguese text and the language switch
 - `js/site.js` — tabs, looks and demo videos

@@ -26,7 +26,7 @@
   let mode = 'browse';
   let drag = null;
   let ignoreClicksUntil = 0;
-  let stopPainting = null;
+  let leave = null; // our way out of the shared animation loop
   const ghosts = []; // cards currently in flight
 
   const gone = card => card.classList.contains('dismissed') || card.dataset.busy === '1';
@@ -90,7 +90,7 @@
   }
 
   function startPainting() {
-    if (!stopPainting) stopPainting = FX.paint(paint);
+    if (!leave) leave = FX.join({ move, draw });
   }
 
   document.addEventListener('pointerdown', e => {
@@ -170,7 +170,7 @@
     ctx.restore();
   }
 
-  function paint(ctx, now, raw) {
+  function move(now, raw) {
     const dt = Math.min(0.05, raw);
     let w = 0;
     for (const g of ghosts) {
@@ -181,7 +181,24 @@
       const far = Math.max(g.w, g.h) + 180;
       if (g.x < -far || g.x > window.innerWidth + far || g.y > window.innerHeight + far || g.y < -far * 2) continue;
       ghosts[w++] = g;
-      FX.mote(g.x, g.y, -g.vx * 0.08, -g.vy * 0.08, 4, 0.4, Math.random() > 0.4 ? '#f5b95b' : '#22d3ee', { drag: 0.94, g: 60 });
+      if (Math.random() < dt * 60) FX.mote(g.x, g.y, -g.vx * 0.08, -g.vy * 0.08, 4, 0.4, Math.random() > 0.4 ? '#f5b95b' : '#22d3ee', { drag: 0.94, g: 60 });
+      const half = Math.hypot(g.w, g.h) * 0.43 + 3;
+      FX.reach(g.x - half, g.y - half, g.x + half, g.y + half);
+    }
+    ghosts.length = w;
+    if (drag) {
+      const { rect, x, y } = drag;
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      FX.reach(Math.min(rect.left, x - 10, cx - 205), Math.min(rect.top, y - 30, cy - 205), Math.max(rect.right, x + 150, cx + 205), Math.max(rect.bottom, y + 10, cy + 205));
+    } else if (!w) {
+      leave();
+      leave = null;
+    }
+  }
+
+  function draw(ctx) {
+    for (const g of ghosts) {
       ctx.save();
       ctx.translate(g.x, g.y);
       ctx.rotate(g.rot);
@@ -198,9 +215,7 @@
       ctx.fillText(g.title, -g.w / 2 + 22, 24);
       ctx.restore();
     }
-    ghosts.length = w;
     if (drag) paintBand(ctx);
-    else if (!w) { stopPainting(); stopPainting = null; }
   }
 
   /* ---------- wiring ---------- */

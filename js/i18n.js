@@ -115,7 +115,7 @@ window.SaudaI18n = (() => {
     'foot.text': '<strong>SaudaLabs</strong> — 100% grátis, local e open source (MIT) · Feito com curiosidade',
 
     'gate.title': 'JOGUE PARA DESBLOQUEAR O SITE',
-    'gate.avg': '(média: 45 segundos)',
+    'gate.avg': '(média: 30 segundos)',
     'gate.skip': 'Não gosto de jogos, ir direto pro site',
     'game.you': 'VOCÊ',
     'game.yours': 'clique nos círculos',
@@ -178,7 +178,13 @@ window.SaudaI18n = (() => {
       'game.area': 'Your game area. Click the circles, or press Space, Z or X.',
       'end.title': 'WEBSITE UNLOCKED',
       'end.win': 'WEBSITE UNLOCKED — AND YOU BEAT VELA 👑',
-      'end.stats': '{hits} circles hit · best combo {combo}x'
+      'end.stats': '{hits} circles hit · best combo {combo}x',
+      'end.record': ' · your record: {n}',
+      'end.newRecord': ' · new record!',
+      'end.share': '📋 Copy my score',
+      'end.copied': 'Copied ✓ Now go brag',
+      'end.brag': 'I unlocked the SaudaLabs website with {hits} circles and a {combo}x combo. VELA was not impressed. https://saudalabs.github.io/',
+      'end.bragWin': 'I beat VELA at her own rhythm game: {hits} circles, {combo}x combo 👑 https://saudalabs.github.io/'
     },
     pt: {
       'meta.title': 'SaudaLabs — Ferramentas grátis e locais, mundos jogáveis e experimentos indie',
@@ -229,7 +235,13 @@ window.SaudaI18n = (() => {
       'game.area': 'Sua área de jogo. Clique nos círculos ou aperte Espaço, Z ou X.',
       'end.title': 'SITE DESBLOQUEADO',
       'end.win': 'SITE DESBLOQUEADO — E VOCÊ GANHOU DA VELA 👑',
-      'end.stats': '{hits} círculos acertados · maior combo {combo}x'
+      'end.stats': '{hits} círculos acertados · maior combo {combo}x',
+      'end.record': ' · seu recorde: {n}',
+      'end.newRecord': ' · novo recorde!',
+      'end.share': '📋 Copiar meu resultado',
+      'end.copied': 'Copiado ✓ Agora vai se gabar',
+      'end.brag': 'Desbloqueei o site da SaudaLabs com {hits} círculos e combo de {combo}x. A VELA não ficou impressionada. https://saudalabs.github.io/',
+      'end.bragWin': 'Ganhei da VELA no jogo de ritmo dela: {hits} círculos, combo de {combo}x 👑 https://saudalabs.github.io/'
     }
   };
 

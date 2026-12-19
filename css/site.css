@@ -25,7 +25,7 @@ html[data-look="normal"][data-mode="dark"] {
   --cyan-soft: rgba(34, 211, 238, 0.14);
   --neon: #ff4d2e;
   --mint: #2dd4bf;
-  --bar: rgba(7, 11, 20, 0.86);
+  --bar: rgba(7, 11, 20, 0.97);
   --bar-text: var(--text);
   --bar-muted: var(--muted);
   --btn: var(--surface-2);
@@ -50,7 +50,7 @@ html[data-look="normal"][data-mode="light"] {
   --cyan-soft: rgba(11, 111, 132, 0.1);
   --neon: #c8371b;
   --mint: #127565;
-  --bar: rgba(255, 255, 255, 0.88);
+  --bar: rgba(255, 255, 255, 0.97);
 }
 
 /* Medieval, by day: limestone, parchment and suspiciously clean peasants. */
@@ -119,7 +119,7 @@ html[data-look="scifi"][data-mode="dark"] {
   --cyan-soft: rgba(56, 232, 255, 0.14);
   --neon: #ff6b4a;
   --mint: #4df0c8;
-  --bar: rgba(5, 4, 13, 0.86);
+  --bar: rgba(5, 4, 13, 0.97);
 }
 html[data-look="scifi"][data-mode="light"] {
   --bg: #e6edf5;
@@ -135,7 +135,7 @@ html[data-look="scifi"][data-mode="light"] {
   --cyan-soft: rgba(0, 119, 168, 0.1);
   --neon: #c93014;
   --mint: #08705f;
-  --bar: rgba(255, 255, 255, 0.88);
+  --bar: rgba(255, 255, 255, 0.97);
 }
 
 html[data-mode="dark"] { color-scheme: dark; }
@@ -151,7 +151,6 @@ body {
   font-family: var(--sans);
   color: var(--text);
   line-height: 1.55;
-  transition: color 0.45s ease;
 }
 
 /* The sky lives on its own fixed layer, so scrolling never repaints it. */
@@ -179,9 +178,8 @@ button { font-family: inherit; }
   position: sticky;
   top: 0;
   z-index: 40;
-  background: var(--bar);
+  background: var(--bar); /* no backdrop blur: it costs more than everything else on this page put together */
   color: var(--bar-text);
-  backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
 }
 .topbar-inner {
@@ -223,7 +221,7 @@ html[data-crown="1"] .brand-name::after { content: " 👑"; }
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: 0.18s;
+  transition: transform 0.18s, border-color 0.18s;
 }
 .tab-btn:hover { color: var(--bar-text); border-color: var(--border-strong); }
 .tab-btn.active { color: var(--bar-text); background: var(--gold-soft); border-color: var(--gold); }
@@ -241,7 +239,7 @@ html[data-crown="1"] .brand-name::after { content: " 👑"; }
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 4px 18px rgba(255, 77, 46, 0.38);
-  transition: 0.18s;
+  transition: transform 0.18s, border-color 0.18s;
 }
 .boss-btn:hover { transform: translateY(-1px) scale(1.02); filter: brightness(1.08); }
 
@@ -304,7 +302,7 @@ p strong { color: var(--text); }
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: 0.16s;
+  transition: transform 0.16s, border-color 0.16s;
 }
 .btn:hover { transform: translateY(-1px); border-color: var(--cyan); }
 .btn-gold { background: linear-gradient(135deg, #f5b95b, #d88a24); border-color: transparent; color: #0a0c12; font-weight: 700; }
@@ -343,7 +341,7 @@ html:not([data-look="medieval"]) .btn-cyan { color: var(--cyan); }
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: 0.16s;
+  transition: transform 0.16s, border-color 0.16s;
 }
 .tool-btn:hover { border-color: var(--border-strong); }
 .tool-btn.active { box-shadow: 0 0 0 1px currentColor, 0 0 14px rgba(255, 190, 90, 0.25); }
@@ -469,7 +467,7 @@ body[data-physics-mode="slingshot"] .p-card:active { cursor: grabbing; }
 .tier-card .cta-row .btn { flex: 1; }
 .tier-price { font-family: var(--display); font-size: 2.2rem; line-height: 1; color: var(--gold); }
 
-#fxCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 95; }
+#fxCanvas { position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 95; } /* fx.js parks it where the action is */
 
 footer {
   max-width: 1200px;
@@ -514,11 +512,11 @@ html[data-look="medieval"] body::after {
   letter-spacing: 0.4em;
   white-space: nowrap;
   color: var(--gold);
-  opacity: 0.1;
+  opacity: 0.15;
   pointer-events: none;
-  animation: runes 14s ease-in-out infinite alternate;
 }
-@keyframes runes { to { transform: translateY(-5vh); opacity: 0.2; } }
+/* They used to float. Moving letters this big repaints half the screen, forever, so
+   now they hang still and look wise. */
 
 html[data-look="medieval"] .hero-strip,
 html[data-look="medieval"] .toy-bar,
@@ -564,7 +562,7 @@ html[data-look="medieval"] .p-card.featured::after {
     linear-gradient(var(--roof), var(--roof)) 3px 0 / 100% 22px no-repeat;
   clip-path: polygon(0 0, 100% 0, 78% 27%, 100% 55%, 3px 55%, 3px 100%, 0 100%);
   transform-origin: left center;
-  animation: flag 2.2s ease-in-out infinite alternate;
+  animation: flag 2.2s steps(6) infinite alternate; /* hand-animated, at tavern frame rate */
 }
 @keyframes flag { from { transform: skewY(-3deg); } to { transform: skewY(5deg) scaleX(0.92); } }
 
@@ -652,10 +650,10 @@ html[data-look="scifi"] .p-card::after {
   height: 8px;
   border-radius: 50%;
   background: var(--neon);
-  animation: beacon 1.9s ease-in-out infinite;
+  animation: beacon 1.9s step-end infinite;
 }
 html[data-look="scifi"] .p-card:nth-child(even)::after { background: var(--cyan); animation-delay: -0.9s; }
-@keyframes beacon { 50% { opacity: 0.2; } }
+@keyframes beacon { 0% { opacity: 1; } 55% { opacity: 0.2; } }
 html[data-look="scifi"] h1 { font-weight: 700; font-size: clamp(1.7rem, 3.2vw, 2.6rem); }
 html[data-look="scifi"] h2 { font-weight: 700; }
 html[data-look="scifi"] .btn, html[data-look="scifi"] .tool-btn { border-radius: 3px; }
