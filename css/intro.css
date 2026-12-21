@@ -233,7 +233,7 @@ html.frozen .snow { display: block; }
 
 /* ---------- the end panel ---------- */
 
-#endPanel { position: fixed; left: 50%; bottom: 22px; z-index: 120; width: min(470px, 94vw); transform: translateX(-50%); padding: 16px 18px; border: 2px solid var(--cyan); border-radius: 14px; background: var(--surface); color: var(--text); text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55); animation: endIn 0.4s cubic-bezier(0.2, 1.3, 0.4, 1); }
+#endPanel { position: fixed; left: 50%; bottom: 22px; z-index: 120; width: min(470px, 94vw); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; transform: translateX(-50%); padding: 16px 18px; border: 2px solid var(--cyan); border-radius: 14px; background: var(--surface); color: var(--text); text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55); animation: endIn 0.4s cubic-bezier(0.2, 1.3, 0.4, 1); }
 @keyframes endIn { from { opacity: 0; transform: translate(-50%, 40px); } }
 #endPanel h2 { padding: 0 30px; font-size: clamp(1.15rem, 3.4vw, 1.5rem); }
 #endPanel p { margin-top: 5px; }
@@ -245,25 +245,30 @@ html.frozen .snow { display: block; }
 .end-x:hover { background: var(--cyan-soft); }
 
 @media (max-width: 760px) {
-  :root { --camera: 0.72; --you: min(94vw, 60vh); --her: 46vw; --px: 1; }
+  :root { --camera: 0.72; --you: min(94vw, 56vh); --her: min(46vw, 220px); --px: 1; }
   .hud { gap: 8px; padding: 7px 10px; }
   .hud > div:last-child { display: flex; gap: 6px; }
   .hud-acts { gap: 4px; font-size: 14px; }
   .hud-clock { font-size: 13px; }
-  .hud button { padding: 5px 8px; font-size: 12px; white-space: nowrap; }
-  #fieldYou { top: calc(50% - 20px); }
-  #rival { top: 50px; bottom: auto; right: 8px; display: flex; align-items: flex-end; width: auto; }
+  .hud button { min-height: 40px; min-width: 40px; padding: 6px 10px; font-size: 12.5px; white-space: nowrap; }
+  #fieldYou { top: calc(50% - 12px); }
+  #rival { top: 54px; bottom: auto; right: 8px; display: flex; align-items: flex-end; width: auto; }
   .vela { margin: 0; }
   #fieldVela { width: var(--her); }
-  #velaSays { bottom: auto; top: calc(100% + 8px); font-size: 14px; }
-  #bigText { top: 262px; }
+  #fieldVela header { gap: 8px; padding: 4px 8px; font-size: 11.5px; }
+  #velaSays { bottom: auto; top: calc(100% + 8px); font-size: 13.5px; max-width: min(260px, 78vw); }
+  #bigText { top: clamp(190px, 34vh, 250px); }
   #cutIn strong { bottom: auto; top: 14px; width: 84%; font-size: 2.2rem; }
   #cutIn span { top: 92px; }
   #cutIn i { left: 50%; }
+  .volume { left: 8px; bottom: 8px; transform: scale(0.76); }
+  .volume:hover, .volume:focus-within, .volume.on { transform: scale(0.86); }
+  .end-x { width: 42px; height: 42px; }
   .gate-play { padding: 18px 20px 14px; }
   .gate-audio { left: 10px; top: 10px; }
-  .gate-audio button { padding: 4px 8px; font-size: 11.5px; }
-  .gate-lang { right: 10px; top: 10px; }
+  .gate-audio button { min-height: 36px; padding: 6px 9px; font-size: 11.5px; }
+  .gate-lang { right: 10px; top: 10px; min-height: 40px; min-width: 44px; }
+  .gate-skip { min-height: 44px; }
 }
 
 @media (max-height: 560px) and (min-width: 761px) { :root { --px: 1; } } /* a phone on its side */
