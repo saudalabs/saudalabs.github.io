@@ -40,7 +40,7 @@
   const ACT = Music.BEATS / 3;        // 24 beats, 10 seconds
   const END = Music.BEATS * BEAT;     // exactly 30 s
   const FIELD = { w: 480, h: 330 };   // circles are placed on this grid and scaled to the real box
-  const WIN_AT = 0.9;                 // 90%+ accuracy in Act 2 cancels VELA's overwrite!
+  const WIN_AT = 0.75;                // 75%+ accuracy in Act 2 cancels VELA's overwrite!
   const SHIELD_AT = 6;                // hits in a row that can also shield a piece
 
   const FILL = { 1: '#4a1e0c', 2: '#0e304a', 3: '#161a48' }; // inside of a circle, per act
@@ -150,12 +150,13 @@
     doomed.forEach((el, i) => at(26.5 + (i * 17) / doomed.length, () => { if (!g.won) doom(el); }));
     at(44, lastStand);
     at(45, () => { if (!g.won) { g.duelOver = true; updateDefenseUI(); announce('void', 0.8); speak('vela.oops'); emptyLot(); } });
-    at(46.7, () => { if (!g.won) speak('vela.fix'); });
+    at(46.7, () => { if (!g.won && !g.duelOnly) speak('vela.fix'); });
 
-    // ---- Act 3: the robots, bottom to top (skipped cleanly when player defends at 90%+)
+    // ---- Act 3: the robots, bottom to top (skipped cleanly when player defends at 75%+ or in rematch mode)
     const order = [footer, ...support, ...about, ...backwards(portfolio)];
     at(48, () => {
       if (g.won) return;
+      if (g.duelOnly) { finish(false); return; }
       emptyLot();
       FX.crew.call();
       announce('act3');
@@ -598,7 +599,8 @@
       now: performance.now(),
       step: isDuel ? Math.floor(22.8 * 4) : 0,
       cue: 0,
-      notes: isDuel ? chart.filter(n => n.act >= 2) : chart,
+      duelOnly: isDuel,
+      notes: isDuel ? chart.filter(n => n.act === 2) : chart,
       queue: [],
       shotEnd: 0,
       built: 0,
@@ -743,7 +745,7 @@
     const near = g.notes.filter(n => {
       if (n.done || n.t - now > n.open || now - n.t > n.late) return false;
       if (n.act !== 2) return !aimed || far(n) <= n.r * mine.s * 2.6;
-      return aimed ? far(n) <= n.r * mine.s * 1.3 : Math.abs(n.t - now) < 0.035; // no aim? then show me some rhythm
+      return aimed ? far(n) <= n.r * mine.s * 1.55 : Math.abs(n.t - now) < 0.045; // no aim? then show me some rhythm
     });
     if (near.length) {
       const closest = (a, b) => (far(b) < far(a) ? b : a);
@@ -809,7 +811,8 @@
       g.herWait = 0;
     }
 
-    const left = Math.max(0, Math.ceil(END - g.t));
+    const targetEnd = g.duelOnly ? 48 * BEAT : END;
+    const left = Math.max(0, Math.ceil(targetEnd - g.t));
     const act = clamp(Math.floor(g.t / (ACT * BEAT)) + 1, 1, 3);
     const hud = `${left}|${g.combo}|${act}`;
     if (hud !== g.shown) { // touch the DOM only when a number really changes
@@ -1064,8 +1067,20 @@
     if (next !== 'mute') { A.wake(); A.sfx.tick(); }
   }));
 
+  function restart() {
+    if (!g) return;
+    const mode = g.duelOnly ? 'duel' : 'full';
+    finish(true);
+    start({ mode });
+  }
+
   function refresh() {
     $('hudSkip').textContent = t('game.skip');
+    const restartBtn = $('hudRestart');
+    if (restartBtn) {
+      restartBtn.title = t('game.restart');
+      restartBtn.setAttribute('aria-label', t('game.restart'));
+    }
     you.setAttribute('aria-label', t('game.area'));
     syncAudioUI();
   }
@@ -1135,6 +1150,7 @@
   document.querySelectorAll('[data-rematch-vela]').forEach(b => b.addEventListener('click', () => { closeBossMenu(); start({ mode: 'duel' }); }));
   document.querySelectorAll('[data-replay-intro]').forEach(b => b.addEventListener('click', replayIntro));
   $('hudSkip').addEventListener('click', () => finish(true));
+  $('hudRestart').addEventListener('click', restart);
   $('hudMute').addEventListener('click', mute);
   $('endShare').addEventListener('click', async e => {
     const { brag } = e.currentTarget.dataset;
@@ -1179,6 +1195,7 @@
   window.SaudaIntro = {
     start,
     rematch: () => start({ mode: 'duel' }),
+    restart,
     replayIntro,
     skip: () => finish(true),
     state: () => g && { t: g.t, hits: g.hits, combo: g.combo, won: g.won, act2: { ...g.act2 }, act2Total: g.act2Total, notes: g.notes }

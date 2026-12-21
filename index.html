@@ -6,7 +6,10 @@
   <title>SaudaLabs — Free Local Tools, Playable Worlds &amp; Indie Experiments</title>
   <meta name="description" content="Independent creative & privacy-first open-source lab. Free MIT browser extensions, VELA · 10 open character & nocturnal radio, behavioral psychology simulators, and playful web experiments." />
   <meta name="theme-color" content="#070b14" />
-  <link rel="icon" type="image/png" href="img/favicon.png" />
+  <link rel="icon" type="image/svg+xml" href="img/logo.svg?v=2" />
+  <link rel="icon" type="image/png" sizes="128x128" href="img/logo-128.png?v=2" />
+  <link rel="icon" type="image/png" href="img/favicon.png?v=2" />
+  <link rel="apple-touch-icon" href="img/logo-128.png?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- media="print" + onload: the page never waits for the fonts, the fonts catch up with the page. -->
@@ -20,6 +23,9 @@
     (function () {
       var d = document.documentElement;
       var get = function (k) { try { return localStorage.getItem('saudalabs_' + k); } catch (e) { return null; } };
+      if (/[?&]reset=1(?:&|$)/.test(location.search)) {
+        try { localStorage.removeItem('saudalabs_unlocked'); } catch (e) {}
+      }
       d.dataset.look = get('look') || 'normal';
       d.dataset.mode = get('mode') || 'dark';
       if (get('unlocked') !== '1' && !location.hash) d.classList.add('gated');
@@ -81,7 +87,7 @@
     <div class="hud">
       <div class="hud-acts" aria-hidden="true"><span>🔥</span><span>❄️</span><span>🤖</span></div>
       <div class="hud-clock"><span data-i18n="game.unlocks">Website unlocks in</span> <b id="hudClock">30</b>s</div>
-      <div><button id="hudMute" type="button">🔊</button> <button id="hudSkip" type="button">Skip ⏭</button></div>
+      <div><button id="hudMute" type="button">🔊</button> <button id="hudRestart" type="button" title="Restart">↺</button> <button id="hudSkip" type="button">Skip ⏭</button></div>
     </div>
     <div id="bigText" role="status"><strong></strong><span></span></div>
     <div class="field" id="fieldYou" tabindex="0" role="application">

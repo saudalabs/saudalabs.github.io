@@ -410,6 +410,9 @@ html:not([data-look="medieval"]) .btn-cyan { color: var(--cyan); }
 body[data-physics-mode="burn"] .fx-target { cursor: crosshair !important; outline: 2px dashed rgba(255, 107, 53, 0.9) !important; outline-offset: 2px; box-shadow: 0 0 18px rgba(255, 92, 36, 0.28); }
 body[data-physics-mode="freeze"] .fx-target { cursor: crosshair !important; outline: 2px dashed rgba(56, 224, 255, 0.9) !important; outline-offset: 2px; box-shadow: 0 0 18px rgba(56, 224, 255, 0.28); }
 body[data-physics-mode="slingshot"] .fx-target { cursor: grab !important; touch-action: none; outline: 2px dashed rgba(245, 185, 91, 0.9) !important; outline-offset: 2px; box-shadow: 0 0 18px rgba(245, 185, 91, 0.28); }
+body[data-physics-mode="slingshot"] #siteMain,
+body[data-physics-mode="slingshot"] .topbar,
+body[data-physics-mode="slingshot"] footer { touch-action: none; }
 body[data-physics-mode="slingshot"] .fx-target:active { cursor: grabbing !important; }
 
 .dismissed { display: none !important; }
