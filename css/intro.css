@@ -17,17 +17,21 @@ html.gated #gate {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(100px, 19vh, 170px);
+  gap: clamp(64px, 13vh, 130px);
   overflow: hidden;
   background: radial-gradient(circle at 50% 42%, #2b1c52, #0c0a18 62%);
   color: #fff;
   font-family: "Space Grotesk", system-ui, sans-serif;
 }
 .gate-lang { position: absolute; top: 14px; right: 16px; padding: 6px 12px; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 999px; background: none; color: #fff; font-weight: 700; cursor: pointer; }
-.gate-audio { position: absolute; top: 14px; left: 16px; z-index: 6; display: inline-flex; gap: 3px; padding: 3px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px; background: rgba(12, 10, 24, 0.65); }
-.gate-audio button { padding: 5px 10px; border: 0; border-radius: 999px; background: none; color: rgba(255, 255, 255, 0.78); font: 600 12.5px/1 "Space Grotesk", system-ui, sans-serif; cursor: pointer; transition: background 0.14s, color 0.14s; }
-.gate-audio button:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
-.gate-audio button[aria-pressed="true"] { background: #ffd02e; color: #2b1200; }
+.gate-foot { z-index: 4; display: grid; justify-items: center; gap: 20px; }
+.gate-audio { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 14px; background: #14102a; }
+.gate-audio button { min-height: 42px; padding: 8px 14px; border: 0; border-radius: 9px; background: rgba(255, 255, 255, 0.14); color: #fff; font: 600 15px/1 "Space Grotesk", system-ui, sans-serif; cursor: pointer; transition: background 0.14s; }
+.gate-audio button:hover { background: rgba(255, 255, 255, 0.26); }
+.gate-audio button[data-mute] { padding: 8px 11px; font-size: 19px; }
+#gateListen { min-width: 9.6em; }
+.gate-audio input { width: clamp(110px, 17vw, 210px); accent-color: #ffd02e; cursor: pointer; }
+.gate-audio output { min-width: 3.1em; font-variant-numeric: tabular-nums; font-size: 15px; text-align: right; }
 
 .gate-center { position: relative; display: grid; place-items: center; }
 .gate-play {
@@ -81,6 +85,30 @@ html.gated #gate {
   animation: gatePoke 1.6667s step-end infinite;
 }
 @keyframes gatePoke { 0% { transform: translateX(-7px); } 50% { transform: translateX(7px); } }
+/* Fine print in orbit. It says what it says. */
+.gate-ring { position: absolute; z-index: 1; width: 128%; aspect-ratio: 1; overflow: visible; pointer-events: none; animation: gateOrbit 20s linear infinite; }
+.gate-ring text { fill: #fff; font: 800 14px "Space Grotesk", system-ui, sans-serif; }
+.gate-center .gate-ring { width: min(128%, 74vh); }
+.bug .gate-ring, .bug:not(.held) .gate-ring { inset: -24%; width: 148%; height: 148%; animation: gateOrbit 13s linear infinite reverse; }
+.bug-says, .bug-meter, .bug-how { z-index: 4; }
+.bug-meter, .bug-how { position: relative; }
+.bug .gate-ring text { fill: #c8ff9a; }
+.bug.held .gate-ring { animation: gateOrbit 1.6s linear infinite reverse; }
+#gate.freed .gate-ring { opacity: 0; transition: opacity 0.3s; }
+@keyframes gateOrbit { to { rotate: 360deg; } }
+/* 2004 called. It wants to scan your computer. */
+.gate-pop { position: absolute; z-index: 5; left: max(16px, 4vw); top: 13vh; width: 250px; border: 2px solid; border-color: #fff #555 #555 #fff; background: #d4d0c8; color: #111; font: 14px/1.35 Tahoma, "Segoe UI", sans-serif; text-align: left; transform: rotate(var(--lean, -3deg)); animation: popIn 0.28s cubic-bezier(0.2, 1.7, 0.4, 1) backwards; transition: transform 0.7s cubic-bezier(0.5, -0.5, 0.9, 0.5), visibility 0s 0.7s; }
+.pop-ram { --lean: 2.5deg; left: auto; right: max(16px, 4vw); top: 17vh; animation-delay: 0.12s; }
+.pop-prize { --lean: 1.5deg; top: auto; bottom: 15vh; left: max(24px, 7vw); width: 220px; animation-delay: 0.24s; }
+.gate-pop b { display: flex; justify-content: space-between; align-items: center; padding: 4px 7px; background: linear-gradient(90deg, #0a246a, #a6caf0); color: #fff; }
+.gate-pop p { margin: 12px 12px 10px; color: #111; }
+.gate-pop button { display: block; margin: 0 auto 12px; padding: 5px 26px; border: 2px solid; border-color: #fff #555 #555 #fff; background: #d4d0c8; color: #111; font: inherit; cursor: pointer; }
+.gate-pop .pop-x { margin: 0; padding: 0; width: 22px; height: 20px; border-width: 1px; font-size: 11px; line-height: 1; }
+.gate-pop button:active { border-color: #555 #fff #fff #555; }
+.gate-pop.bye { transform: translate(-20vw, 110vh) rotate(-260deg) scale(0.4); visibility: hidden; }
+@keyframes popIn { from { transform: scale(0.2) rotate(20deg); } }
+@media (max-width: 760px) { .gate-pop { left: 10px; top: 58px; width: 196px; font-size: 13px; } .pop-ram { left: auto; right: 10px; top: auto; bottom: 84px; } .pop-prize { display: none; } #gate.bugged .gate-pop { display: none; } }
+#gate.bugged :is(.pop-ram, .pop-prize) { display: none; }
 .gate-sticker { position: absolute; z-index: 3; right: -5%; bottom: -15%; pointer-events: none; padding: 4px 11px; border: 2px solid #fff; border-radius: 6px; background: #0b7a3d; color: #fff; font-weight: 800; font-size: clamp(0.8rem, 1.6vw, 1.05rem); white-space: nowrap; transform: rotate(-6deg); } /* about that… */
 
 /* The virus. Round, green and very proud of his padlock. */
@@ -106,7 +134,7 @@ html.gated #gate {
 #gate.freed .bug svg { animation: none; }
 #gate.freed .bug-germ { transform: translate(60vw, -70vh) rotate(900deg) scale(0.3); }
 #gate.freed .bug-shackle { transform: translateY(-9px) rotate(32deg); }
-.bug-meter { width: min(260px, 60vw); height: 18px; border: 3px solid #fff; border-radius: 999px; overflow: hidden; background: rgba(255, 255, 255, 0.12); }
+.bug-meter { width: min(260px, 60vw); height: 18px; border: 3px solid #fff; border-radius: 999px; overflow: hidden; background: #3b3357; }
 .bug-meter i { display: block; height: 100%; background: linear-gradient(90deg, #86e04e, #ffd02e); transform: scaleX(0); transform-origin: 0 50%; }
 .bug-how { color: #fff; }
 .bug-how b { display: block; font: 900 clamp(1.5rem, 4.2vw, 2.5rem)/1.1 Impact, "Arial Black", system-ui, sans-serif; }
@@ -138,7 +166,7 @@ html.playing .topbar { position: relative; }
 /* Every tab at once, one below the other: the whole site becomes a single tall street. */
 html.playing .tab-panel { display: flex; }
 html.playing .tab-panel + .tab-panel { margin-top: 46px; }
-html.playing #toyBar { display: none; }
+html.playing #toyBar, html.playing #toyDock, html.playing #toast, html.playing .ground-tip { display: none; }
 html.playing .p-card::after { animation: none; }
 
 html.frozen body::before { background: radial-gradient(ellipse at 50% 40%, #eefaff, #b3dcee 55%, #79b1cd); transition: filter 0.25s ease; }
@@ -151,13 +179,18 @@ html.frozen .snow { display: block; }
 .snow i { position: absolute; left: var(--x); top: 40px; width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: snow var(--d) linear var(--w) infinite; }
 @keyframes snow { to { transform: translate(-70px, 58vh); opacity: 0.2; } }
 
-.hud { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 16px; background: #0a0c1a; color: #f4f7ff; pointer-events: auto; }
-.hud-acts { display: flex; gap: 8px; font-size: 17px; }
-.hud-acts span { opacity: 0.32; filter: grayscale(1); transition: 0.3s; }
+.hud { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: clamp(62px, 4.6vw, 78px); padding: 9px 16px; background: #0a0c1a; color: #f4f7ff; pointer-events: auto; }
+.hud-acts { position: absolute; left: 50%; top: 9px; display: flex; gap: 8px; transform: translateX(-50%); font-size: clamp(21px, 1.7vw, 30px); line-height: 1; }
+.hud-acts span { display: flex; align-items: center; gap: 9px; padding: 9px 17px; border: 2px solid rgba(255, 255, 255, 0.16); border-radius: 13px; background: #161a33; color: #aab2cf; transition: background 0.3s, color 0.3s, border-color 0.3s; }
+.hud-acts b { font-size: 0.72em; font-weight: 700; }
+.hud-acts.sheepy, #stage[data-story="sheep"] .hud-acts { display: none; }
+#stage[data-story="sheep"] .hud-acts.sheepy { display: flex; }
+#stage[data-story="sheep"] #fieldYou { border-color: transparent; background: none; box-shadow: none; } /* still clickable, just not begging for it */
+#stage[data-story="sheep"] :is(#youCombo, .field-tip) { visibility: hidden; }
 #stage[data-act="1"] .hud-acts span:nth-child(1),
 #stage[data-act="2"] .hud-acts span:nth-child(2),
-#stage[data-act="3"] .hud-acts span:nth-child(3) { opacity: 1; filter: none; transform: scale(1.3); }
-.hud-clock { font-size: 14.5px; }
+#stage[data-act="3"] .hud-acts span:nth-child(3) { border-color: #ffd66b; background: #ffd66b; color: #1c1405; }
+.hud-clock { font-size: clamp(16px, 1.3vw, 22px); }
 .hud-clock b { font-variant-numeric: tabular-nums; color: #ffd66b; }
 .hud button { padding: 6px 11px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 8px; background: #1a1f38; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
 
@@ -174,6 +207,13 @@ html.frozen .snow { display: block; }
 .field-tip { position: absolute; left: 50%; bottom: 12px; padding: 4px 13px; border-radius: 999px; background: rgba(10, 12, 28, 0.75); color: #fff; font-size: 14px; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
 #stage.live .field-tip { animation: tipOut 0.4s 4s both; }
 @keyframes tipOut { to { opacity: 0; visibility: hidden; } }
+
+.extra { position: absolute; left: 0; top: 0; z-index: 3; font-size: clamp(34px, 4.4vw, 58px); line-height: 1; font-style: normal; pointer-events: none; will-change: transform; }
+
+#count { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font: 900 clamp(4.5rem, 14vw, 8rem)/1 Impact, "Arial Black", system-ui, sans-serif; -webkit-text-stroke: 10px rgba(10, 12, 28, 0.7); paint-order: stroke fill; opacity: 0; pointer-events: none; }
+#count.show { animation: count 0.37s ease-out both; }
+@keyframes count { 0% { opacity: 0; transform: scale(1.7); } 25%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(0.8); } }
+#stage.rematch .hud-acts { visibility: hidden; } /* one act, one winner */
 
 /* Her half. Opponent on top, battle box below. Any resemblance to a certain
    underground RPG is a sign of good taste. */
@@ -216,7 +256,9 @@ html.frozen .snow { display: block; }
 /* Three rings, bottom left. If your fingers already know what to do, welcome home. */
 .volume { position: absolute; left: 18px; bottom: 16px; display: flex; align-items: flex-end; gap: 6px; opacity: 0.62; pointer-events: auto; transform-origin: 0 100%; transition: opacity 0.15s, transform 0.15s; }
 .volume:hover, .volume:focus-within, .volume.on { opacity: 1; transform: scale(1.12); }
-.ring { position: relative; width: 62px; display: grid; justify-items: center; border-radius: 12px; color: #fff; cursor: ns-resize; touch-action: none; -webkit-user-select: none; user-select: none; }
+.ring { position: relative; width: 62px; display: grid; justify-items: center; border-radius: 12px; color: #fff; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
+.ring.held { cursor: grabbing; }
+.ring::before { content: ""; position: absolute; left: 0; top: 0; z-index: 1; width: 100%; aspect-ratio: 1; background: radial-gradient(circle at 50% 7.5%, #fff 0 5.5px, transparent 6.2px); transform: rotate(var(--turn, 0deg)); pointer-events: none; } /* the handle */
 .ring[data-vol="master"] { width: 88px; }
 .ring svg { width: 100%; transform: rotate(-90deg); }
 .ring circle { fill: rgba(10, 12, 28, 0.86); stroke: rgba(255, 255, 255, 0.2); stroke-width: 4; }
@@ -225,7 +267,7 @@ html.frozen .snow { display: block; }
 .ring[data-vol="master"] b { font-size: 22px; }
 .ring span { margin-top: 2px; padding: 1px 8px; border-radius: 999px; background: rgba(10, 12, 28, 0.86); font-size: 12px; font-weight: 600; }
 
-#bigText { position: absolute; left: 0; right: 0; top: 56px; display: grid; justify-items: center; gap: 8px; opacity: 0; text-align: center; padding: 0 16px; }
+#bigText { position: absolute; left: 0; right: 0; top: clamp(80px, 6.6vw, 104px); display: grid; justify-items: center; gap: 8px; opacity: 0; text-align: center; padding: 0 16px; }
 #bigText strong { padding: 2px 24px; border-radius: 10px; background: rgba(9, 11, 24, 0.86); color: #fff; font-family: var(--display); font-size: clamp(2.1rem, 6vw, 4.4rem); font-weight: 700; line-height: 1.15; }
 #bigText span { padding: 5px 15px; border-radius: 8px; background: rgba(9, 11, 24, 0.86); color: #fff; font-size: clamp(0.98rem, 1.8vw, 1.2rem); }
 #bigText.show { animation: bigText calc(var(--stay) + 0.6s) ease both; }
@@ -240,15 +282,19 @@ html.frozen .snow { display: block; }
 .end-looks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 11px 0 0; }
 .end-looks .btn[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--gold); }
 .end-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+#endPanel.duel .end-looks { display: none; } /* a rematch changes nobody's curtains */
+#endPanel.duel.lost #endAgain { background: linear-gradient(135deg, #e5391c, #b32411); border-color: transparent; color: #fff; }
 .end-go { width: 100%; margin-top: 12px; justify-content: center; }
 .end-x { position: absolute; top: 9px; right: 9px; width: 34px; height: 34px; border: 0; border-radius: 8px; background: none; color: var(--text); font-size: 18px; line-height: 1; cursor: pointer; }
 .end-x:hover { background: var(--cyan-soft); }
 
 @media (max-width: 760px) {
   :root { --camera: 0.72; --you: min(94vw, 56vh); --her: min(46vw, 220px); --px: 1; }
-  .hud { gap: 8px; padding: 7px 10px; }
+  .hud { gap: 8px; min-height: 0; padding: 7px 10px; }
   .hud > div:last-child { display: flex; gap: 6px; }
-  .hud-acts { gap: 4px; font-size: 14px; }
+  .hud-acts { position: static; order: -1; gap: 4px; transform: none; font-size: 19px; }
+  .hud-acts span { padding: 6px 8px; border-radius: 9px; }
+  .hud-acts b { display: none; }
   .hud-clock { font-size: 13px; }
   .hud button { min-height: 40px; min-width: 40px; padding: 6px 10px; font-size: 12.5px; white-space: nowrap; }
   #fieldYou { top: calc(50% - 12px); }
@@ -265,8 +311,8 @@ html.frozen .snow { display: block; }
   .volume:hover, .volume:focus-within, .volume.on { transform: scale(0.86); }
   .end-x { width: 42px; height: 42px; }
   .gate-play { padding: 18px 20px 14px; }
-  .gate-audio { left: 10px; top: 10px; }
-  .gate-audio button { min-height: 36px; padding: 6px 9px; font-size: 11.5px; }
+  .gate-audio { flex-wrap: wrap; justify-content: center; max-width: 92vw; }
+  .gate-audio button { min-height: 44px; }
   .gate-lang { right: 10px; top: 10px; min-height: 40px; min-width: 44px; }
   .gate-skip { min-height: 44px; }
 }

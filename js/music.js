@@ -130,5 +130,28 @@ window.SaudaMusic = (() => {
     if (!A.isMuted()) ACTS[act](bar % BARS, step % 16, when, CHORDS[SONG[bar]]);
   }
 
-  return { play, BPM, BEATS };
+  /* The waiting room. Same lute, same bass player, a different and lazier song, sixteen
+     bars long. The real tune stays a surprise, and nobody hears the same bar three times. */
+  const LOBBY = ['Gm', 'Dm', 'Bb', 'C', 'Gm', 'Bb', 'C', 'Dm', 'Bb', 'C', 'Gm', 'Dm', 'Bb', 'Gm', 'C', 'Dm'];
+  const HUM = [
+    [70, 0, 0, 74, 0, 0, 69, 0], [69, 0, 65, 0, 0, 0, 0, 0], [65, 0, 0, 70, 0, 72, 0, 0], [67, 0, 0, 0, 0, 64, 0, 0],
+    [70, 0, 0, 74, 0, 0, 77, 0], [74, 0, 70, 0, 0, 0, 0, 0], [72, 0, 0, 76, 0, 74, 0, 72], [69, 0, 0, 0, 0, 0, 0, 0]
+  ];
+  function lobby(step, t) {
+    if (!A.context() || A.isMuted()) return;
+    const bar = Math.floor(step / 16) % LOBBY.length;
+    const s = step % 16;
+    const notes = CHORDS[LOBBY[bar]];
+    if (step % 256 === 0) A.setFilter(20000, t);
+    if (s === 0 || s === 8) kick(t, 0.7);
+    if (s === 4 || s === 12) snare(t, 0.2);
+    if (s % 4 === 2) hat(t, 0.1);
+    if (s === 0 || s === 6 || s === 10) bass(t, notes[0], 0.24, 0.24);
+    if (s === 0) chord(t, notes, 'triangle', 0.06, 1.5, 0.12);
+    if (s % 4 === 0) lute(t, notes[(s / 4 + bar) % 3] + 12, 0.15);
+    const m = s % 2 === 0 && HUM[bar % 8][s / 2];
+    if (m && bar >= 2) (bar >= 8 ? bell : lute)(t, m + (bar >= 8 ? 12 : 0), bar >= 8 ? 0.13 : 0.2);
+  }
+
+  return { play, lobby, BPM, BEATS };
 })();

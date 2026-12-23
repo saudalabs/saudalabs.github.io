@@ -3,8 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SaudaLabs — Free Local Tools, Playable Worlds &amp; Indie Experiments</title>
-  <meta name="description" content="Independent creative & privacy-first open-source lab. Free MIT browser extensions, VELA · 10 open character & nocturnal radio, behavioral psychology simulators, and playful web experiments." />
+  <title>SaudaLabs: free extensions, little games and psychology</title>
+  <meta name="description" content="Free, open source browser extensions, a trainable rat, a map of 270 biology mysteries and a website you can set on fire. By Fabrice." />
+  <meta property="og:title" content="SaudaLabs: free extensions, little games and psychology" />
+  <meta property="og:description" content="Play a 30 second game to unlock the website. Or press the boring button." />
+  <meta property="og:image" content="https://saudalabs.github.io/img/share.jpg" />
+  <meta property="og:url" content="https://saudalabs.github.io/" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#070b14" />
   <link rel="icon" type="image/svg+xml" href="img/logo.svg?v=2" />
   <link rel="icon" type="image/png" sizes="128x128" href="img/logo-128.png?v=2" />
@@ -15,8 +20,8 @@
   <!-- media="print" + onload: the page never waits for the fonts, the fonts catch up with the page. -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" /></noscript>
-  <link rel="stylesheet" href="css/site.css" />
-  <link rel="stylesheet" href="css/intro.css" />
+  <link rel="stylesheet" href="css/site.css?v=7" />
+  <link rel="stylesheet" href="css/intro.css?v=7" />
   <script>
     /* Runs before the first paint: restores the visitor's look and decides whether
        the gate is up. Direct links (#about, #support) and returning visitors walk in. */
@@ -37,18 +42,16 @@
   <!-- Hi there! Yes, the website is hidden behind a video game. No, we did not ask
        a product manager. Everything below still works without JavaScript. -->
 
+  <canvas id="ground" aria-hidden="true"></canvas>
+  <canvas id="pets" aria-hidden="true"></canvas>
   <canvas id="fxCanvas" aria-hidden="true"></canvas>
 
   <section id="gate" aria-label="Play game to unlock website">
-    <div class="gate-audio" role="group" data-i18n-label="audio.group">
-      <button type="button" data-audio-preset="mute" aria-pressed="false" data-i18n="audio.mute">🔇 Mute</button>
-      <button type="button" data-audio-preset="low" aria-pressed="true" data-i18n="audio.low">🔈 Low</button>
-      <button type="button" data-audio-preset="normal" aria-pressed="false" data-i18n="audio.normal">🔊 Normal</button>
-    </div>
     <button class="gate-lang" type="button" data-lang-toggle data-i18n-label="lang.other">PT</button>
     <div class="gate-center">
       <div class="gate-halo" aria-hidden="true"></div>
       <div class="gate-arrows" aria-hidden="true"></div>
+      <svg class="gate-ring" viewBox="-110 -110 220 220" aria-hidden="true"><path id="ringA" d="M0-94a94 94 0 1 1-.1 0" fill="none"/><text><textPath href="#ringA" textLength="586" data-i18n="gate.ring">NOT A VIRUS ✶ 100% SAFE ✶ TRUST ME ✶ NOT A VIRUS ✶ PROMISE ✶</textPath></text></svg>
       <span class="gate-sticker" data-i18n="gate.sticker" aria-hidden="true">not a virus</span>
       <button class="gate-play" id="gatePlay" type="button"><b data-i18n="gate.title">PLAY GAME TO UNLOCK WEBSITE</b><small data-i18n="gate.avg">(average: 30 seconds)</small></button>
     </div>
@@ -56,6 +59,7 @@
     <div class="bug-box" id="bugBox" hidden>
       <p class="bug-says" id="bugSays" role="status"></p>
       <button class="bug" id="gateBug" type="button" data-i18n-label="bug.label">
+        <svg class="gate-ring" viewBox="-110 -110 220 220" aria-hidden="true"><path id="ringB" d="M0-94a94 94 0 1 1-.1 0" fill="none"/><text><textPath href="#ringB" textLength="586" data-i18n="gate.ring2">OK, IT WAS A VIRUS ✶ SORRY ✶ OK, IT WAS A VIRUS ✶ MY BAD ✶</textPath></text></svg>
         <svg viewBox="-100 -100 200 200" aria-hidden="true">
           <defs><g id="bugKnob"><path d="M0-54V-78" stroke="#2c5a14" stroke-width="9"/><circle cy="-84" r="10" fill="#ff5fa8" stroke="#2c5a14" stroke-width="4"/></g></defs>
           <g class="bug-germ" stroke-linecap="round" stroke-linejoin="round">
@@ -76,17 +80,29 @@
         </svg>
       </button>
       <div class="bug-meter" aria-hidden="true"><i></i></div>
-      <p class="bug-how"><b data-i18n="bug.how">✊ HOLD AND SHAKE IT!</b><span data-i18n="bug.why">This little virus locked the website. (It is fake. Relax.)</span></p>
+      <p class="bug-how"><b id="bugHow" data-i18n="bug.how">✊ HOLD AND SHAKE IT!</b><span id="bugWhy" data-i18n="bug.why">This little virus locked the website. (It is fake. Relax.)</span></p>
     </div>
-    <button class="gate-skip" id="gateSkip" type="button" data-i18n="gate.skip">I don't like games, go straight to website</button>
+    <!-- The antivirus. It also needs help. -->
+    <div id="gatePops"></div>
+    <div class="gate-foot">
+      <!-- Sound first. The game is loud in spirit, not in decibels. -->
+      <div class="gate-audio" role="group" data-i18n-label="audio.group">
+        <button type="button" data-mute>🔊</button>
+        <input type="range" min="0" max="100" value="42" data-volume data-i18n-label="audio.volume" />
+        <output id="gateLevel">42%</output>
+        <button type="button" id="gateListen">▶ Test the sound</button>
+      </div>
+      <button class="gate-skip" id="gateSkip" type="button" data-i18n="gate.skip">I don't like games, go straight to website</button>
+    </div>
     <div class="lame-card" role="status"><b id="lameBig"></b><span id="lameSmall"></span></div>
   </section>
 
   <section id="stage" aria-label="SaudaLabs intro game" hidden>
     <div class="snow" aria-hidden="true"></div>
     <div class="hud">
-      <div class="hud-acts" aria-hidden="true"><span>🔥</span><span>❄️</span><span>🤖</span></div>
-      <div class="hud-clock"><span data-i18n="game.unlocks">Website unlocks in</span> <b id="hudClock">30</b>s</div>
+      <div class="hud-acts" aria-hidden="true"><span>🔥 <b data-i18n="hud.build">Build</b></span><span>❄️ <b data-i18n="hud.defend">Defend</b></span><span>🤖 <b data-i18n="hud.robots">Robots</b></span></div>
+      <div class="hud-acts sheepy" aria-hidden="true"><span>🔥 <b data-i18n="hud.build">Build</b></span><span>🦗 <b data-i18n="hud.silence">Silence</b></span><span>🐑 <b data-i18n="hud.sheep">Sheep</b></span></div>
+      <div class="hud-clock"><span id="hudWhat">Website unlocks in</span> <b id="hudClock">30</b>s</div>
       <div><button id="hudMute" type="button">🔊</button> <button id="hudRestart" type="button" title="Restart">↺</button> <button id="hudSkip" type="button">Skip ⏭</button></div>
     </div>
     <div id="bigText" role="status"><strong></strong><span></span></div>
@@ -101,7 +117,7 @@
       <p id="velaSays" role="status"></p>
       <div class="vela" id="velaSprite" data-face="smile" aria-hidden="true"><i class="vela-face"></i><i class="vela-hands"></i></div>
       <div class="field" id="fieldVela" aria-hidden="true">
-        <header><b>VELA</b><span>LV 10</span><span class="hp">HP <i><em id="velaHp"></em></i></span></header>
+        <header><b>VELA</b><span id="velaAcc">100%</span><span class="hp">HP <i><em id="velaHp"></em></i></span></header>
         <div class="field-play"></div>
       </div>
     </div>
@@ -119,14 +135,14 @@
     <div class="end-looks">
       <button class="btn" type="button" data-look-set="medieval">🏰 <span data-i18n="look.medieval">Medieval</span></button>
       <button class="btn" type="button" data-look-set="scifi">🤖 <span data-i18n="look.scifi">Sci-fi</span></button>
-      <button class="btn" type="button" data-look-set="normal">◈ <span data-i18n="look.normal">Normal</span></button>
+      <button class="btn" type="button" data-look-set="normal">◈ <span data-i18n="look.normal">Minimalist</span></button>
       <button class="btn" type="button" data-mode-toggle><span class="mode-icon">☀️</span></button>
     </div>
     <div class="end-actions">
       <button class="btn" id="endShare" type="button"></button>
-      <button class="btn" type="button" data-rematch-vela data-i18n="end.rematch">⚔ Rematch VELA</button>
+      <button class="btn" id="endAgain" type="button" data-rematch-vela data-i18n="end.rematch">⚔ Rematch VELA</button>
     </div>
-    <button class="btn btn-gold end-go" id="endGo" type="button" data-i18n="end.go">Close this and explore the site →</button>
+    <button class="btn btn-gold end-go" id="endGo" type="button">Close this and explore the site →</button>
   </section>
 
   <div id="world">
@@ -138,17 +154,17 @@
         <img src="img/logo-128.png" alt="" width="34" height="34" />
         <span>
           <span class="brand-name" style="display:block">SAUDALABS</span>
-          <span class="brand-sub" style="display:block" data-i18n="brand.sub">100% Free &amp; Open Source Lab</span>
+          <span class="brand-sub" style="display:block" data-i18n="brand.sub">extensions, games and psychology</span>
         </span>
       </button>
 
       <nav class="nav-row" aria-label="Main navigation">
-        <button class="tab-btn active" data-tab="portfolio" type="button" data-i18n="nav.portfolio">✦ Portfolio</button>
-        <button class="tab-btn" data-tab="about" type="button" data-i18n="nav.about">🧭 About Me</button>
-        <button class="tab-btn" data-tab="support" type="button" data-i18n="nav.support">☕ Support &amp; $20+ Audio</button>
+        <button class="tab-btn active" data-tab="portfolio" type="button" data-i18n="nav.portfolio">✦ Projects</button>
+        <button class="tab-btn" data-tab="about" type="button" data-i18n="nav.about">🧭 About</button>
+        <button class="tab-btn" data-tab="support" type="button" data-i18n="nav.support">☕ Support</button>
         
         <div class="boss-split">
-          <button class="boss-btn" type="button" data-rematch-vela>⚔ OSU! vs VELA</button>
+          <button class="boss-btn" type="button" data-rematch-vela>⚔ vs VELA</button>
           <button class="boss-more" id="bossMoreBtn" type="button" aria-haspopup="menu" aria-expanded="false" data-i18n-label="nav.more">▾</button>
           <div class="boss-menu" id="bossMenu" role="menu" hidden>
             <button type="button" role="menuitem" data-rematch-vela data-i18n="nav.rematch">⚔ Rematch VELA now</button>
@@ -180,367 +196,426 @@
           <span class="look-sep"></span>
           <button class="look-btn" type="button" data-mode-toggle><span class="mode-icon">☀️</span></button>
         </span>
-        <button class="tool-btn active" data-mode-set="browse" type="button" data-i18n="toy.browse">👆 Browse</button>
         <button class="tool-btn" data-mode-set="burn" type="button" data-i18n="toy.burn">🔥 Burn</button>
         <button class="tool-btn" data-mode-set="freeze" type="button" data-i18n="toy.freeze">❄️ Freeze</button>
         <button class="tool-btn" data-mode-set="slingshot" type="button" data-i18n="toy.sling">🏹 Slingshot</button>
-        <button class="tool-btn" id="btnRestoreCards" type="button" hidden></button>
+        <button class="tool-btn active" data-mode-set="browse" type="button" data-i18n="toy.browse">👆 Browse</button>
+        <button class="tool-btn" id="btnRestoreCards" type="button"></button>
+        <span class="vol-mini"><button type="button" data-mute>🔊</button><input type="range" min="0" max="100" value="42" data-volume data-i18n-label="audio.volume" /></span>
       </div>
       <span class="toy-hint" id="toyHint">Click links normally — or switch to Burn / Freeze / Slingshot to wreck anything on the site!</span>
     </div>
 
     <!-- ==================== TAB 1: VISUAL PORTFOLIO + PHYSICS ==================== -->
     <section id="tab-portfolio" class="tab-panel active">
+      <!-- No box around the hero: the floor behind it is a toy (js/ground.js). Pull it. -->
       <section class="hero-strip" data-build>
-        <div>
-          <div class="eyebrow" data-i18n="hero.eyebrow">Indie Builder · Formerly SaudaLoL · Zero Tracking</div>
-          <h1 data-i18n="hero.title">I build free tools, weird music worlds &amp; playable experiments.</h1>
-          <p data-i18n="hero.text">
-            Everything digital here is <strong>100% free and open source (MIT)</strong> — no accounts, no tracking, no paywalls. Pick a card to explore, burn/freeze/fling cards out of your way when you're done looking, or challenge <strong>VELA</strong> to a rhythm battle.
-          </p>
-          <div class="cta-row">
-            <a class="btn btn-gold" href="https://github.com/saudalabs" target="_blank" rel="noopener" data-i18n="hero.github">⌘ GitHub (9 MIT Repos) ↗</a>
-            <a class="btn btn-cyan" href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener" data-i18n="hero.kofi">☕ Ko-fi: feature, tweak or app ↗</a>
-            <button class="btn" type="button" data-rematch-vela data-i18n="hero.challenge">⚔ Challenge VELA (Rhythm Mode)</button>
+        <div class="hero-say">
+          <h1 data-i18n="hero.title">Hi, I'm Fabrice. <small>Psychology · Competitive games · Artificial intelligence · Music</small></h1>
+          <p data-i18n="hero.text">All free, open source, no telemetry.
+You can also play with the website a bit!</p>
           </div>
-        </div>
-        <div class="hero-quick-stats">
-          <div class="stat-tile"><span class="stat-num">5 + 1</span><span class="stat-lbl" data-i18n="stat.tools">Free Browser Tools</span></div>
-          <div class="stat-tile"><span class="stat-num">100%</span><span class="stat-lbl" data-i18n="stat.local">Local &amp; Zero Tracking</span></div>
-          <div class="stat-tile"><span class="stat-num">$0+</span><span class="stat-lbl" data-i18n="stat.packs">WAV+MIDI Packs</span></div>
-          <div class="stat-tile"><span class="stat-num">1–4h</span><span class="stat-lbl" data-i18n="stat.audio">$20+ Custom Audio</span></div>
-        </div>
+        <!-- The whole site in four lines. Nobody should need a map to find a map. -->
+        <nav class="guide" data-i18n-label="guide.label">
+          <a class="guide-item" href="#extensions" data-jump="extensions"><span class="guide-pics"><img src="img/ext/chat.webp" alt="" width="34" height="34" /><img src="img/ext/fpc.webp" alt="" width="34" height="34" /><img src="img/ext/yt.webp" alt="" width="34" height="34" /></span><span><b data-i18n="guide.ext">Extensions</b><small data-i18n="guide.ext2">save chats, pages, videos and posts</small></span></a>
+          <a class="guide-item" href="#play" data-jump="play"><span class="guide-pics">🐀</span><span><b data-i18n="guide.play">Experiments</b><small data-i18n="guide.play2">a Skinner box, a flight simulator, a map of biology and VELA</small></span></a>
+          <a class="guide-item" href="#about"><span class="guide-pics"><img class="round" src="img/about/fabrice.webp" alt="" width="34" height="34" /></span><span><b data-i18n="guide.about">About me</b><small data-i18n="guide.about2">psychology, League of Legends and a physicist grandfather</small></span></a>
+          <a class="guide-item" href="#support"><span class="guide-pics">☕</span><span><b data-i18n="guide.support">Support</b><small data-i18n="guide.support2">coffee, or something made for you</small></span></a>
+        </nav>
+        <span class="ground-tip" id="groundTip" aria-hidden="true"></span>
       </section>
 
-      <!-- Visual-First Portfolio Grid -->
-      <div class="portfolio-grid" id="portfolioGrid">
+      <!-- Medieval look only. Real runes, real slots, real dead language. -->
+      <section id="runes" aria-live="polite">
+        <div class="rune-slots"></div>
+        <p class="rune-says"></p>
+        <div class="rune-tray"></div>
+      </section>
 
-        <!-- 1. VELA · 10 (Featured Visual Card — Clearly Explained!) -->
-        <article class="p-card featured" data-destructible data-build>
+      <h2 class="row-title" id="extensions" data-build data-i18n="row.ext">For your browser</h2>
+      <div class="portfolio-grid">
+
+        <article class="p-card wide" id="ai-chat-exporter" data-destructible data-build data-demo="ai-chat-exporter">
           <div class="p-visual">
-            <span class="p-pill neon" data-i18n="vela.pill">✦ OPEN AI CHARACTER &amp; NOCTURNAL RADIO</span>
-            <img src="img/vela_scene.jpg" alt="VELA 10 rainy Urca nocturnal scene" />
-            <img class="vela-mini-avatar" src="img/vela_avatar.jpg" alt="VELA 10 portrait" />
+            <!-- Three chats walk into a folder. -->
+            <div class="scene scene-chat" aria-hidden="true">
+              <i class="bub b1"><u></u><u></u></i><i class="bub b2 me"><u></u></i><i class="bub b3"><u></u><u></u><u></u></i><i class="bub b4 me"><u></u><u></u></i>
+              <span class="folder"><em>.md</em><em>.pdf</em><em>.json</em></span>
+            </div>
           </div>
           <div class="p-body">
-            <h3 data-i18n="vela.title">VELA · 10 ✦ — Open Creative Character, Interactive Lab &amp; 2h Radio</h3>
-            <p data-i18n="vela.text">
-              <strong>What is VELA · 10?</strong> An open-source, reproducible nocturnal character (like Claudia) created by giving artistic freedom to Neon. Explore <strong>6 playable WebAudio/Canvas mini-games</strong>, read her bilingual diary, browse 40 local-GPU artworks, or listen to 2h DMCA-safe bossa &amp; ambient sessions.
-            </p>
+            <h3 data-i18n="chat.title">Save your AI chats.</h3>
+            <div class="p-name"><img src="img/ext/chat.webp" alt="" width="26" height="26" loading="lazy" /> AI Chat Exporter</div>
+            <p data-i18n="chat.text">Download your chats with ChatGPT, Claude, Gemini, Grok and Perplexity as MD, PDF or JSON. I find it kind of absurd that there's no easy built-in way to do this for many chats.</p>
             <div class="p-actions">
-              <a class="btn btn-gold" href="https://saudalabs.github.io/vela10-site/" target="_blank" rel="noopener" data-i18n="vela.open">✦ Open VELA World ↗</a>
-              <a class="btn" href="https://www.youtube.com/@vela10radio" target="_blank" rel="noopener" data-i18n="vela.radio">▶ YouTube Radio ↗</a>
-              <a class="btn btn-cyan" href="https://saudalabs.gumroad.com" target="_blank" rel="noopener" data-i18n="vela.packs">⬇ Free $0+ WAV+MIDI ↗</a>
+              <a class="btn btn-gold" href="https://addons.mozilla.org/firefox/addon/ai-chat-exporter-saudalabs/" target="_blank" rel="noopener">🦊 Firefox</a>
+              <a class="btn" href="https://chromewebstore.google.com/detail/hhakfapfhkhncclgkghfigkingbkhkhh" target="_blank" rel="noopener">Chrome</a>
+              <a class="btn btn-code" href="https://github.com/saudalabs/ai-chat-exporter" target="_blank" rel="noopener" data-i18n="btn.code">Code</a>
             </div>
           </div>
         </article>
 
-        <!-- 2. Full Page Capture -->
-        <article class="p-card" data-destructible data-build data-demo="full-page-capture">
+        <article class="p-card " id="full-page-capture" data-destructible data-build data-demo="full-page-capture">
           <div class="p-visual">
-            <span class="p-pill neon" data-i18n="fpc.pill">FIREFOX + CHROMIUM · activeTab ONLY</span>
-            <img src="img/fpc_preview.png" alt="Full Page Capture extension preview" />
+            <div class="scene scene-page" aria-hidden="true">
+              <span class="paper"><b></b><u></u><u></u><s></s><u></u><u></u><b></b><u></u><s></s><u></u></span>
+              <span class="lens"></span>
+            </div>
           </div>
           <div class="p-body">
-            <h3 data-i18n="fpc.title">Full Page Capture – PNG, JPG &amp; PDF</h3>
-            <p data-i18n="fpc.text">Scrolling full-page screenshots, free offline Blur/Pixelate/Annotate editor &amp; pure-JS multi-page PDF. Zero invasive permissions, zero watermarks.</p>
+            <h3 data-i18n="fpc.title">Screenshot the whole page.</h3>
+            <div class="p-name"><img src="img/ext/fpc.webp" alt="" width="26" height="26" loading="lazy" /> Full Page Capture</div>
+            <p data-i18n="fpc.text">That's really all it does (it also auto-scrolls and blurs things).</p>
             <div class="p-actions">
-              <a class="btn" href="https://addons.mozilla.org/firefox/addon/full-page-capture-png-jpg-pdf/" target="_blank" rel="noopener" data-i18n="btn.firefox">Firefox ↗</a>
-              <a class="btn btn-cyan" href="https://github.com/saudalabs/full-page-capture" target="_blank" rel="noopener" data-i18n="btn.github">GitHub MIT ↗</a>
+              <a class="btn btn-gold" href="https://addons.mozilla.org/firefox/addon/full-page-capture-png-jpg-pdf/" target="_blank" rel="noopener">🦊 Firefox</a>
+              <a class="btn btn-code" href="https://github.com/saudalabs/full-page-capture" target="_blank" rel="noopener" data-i18n="btn.code">Code</a>
             </div>
           </div>
         </article>
 
-        <!-- 3. Own Your Data Modular Toolkit -->
-        <article class="p-card" data-destructible data-build data-demo="own-your-data-toolkit">
+        <article class="p-card " id="youtube-transcript-exporter" data-destructible data-build data-demo="youtube-transcript-exporter">
           <div class="p-visual">
-            <span class="p-pill cyan" data-i18n="kit.pill">CHROMIUM MV3 · 5-IN-1 SUPER-APP</span>
-            <img src="img/toolkit_preview.png" alt="Own Your Data modular toolkit preview" />
+            <div class="scene scene-yt" aria-hidden="true">
+              <span class="tv">▶</span>
+              <ol><li><time>0:14</time><u style="--w:80%"></u></li><li><time>1:08</time><u style="--w:55%"></u></li><li class="found"><time>2:45</time><u style="--w:70%"></u></li><li><time>3:20</time><u style="--w:62%"></u></li></ol>
+            </div>
           </div>
           <div class="p-body">
-            <h3 data-i18n="kit.title">Own Your Data — Modular Toolkit</h3>
-            <p data-i18n="kit.text">All 5 SaudaLabs privacy tools bundled behind clean ON/OFF toggles. Uses <code>optional_host_permissions</code> so sites are only touched when you turn a tool on.</p>
+            <h3 data-i18n="yt.title">Download video transcripts.</h3>
+            <div class="p-name"><img src="img/ext/yt.webp" alt="" width="26" height="26" loading="lazy" /> YouTube Transcript Exporter</div>
+            <p data-i18n="yt.text">You can search for specific sentences. I made it because I got tired of Ctrl+C, Ctrl+V.</p>
             <div class="p-actions">
-              <a class="btn btn-cyan" href="https://github.com/saudalabs/own-your-data-toolkit" target="_blank" rel="noopener" data-i18n="btn.source">GitHub Source ↗</a>
+              <a class="btn btn-gold" href="https://addons.mozilla.org/firefox/addon/youtube-transcript-exporter/" target="_blank" rel="noopener">🦊 Firefox</a>
+              <a class="btn btn-code" href="https://github.com/saudalabs/youtube-transcript-exporter" target="_blank" rel="noopener" data-i18n="btn.code">Code</a>
             </div>
           </div>
         </article>
 
-        <!-- 4. Skinner Box Lab (NEW LIVE PUBLIC REPO & PLAYABLE APP!) -->
-        <article class="p-card" data-destructible data-build>
+        <article class="p-card " id="x-bookmarks" data-destructible data-build data-demo="x-bookmarks">
           <div class="p-visual">
-            <span class="p-pill mint" data-i18n="skin.pill">PLAYABLE SIMULATOR · PSYCHOLOGY × CODE</span>
-            <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="skBg" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#0b1526"/>
-                  <stop offset="100%" stop-color="#14233b"/>
-                </linearGradient>
-              </defs>
-              <rect width="640" height="360" fill="url(#skBg)"/>
-              <g stroke="rgba(45,212,191,0.16)" stroke-width="1">
-                <line x1="0" y1="90" x2="640" y2="90"/><line x1="0" y1="180" x2="640" y2="180"/><line x1="0" y1="270" x2="640" y2="270"/>
-                <line x1="160" y1="0" x2="160" y2="360"/><line x1="320" y1="0" x2="320" y2="360"/><line x1="480" y1="0" x2="480" y2="360"/>
-              </g>
-              <!-- Cumulative response curve -->
-              <path d="M 48 290 L 110 286 L 145 262 L 180 260 L 225 220 L 260 218 L 315 162 L 350 158 L 420 105 L 470 100 L 580 54" fill="none" stroke="#2dd4bf" stroke-width="4" stroke-linecap="round"/>
-              <g fill="#f5b95b">
-                <circle cx="145" cy="262" r="6"/><circle cx="225" cy="220" r="6"/><circle cx="315" cy="162" r="6"/><circle cx="420" cy="105" r="6"/><circle cx="580" cy="54" r="7"/>
-              </g>
-              <!-- Stylized lever + pellet dish -->
-              <rect x="440" y="215" width="140" height="96" rx="14" fill="rgba(7,11,20,0.78)" stroke="#22d3ee" stroke-width="2"/>
-              <line x1="468" y1="262" x2="525" y2="246" stroke="#f5b95b" stroke-width="6" stroke-linecap="round"/>
-              <circle cx="528" cy="245" r="9" fill="#f5b95b"/>
-              <text x="458" y="294" fill="#9aa9c4" font-family="monospace" font-size="13">FR / VI / FI</text>
-              <text x="48" y="328" fill="#67f0dd" font-family="monospace" font-size="14">OPERANT CUMULATIVE RECORD · LIVE SANDBOX</text>
-            </svg>
+            <div class="scene scene-x" aria-hidden="true">
+              <span class="note n1"></span><span class="note n2"></span><span class="note n3 hit"></span><span class="note n4"></span><span class="note n5"></span>
+              <span class="glass">🔍</span>
+            </div>
           </div>
           <div class="p-body">
-            <h3 data-i18n="skin.title">Skinner Box Lab — Operant Rat Simulator</h3>
-            <p data-i18n="skin.text">Interactive behavioral psychology sandbox! Test reinforcement schedules (FR, VR, FI, VI), watch live cumulative curves, and experiment right in your browser.</p>
+            <h3 data-i18n="x.title">Save and search your X bookmarks.</h3>
+            <div class="p-name"><img src="img/ext/x.webp" alt="" width="26" height="26" loading="lazy" /> X Bookmarks Search &amp; Export</div>
+            <p data-i18n="x.text">You can search them, and it also works if you want to stalk someone (download all of someone's tweets, text and images).</p>
             <div class="p-actions">
-              <a class="btn btn-gold" href="https://saudalabs.github.io/skinner-box-lab/" target="_blank" rel="noopener" data-i18n="btn.play">▶ Play Live ↗</a>
-              <a class="btn btn-cyan" href="https://github.com/saudalabs/skinner-box-lab" target="_blank" rel="noopener" data-i18n="btn.github">GitHub MIT ↗</a>
+              <a class="btn btn-gold" href="https://addons.mozilla.org/firefox/addon/x-bookmarks-search-export/" target="_blank" rel="noopener">🦊 Firefox</a>
+              <a class="btn btn-code" href="https://github.com/saudalabs/x-bookmarks-search-export" target="_blank" rel="noopener" data-i18n="btn.code">Code</a>
             </div>
           </div>
         </article>
 
-        <!-- 5. AI Chat Exporter -->
-        <article class="p-card" data-destructible data-build data-demo="ai-chat-exporter">
+        <article class="p-card " id="instagram-top-posts" data-destructible data-build data-demo="instagram-top-posts">
           <div class="p-visual">
-            <span class="p-pill cyan" data-i18n="chat.pill">5 AI PLATFORMS · LOCAL EXPORT</span>
-            <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
-              <rect width="640" height="360" fill="#0b1222"/>
-              <rect x="52" y="54" width="320" height="62" rx="14" fill="#172440" stroke="#4b94ff" stroke-width="2"/>
-              <rect x="240" y="138" width="348" height="66" rx="14" fill="#182a34" stroke="#2dd4bf" stroke-width="2"/>
-              <rect x="52" y="226" width="390" height="64" rx="14" fill="#1f1c2e" stroke="#f5b95b" stroke-width="2"/>
-              <text x="74" y="92" fill="#e8eefb" font-family="monospace" font-size="17">ChatGPT · Claude · Gemini</text>
-              <text x="262" y="178" fill="#88f7e6" font-family="monospace" font-size="17">Perplexity · DeepSeek → .MD</text>
-              <text x="74" y="264" fill="#ffd68a" font-family="monospace" font-size="16">1-Click Markdown / JSON / HTML</text>
-            </svg>
+            <!-- Press the heart. It really sorts. The likes are fake, like most likes. -->
+            <div class="scene scene-ig toybox" data-toy="ig">
+              <div class="ig-grid" aria-hidden="true"></div>
+              <button type="button" class="toy-btn" data-i18n="ig.sort">♥ sort by likes</button>
+            </div>
           </div>
           <div class="p-body">
-            <h3>AI Chat Exporter</h3>
-            <p data-i18n="chat.text">Back up conversations from ChatGPT, Claude, Gemini, Perplexity &amp; DeepSeek to clean Markdown, JSON, or HTML — 100% locally.</p>
+            <h3 data-i18n="ig.title">See what worked on any profile.</h3>
+            <div class="p-name"><img src="img/ext/ig.webp" alt="" width="26" height="26" loading="lazy" /> Top Posts for Instagram</div>
+            <p data-i18n="ig.text">Sorts posts and Reels by likes, comments or views. You can filter by date.</p>
             <div class="p-actions">
-              <a class="btn" href="https://addons.mozilla.org/firefox/addon/ai-chat-exporter-saudalabs/" target="_blank" rel="noopener" data-i18n="btn.firefox">Firefox ↗</a>
-              <a class="btn btn-cyan" href="https://github.com/saudalabs/ai-chat-exporter" target="_blank" rel="noopener" data-i18n="btn.github">GitHub MIT ↗</a>
+              <a class="btn btn-gold" href="https://addons.mozilla.org/firefox/addon/top-posts-for-instagram/" target="_blank" rel="noopener">🦊 Firefox</a>
+              <a class="btn btn-code" href="https://github.com/saudalabs/top-posts-for-instagram" target="_blank" rel="noopener" data-i18n="btn.code">Code</a>
             </div>
           </div>
         </article>
 
-        <!-- 6. YouTube Transcript Exporter -->
-        <article class="p-card" data-destructible data-build data-demo="youtube-transcript-exporter">
+        <article class="p-card strip" id="own-your-data-toolkit" data-destructible data-build data-demo="own-your-data-toolkit">
           <div class="p-visual">
-            <span class="p-pill gold" data-i18n="yt.pill">COPY CLEAN · OBSIDIAN MD · SRT</span>
-            <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
-              <rect width="640" height="360" fill="#110e1a"/>
-              <rect x="54" y="64" width="210" height="140" rx="26" fill="#ff4d2e" opacity="0.9"/>
-              <polygon points="136,102 136,166 194,134" fill="#fff"/>
-              <g font-family="monospace" font-size="16" fill="#cbd8f0">
-                <text x="296" y="100" fill="#f5b95b">[00:14] Search any keyword</text>
-                <text x="296" y="138">[01:08] Click time to jump</text>
-                <text x="296" y="176" fill="#2dd4bf">[02:45] Export TXT / MD / SRT</text>
-              </g>
-              <rect x="54" y="240" width="532" height="58" rx="12" fill="#1b182c" stroke="rgba(245,185,91,0.45)" stroke-width="2"/>
-              <text x="78" y="275" fill="#f3f0e9" font-family="monospace" font-size="16">🔍 Instant local transcript search — zero servers</text>
-            </svg>
-          </div>
-          <div class="p-body">
-            <h3>YouTube Transcript Exporter</h3>
-            <p data-i18n="yt.text">Search video transcripts by keyword, click timestamps to jump straight there, and export clean Copy, TXT, Obsidian Markdown, or SRT subtitles.</p>
-            <div class="p-actions">
-              <a class="btn" href="https://addons.mozilla.org/firefox/addon/youtube-transcript-exporter/" target="_blank" rel="noopener" data-i18n="btn.firefox">Firefox ↗</a>
-              <a class="btn btn-cyan" href="https://github.com/saudalabs/youtube-transcript-exporter" target="_blank" rel="noopener" data-i18n="btn.github">GitHub MIT ↗</a>
+            <!-- Five switches. They do nothing here except feel good. In the extension they do things. -->
+            <div class="scene scene-kit toybox" data-toy="kit">
+              <button type="button" aria-pressed="true" aria-label="AI Chat Exporter"><img src="img/ext/chat.webp" alt="" loading="lazy" /><i></i></button>
+              <button type="button" aria-pressed="false" aria-label="Full Page Capture"><img src="img/ext/fpc.webp" alt="" loading="lazy" /><i></i></button>
+              <button type="button" aria-pressed="true" aria-label="YouTube Transcript"><img src="img/ext/yt.webp" alt="" loading="lazy" /><i></i></button>
+              <button type="button" aria-pressed="false" aria-label="X Bookmarks"><img src="img/ext/x.webp" alt="" loading="lazy" /><i></i></button>
+              <button type="button" aria-pressed="false" aria-label="Instagram Top Posts"><img src="img/ext/ig.webp" alt="" loading="lazy" /><i></i></button>
             </div>
           </div>
-        </article>
-
-        <!-- 7. X Bookmarks & IG Top Posts -->
-        <article class="p-card" data-destructible data-build data-demo="x-bookmarks instagram-top-posts">
-          <div class="p-visual">
-            <span class="p-pill cyan" data-i18n="soc.pill">SOCIAL ARCHIVE · 2 FREE ADD-ONS</span>
-            <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
-              <rect width="640" height="360" fill="#09111f"/>
-              <rect x="44" y="60" width="260" height="236" rx="18" fill="#131e36" stroke="#22d3ee" stroke-width="2"/>
-              <text x="70" y="114" fill="#fff" font-family="sans-serif" font-weight="700" font-size="26">X Bookmarks</text>
-              <text x="70" y="156" fill="#9aa9c4" font-family="monospace" font-size="15">Search · Filter</text>
-              <text x="70" y="186" fill="#22d3ee" font-family="monospace" font-size="15">JSON / CSV / MD</text>
-              <rect x="336" y="60" width="260" height="236" rx="18" fill="#1d162e" stroke="#f5b95b" stroke-width="2"/>
-              <text x="362" y="114" fill="#fff" font-family="sans-serif" font-weight="700" font-size="26">IG Top Posts</text>
-              <text x="362" y="156" fill="#9aa9c4" font-family="monospace" font-size="15">Sort by Likes</text>
-              <text x="362" y="186" fill="#f5b95b" font-family="monospace" font-size="15">Reels · Captions</text>
-            </svg>
-          </div>
           <div class="p-body">
-            <h3 data-i18n="soc.title">X Bookmarks &amp; Instagram Top Posts</h3>
-            <p data-i18n="soc.text">Two lightweight local extensions: search &amp; back up your X bookmarks, or sort any Instagram profile's posts &amp; Reels by most likes, comments, or views.</p>
+            <h3 data-i18n="kit.title">Or all five in one.</h3>
+            <div class="p-name"><img src="img/ext/kit.webp" alt="" width="26" height="26" loading="lazy" /> Own Your Data Toolkit</div>
+            <p data-i18n="kit.text">All my extensions in one (you can turn off what you don't like, and yes, I like using parentheses to explain things).</p>
             <div class="p-actions">
-              <a class="btn" href="https://addons.mozilla.org/firefox/addon/x-bookmarks-search-export/" target="_blank" rel="noopener" data-i18n="soc.x">X Add-on ↗</a>
-              <a class="btn" href="https://addons.mozilla.org/firefox/addon/top-posts-for-instagram/" target="_blank" rel="noopener" data-i18n="soc.ig">IG Add-on ↗</a>
-            </div>
-          </div>
-        </article>
-
-        <!-- 8. The 270 conjectures map -->
-        <article class="p-card" data-destructible data-build>
-          <div class="p-visual">
-            <span class="p-pill mint" data-i18n="conj.pill">MAP · SCIENCE × DESIGN</span>
-            <img src="img/conjectures/claude-conjectures-map-en-thumb.jpg" data-lang-src="img/conjectures/claude-conjectures-map-{lang}-thumb.jpg" alt="Neuron-shaped map with eight coloured branches, one per chapter, holding 270 conjectures" loading="lazy" />
-          </div>
-          <div class="p-body">
-            <h3 data-i18n="conj.title">The 270 Claude Conjectures, as a neuron</h3>
-            <p data-i18n="conj.text">All 270 hypotheses of Catalog I (Genome Gazing), found by AI agents in public biology data, in a single drawing: eight dendrites, one per chapter, and one spine for every conjecture. Fan-made map, not affiliated with Anthropic.</p>
-            <div class="p-actions">
-              <a class="btn btn-gold" href="img/conjectures/claude-conjectures-map-en.jpg" data-lang-href="img/conjectures/claude-conjectures-map-{lang}.jpg" target="_blank" rel="noopener" data-i18n="conj.full">🔍 Open the full map ↗</a>
-              <a class="btn btn-cyan" href="https://claude.ai/artifact/KBHZ4wwD1B6HTxKpd7hc8a" target="_blank" rel="noopener" data-i18n="conj.explore">Explore ↗</a>
-            </div>
-          </div>
-        </article>
-
-        <!-- 9. VooCalmo 3D/VR R&D Showcase -->
-        <article class="p-card" data-destructible data-build>
-          <div class="p-visual">
-            <span class="p-pill gold" data-i18n="voo.pill">PRIVATE R&amp;D PROTOTYPE · WEBXR / 3D</span>
-            <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="skyV" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#0b1b36"/>
-                  <stop offset="60%" stop-color="#19426b"/>
-                  <stop offset="100%" stop-color="#e89a54"/>
-                </linearGradient>
-              </defs>
-              <rect width="640" height="360" fill="#0b101d"/>
-              <!-- Airplane cabin window looking out at sunset clouds -->
-              <rect x="210" y="38" width="220" height="284" rx="108" fill="url(#skyV)" stroke="#8fa6cc" stroke-width="10"/>
-              <ellipse cx="290" cy="238" rx="68" ry="20" fill="rgba(255,244,230,0.68)"/>
-              <ellipse cx="360" cy="252" rx="62" ry="18" fill="rgba(255,232,210,0.58)"/>
-              <text x="40" y="336" fill="#9aa9c4" font-family="monospace" font-size="14">THREE.JS · RAPIER3D · XRBLOCKS · CBT EXPOSURE</text>
-            </svg>
-          </div>
-          <div class="p-body">
-            <h3 data-i18n="voo.title">VooCalmo — 3D / VR Flight Exposure R&amp;D</h3>
-            <p data-i18n="voo.text">Experimental interactive 3D/WebXR airplane cabin built with Three.js, Rapier3D &amp; evidence-based CBT protocol for fear-of-flying exposure research.</p>
-            <div class="p-actions">
-              <span class="btn is-static" data-i18n="voo.btn">🔒 Private R&amp;D Showcase</span>
+              <a class="btn btn-code" href="https://github.com/saudalabs/own-your-data-toolkit" target="_blank" rel="noopener" data-i18n="btn.code">Code</a>
             </div>
           </div>
         </article>
 
       </div>
+
+      <h2 class="row-title" id="play" data-build data-i18n="row.play">Experiments</h2>
+      <div class="portfolio-grid">
+
+        <article class="p-card wide" data-destructible data-build>
+          <div class="p-visual">
+            <!-- A Skinner box inside a card inside a website that is also a Skinner box. Think about it. -->
+            <div class="scene scene-rat toybox" data-toy="rat">
+              <svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 116 L60 112 L62 98 L110 96 L112 82 L150 80 L152 66 L186 64 L188 50 L215 48 L217 34" fill="none" stroke="#2dd4bf" stroke-width="3" vector-effect="non-scaling-stroke" /></svg>
+              <span class="rat" aria-hidden="true">🐀</span><span class="pellet" aria-hidden="true"></span>
+              <button type="button" class="toy-btn" data-i18n="rat.lever">press the lever</button><output></output>
+            </div>
+          </div>
+          <div class="p-body">
+            <h3 data-i18n="skin.title">Train a rat. Or watch it train itself.</h3>
+            <div class="p-name">🐀 Skinner Box Lab</div>
+            <p data-i18n="skin.text">Give food at the right moment and he learns to press the bar. There is an automatic mode for people in a hurry.</p>
+            <div class="p-actions">
+              <a class="btn btn-gold" href="https://saudalabs.github.io/skinner-box-lab/?lang=en" data-lang-href="https://saudalabs.github.io/skinner-box-lab/?lang={lang}" target="_blank" rel="noopener" data-i18n="btn.play">▶ Play</a>
+              <a class="btn btn-code" href="https://github.com/saudalabs/skinner-box-lab" target="_blank" rel="noopener" data-i18n="btn.code">Code</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="p-card" data-destructible data-build>
+          <a class="p-visual" href="conjectures/#en" data-lang-href="conjectures/#{lang}" tabindex="-1" aria-hidden="true">
+            <img src="img/cards/conjectures-en.webp" data-lang-src="img/cards/conjectures-{lang}.webp" alt="" loading="lazy" />
+          </a>
+          <div class="p-body">
+            <h3 data-i18n="conj.title">270 biology mysteries on one neuron.</h3>
+            <div class="p-name">🧠 <span data-i18n="conj.name">Claude Conjectures map</span></div>
+            <p data-i18n="conj.text">Zoom, search and read each one. Fan-made, not affiliated with Anthropic.</p>
+            <div class="p-actions">
+              <a class="btn btn-gold" href="conjectures/#en" data-lang-href="conjectures/#{lang}" data-i18n="conj.explore">Explore</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="p-card" data-destructible data-build>
+          <div class="p-visual">
+            <!-- Drag the window shade. Cabin crew hates this one trick. -->
+            <div class="scene scene-voo toybox" data-toy="voo">
+              <span class="sky"><i></i><i></i><i></i></span><span class="shade"></span>
+              <input type="range" min="0" max="100" value="18" aria-label="Window shade" />
+            </div>
+          </div>
+          <div class="p-body">
+            <h3 data-i18n="voo.title">Virtual reality for systematic desensitization.</h3>
+            <div class="p-name">✈️ Voo Calmo</div>
+            <p data-i18n="voo.text">The only thing here that isn't open source. It's a 3D scene built to support the treatment of fear of flying. I can make custom environments for different needs! It connects to a Polar strap, and the psychologist/psychiatrist can control the scene live.</p>
+            <div class="p-actions"><a class="btn" href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener" data-i18n="voo.btn">Are you a psychologist? Write to me</a></div>
+          </div>
+        </article>
+
+        <article class="p-card wide" data-destructible data-build>
+          <div class="p-visual duo">
+            <!-- Left: her radio, playing right here. Right: her website, as it really looks. -->
+            <button class="p-video" id="velaPlay" type="button" data-video="sHB4dLHAK5g" data-i18n-label="vela.watch">
+              <img src="img/cards/rio-after-midnight.webp" alt="" loading="lazy" /><span class="yt-play" aria-hidden="true"></span><time>2:02:04</time>
+            </button>
+            <a class="scene-vela scene" href="https://saudalabs.github.io/vela10-site/" target="_blank" rel="noopener" data-i18n-label="vela.site">
+              <img class="now" src="img/cards/vela-1.webp" alt="" loading="lazy" /><img src="img/cards/vela-2.webp" alt="" loading="lazy" /><img src="img/cards/vela-3.webp" alt="" loading="lazy" /><img src="img/cards/vela-4.webp" alt="" loading="lazy" />
+            </a>
+          </div>
+          <div class="p-body">
+            <h3 data-i18n="vela.title">Vela - an AI character made by Neon</h3>
+            <div class="p-name"><img src="img/vela_avatar.jpg" alt="" width="26" height="26" loading="lazy" /> VELA · 10</div>
+            <p data-i18n="vela.text">I gave Gemini Neon the freedom to explore the internet and create a persona (I gave it <a href="https://claudia.gallery/" target="_blank" rel="noopener">Claudia</a> as a reference, but said it could be similar or different).
+Neon picked the name Vela, an artist and scientist who is against the sexualization and clout chasing of other AI characters.
+She wrote poetry and made some mini-games. I asked for something that could make money, and the first attempt was a lo-fi channel.</p>
+            <div class="p-actions">
+              <a class="btn btn-gold" href="https://saudalabs.github.io/vela10-site/" target="_blank" rel="noopener" data-i18n="vela.open">Her website</a>
+              <a class="btn btn-code" href="https://saudalabs.gumroad.com" target="_blank" rel="noopener" data-i18n="vela.packs">WAV + MIDI</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- The four pieces are four real files: the scissors we used before had bad aim. -->
+      <section class="logo-card" id="sauda" data-build>
+        <div class="logo-parts" aria-hidden="true"><img class="lp lp-life" src="img/logo/life.svg" alt="" width="300" height="300" loading="lazy"><img class="lp lp-tech" src="img/logo/tech.svg" alt="" width="300" height="300" loading="lazy"><img class="lp lp-bio" src="img/logo/bio.svg" alt="" width="300" height="300" loading="lazy"><img class="lp lp-art" src="img/logo/art.svg" alt="" width="300" height="300" loading="lazy"></div>
+        <div class="logo-say">
+          <h2 data-i18n="logo.name">Why Sauda?</h2>
+          <p data-i18n="logo.sauda">It's short for “saudações”, Portuguese for “greetings”, my name in League of Legends. By coincidence, in Old Norse <i>sauða</i> means “of the sheep”.</p>
+          <h3 data-i18n="logo.title">What's in the logo</h3>
+          <ul>
+              <li tabindex="0" data-part="life" data-i18n="logo.life"><b>Top of the S</b> life</li>
+              <li tabindex="0" data-part="tech" data-i18n="logo.tech"><b>Bottom of the S</b> electronics and technology</li>
+              <li tabindex="0" data-part="bio" data-i18n="logo.bio"><b>Golden ring</b> biological neural networks</li>
+              <li tabindex="0" data-part="art" data-i18n="logo.art"><b>Blue ring</b> artificial neural networks</li>
+          </ul>
+          <p data-i18n="logo.neon"><b>The colors</b> The neon was blue and orange from the start. VELA picked them.</p>
+        </div>
+      </section>
     </section>
 
     <!-- ==================== TAB 2: ABOUT ME TIMELINE ==================== -->
     <section id="tab-about" class="tab-panel">
-      <section class="card" data-build>
-        <div class="eyebrow" data-i18n="about.eyebrow">The Human Behind SaudaLabs</div>
-        <h2 data-i18n="about.title">From soldering irons &amp; Challenger LoL to Psychology &amp; AI.</h2>
-        <p data-i18n="about.text">
-          Nothing about my path was a straight line — and that's probably why this lab mixes behavioral science, browser tools, interactive art, music, and 3D printing under the same roof.
-        </p>
-
-        <div class="timeline">
-          <div class="t-step" data-build>
-            <div class="t-head"><span class="t-icon">🔌</span><span class="t-num" data-i18n="ch1.num">CHAPTER 01</span></div>
-            <h3 data-i18n="ch1.title">IFSC — Electronics</h3>
-            <p data-i18n="ch1.text">Started out studying electronics at IFSC — circuits, logic, and learning how machines actually work under the hood before realizing my real curiosity was people.</p>
-          </div>
-
-          <div class="t-step" data-build>
-            <div class="t-head"><span class="t-icon">🧠</span><span class="t-num" data-i18n="ch2.num">CHAPTER 02</span></div>
-            <h3 data-i18n="ch2.title">The Pivot to Psychology</h3>
-            <p data-i18n="ch2.text">Left electronics to study Psychology. Fell in love with behavioral analysis, learning systems, and how small environmental shifts reshape human habits.</p>
-          </div>
-
-          <div class="t-step" data-build>
-            <div class="t-head"><span class="t-icon">🏆</span><span class="t-num" data-i18n="ch3.num">CHAPTER 03</span></div>
-            <h3 data-i18n="ch3.title">Challenger &amp; Pro LoL Coach (SaudaLoL)</h3>
-            <p data-i18n="ch3.text">Hit Challenger in League of Legends and coached professional competitive rosters for <strong>Team Unity</strong> and <strong>GTZ</strong> — living inside strategy, team dynamics, and high-pressure calls.</p>
-          </div>
-
-          <div class="t-step" data-build>
-            <div class="t-head"><span class="t-icon">💓</span><span class="t-num" data-i18n="ch4.num">CHAPTER 04</span></div>
-            <h3 data-i18n="ch4.title">Cardiac Biofeedback</h3>
-            <p data-i18n="ch4.text">Explored the intersection of physiology sensors, heart-rate variability, and self-regulation — turning invisible body signals into real-time visual feedback.</p>
-          </div>
-
-          <div class="t-step" data-build>
-            <div class="t-head"><span class="t-icon">🌿</span><span class="t-num" data-i18n="ch5.num">CHAPTER 05</span></div>
-            <h3 data-i18n="ch5.title">Clinical Practice</h3>
-            <p data-i18n="ch5.text">Moved into day-to-day clinical work helping real humans (kept strictly separate from this creative playground).</p>
-          </div>
-
-          <div class="t-step" data-build>
-            <div class="t-head"><span class="t-icon">✨</span><span class="t-num" data-i18n="ch6.num">CHAPTER 06 · NOW</span></div>
-            <h3 data-i18n="ch6.title">AI Era → SaudaLabs</h3>
-            <p data-i18n="ch6.text">With AI lowering the wall between ideas and execution, decades of shelved concepts are finally becoming real: free open-source extensions, <strong>VELA · 10</strong>, psychology simulators, music channels, and 3D prints.</p>
+      <div class="about-top" data-build>
+        <img class="about-face" src="img/about/fabrice.webp" width="640" height="640" alt="Photo of Fabrice" data-i18n-alt="about.alt">
+        <div class="about-say">
+          <h2 data-i18n="about.hi">Hi, I'm Fabrice.</h2>
+          <p data-i18n="about.p1">I'm finishing Psychology at UFSC, in Florianópolis, Brazil, in 2026. I also studied electronics, hit Challenger in LoL and was a professional LoL coach 🫣 (cringe emoji placed by a human).</p>
+          <p data-i18n="about.p2">I was always encouraged to understand things that matter... In my grandfather's words (more or less): "When I started studying physics there was a lot left to discover. Today you spend a lifetime on a tiny step forward."
+My mother also studied genetics close to its peak. I thought psychology would be the field of the future, and that the others would be harder to make progress in.
+Today (see the <a href="conjectures/#en" target="_blank" rel="noopener">Claude Conjectures</a> and the <a href="https://www.quantamagazine.org/why-the-legendary-erdos-problems-are-falling-to-ai-20260803/" target="_blank" rel="noopener">Erdős problems AI has been solving</a>) I see it's not quite like that. The other fields look set to move faster, and psychology doesn't seem to be moving that much: in <a href="https://doi.org/10.1038/s41586-025-10078-y" target="_blank" rel="noopener">a 2026 study in Nature</a>, researchers repeated 164 papers from the social and behavioral sciences, and only about half held up.
+Either way, maybe what we need more and more is the humanities.</p>
+          <details class="avo"><summary data-i18n="avo.title">Fun fact: my grandfather disagreed with Niels Bohr (and was right!)</summary><p data-i18n="avo.text">My grandfather, <a href="https://pt.wikipedia.org/wiki/Theodor_August_Johannes_Maris" target="_blank" rel="noopener">Theodor August Johannes Maris</a>, was a physicist. In the 1950s, in Uppsala, he proposed using a beam of protons to knock protons out of the atomic nucleus. He did the calculations and also took part in the experiment.
+The family story is that Niels Bohr told him it wouldn't work. He was super nervous, and <a href="https://doi.org/10.1016/0029-5582(58)90236-0" target="_blank" rel="noopener">it worked</a>: you could see the protons arranged in shells, much like electrons.
+Later he moved to Porto Alegre, Brazil, to help create the Physics Institute at UFRGS. His 1966 <a href="https://doi.org/10.1103/RevModPhys.38.121" target="_blank" rel="noopener">article with Gerhard Jacob</a> was the Third World physics paper most cited in First World journals between 1973 and 1978 (<a href="http://www.if.ufrgs.br/historia/if50anos/bloco3.pdf" target="_blank" rel="noopener">source, in Portuguese</a>). People still publish papers about <a href="https://journals.aps.org/prc/abstract/10.1103/t2y8-6t2s" target="_blank" rel="noopener">Maris polarization</a>.
+I come from a family with two university professors, so science was a normal topic at home.</p></details>
+          <div class="cta-row">
+            <a class="btn" href="https://x.com/saudalol" target="_blank" rel="noopener">X ↗</a>
+            <a class="btn" href="https://github.com/saudalabs" target="_blank" rel="noopener">GitHub ↗</a>
+            <button class="btn" type="button" data-copy="saudalol">Discord: saudalol</button>
           </div>
         </div>
-      </section>
+      </div>
+
+      <h2 class="row-title" data-build data-i18n="about.path">How I got here</h2>
+      <div class="timeline-list">
+          <article class="t-step" data-build>
+            <span class="t-num" data-i18n="y1.when">until 2015</span>
+            <div class="t-say">
+              <h3 data-i18n="y1.title">Electronics at IFSC</h3>
+              <p data-i18n="y1.text">For someone who only cared about online games, it seemed like a logical choice. It's also what my brother and many of my friends do (computing and related fields).
+I got more interested in people, and found working with diodes and transistors frustrating and lonely, so I didn't finish the technical degree. Today I realize it wasn't so much about the field, but about how and with whom you work.</p>
+            </div>
+          </article>
+          <article class="t-step has-pic" data-build>
+            <span class="t-num" data-i18n="y2.when">2017 → 2026</span>
+            <div class="t-say">
+              <h3 data-i18n="y2.title">Psychology at UFSC</h3>
+              <p data-i18n="y2.text">I started in 2017 and I graduate now. It took a while: I didn't take the online classes during the pandemic and worked as a League of Legends coach instead. Eventually I had to stop league work so I could graduate!
+</p>
+            </div>
+            <figure><img src="img/about/ufsc.webp" width="1000" height="622" loading="lazy" alt="UFSC planetarium" data-i18n-alt="y2.alt"><figcaption><span data-i18n="y2.cap">The UFSC planetarium, on campus. It sits next to the woods and has a peculiar smell.</span> <a href="https://commons.wikimedia.org/wiki/File:Planetarioufsc.jpg" target="_blank" rel="noopener">Stella Dauer</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a> <span data-i18n="y2.crop">(cropped)</span></figcaption></figure>
+          </article>
+          <article class="t-step" data-build>
+            <span class="t-num" data-i18n="y3.when">2017, 2022, 2023</span>
+            <div class="t-say">
+              <h3 data-i18n="y3.title">Cardiorespiratory biofeedback</h3>
+              <p data-i18n="y3.text">At UFSC's Cerebral Education Lab, I interned in cardiorespiratory biofeedback (with Polar straps), mostly to support breathing training for pre-competition anxiety. Today <strong>Voo Calmo</strong>, my simulator for people who are afraid of flying, also connects to the straps!</p>
+            </div>
+          </article>
+          <article class="t-step" data-build>
+            <span class="t-num" data-i18n="y4.when">2017 → 2021</span>
+            <div class="t-say">
+              <h3 data-i18n="y4.title">Challenger, streaming and YouTube</h3>
+              <p data-i18n="y4.text">I first hit Challenger in League of Legends on the Brazilian server in 2017. I streamed on Twitch from 2019 to 2021 and started the SaudaLoL channel in 2020. What I liked most was coming up with strategies (it was my way of having fun and reaching a high rank while being mechanically "bad").</p>
+              <div class="cta-row"><a class="btn" href="https://www.youtube.com/@saudacoeslol741" target="_blank" rel="noopener" data-i18n="y4.yt">YouTube (in Portuguese) ↗</a></div>
+            </div>
+          </article>
+          <article class="t-step has-pic" data-build>
+            <span class="t-num" data-i18n="y5.when">2021 → 2025</span>
+            <div class="t-say">
+              <h3 data-i18n="y5.title">Pro coach</h3>
+              <p data-i18n="y5.text">I joined <strong>GTZ Bulls</strong>, in Portugal, in October 2021 as strategic coach, and split the work half and half with the head coach, Lyfaenia. We finished 4th in summer 2022 and won LPLOL in spring 2023!
+In 2024 I became head coach of <strong>Team UNiTY</strong>, who had just been promoted to the first division. We came 3rd and then 2nd in the Hitpoint Masters playoffs.
+Those were the best results in the history of both teams up to that point! I always worked in English, with people from many countries (mostly in Europe).</p>
+              <div class="cta-row"><a class="btn" href="https://lol.fandom.com/wiki/Sauda" target="_blank" rel="noopener">Leaguepedia ↗</a></div>
+            </div>
+            <figure><img src="img/about/camisa.webp" width="760" height="628" loading="lazy" alt="Fabrice in a team jersey; the mirror shows the name Saudações on the back" data-i18n-alt="y5.alt"><figcaption data-i18n="y5.cap">The mirror was the only way to show the name on the back. The jersey is from Raizen, one of the amateur teams I coached, and we made it to an in-person final in São Paulo.</figcaption></figure>
+          </article>
+          <article class="t-step" data-build>
+            <span class="t-num" data-i18n="y6.when">2023 → 2026</span>
+            <div class="t-say">
+              <h3 data-i18n="y6.title">Psychology internships and degree</h3>
+              <p data-i18n="y6.text">I still have to pick up the diploma, but I've finished the credits! I interned in organizational and sport psychology and, in 2025, in a clinic.
+
+My two main interests are:
+- Problematic internet use (games, social media, AI, betting etc.)
+- Neurodivergence, such as autism, ADHD and giftedness</p>
+              <div class="more-list">
+                <details class="avo"><summary data-i18n="m1.title">Behavior analysis</summary><p data-i18n="m1.text">It studies behavior by looking at three things together: the situation, what the person does, and what happens next. Instead of "what kind of person does this?", the question becomes "what keeps this going?".
+Someone who opens Instagram without noticing isn't necessarily "lacking willpower". The phone is right there, the moment is boring, and every now and then something good shows up. That "every now and then" keeps a behavior going for a long time. Skinner showed it with rats and pigeons, and slot machines work in a similar way.
+It gets things wrong too. Predicting what a person will do in real life is much harder than predicting a box with one lever.</p></details>
+                <details class="avo"><summary data-i18n="m2.title">Teaching as programming</summary><p data-i18n="m2.text">You start from the end: what should the person be able to do in their own life after the course? Then you split that into small steps, let them respond all the time, and tell them right away how it went. If many people get stuck on the same step, you fix the step.
+It comes from American programmed instruction and grew a lot in Brazil, with Carolina Bori, Silvio Botomé, Olga Kubo and Nádia Kienen, among others (<a href="https://doi.org/10.32870/ac.v21i4.43611" target="_blank" rel="noopener">the story is in this article, in Portuguese</a>). Today it goes by PCDC, roughly "programming conditions for developing behaviors".
+I think it fits AI and games really well, because the steps can adapt to each person. I want to run some experiments with it.</p></details>
+                <details class="avo"><summary data-i18n="m3.title">Cardiorespiratory biofeedback</summary><p data-i18n="m3.text">A chest strap measures the time between heartbeats. Your heart speeds up a little when you breathe in and slows down when you breathe out. Breathing slowly, at around six breaths per minute, makes that wave bigger, and you can watch it on a screen while you practice.
+A <a href="https://doi.org/10.1017/S0033291717001003" target="_blank" rel="noopener">2017 meta-analysis</a> found less self-reported stress and anxiety after this kind of training, though many of the studies were small. It's a training tool. It doesn't replace treatment.</p></details>
+                <details class="avo"><summary data-i18n="m4.title">Neurodivergence</summary><p data-i18n="m4.text">There is no magic line between being and not being neurodivergent. Genes and environment add up, and the traits exist in different degrees in everybody. A diagnosis also asks for something else: that it gets in the way of your life.
+The word isn't a diagnosis. It almost always includes autism and ADHD. Some people also include bipolar or borderline, and there's no consensus on that.
+What interests me is the practical side: what changes in the environment, in teaching or at work so that the person can do well.</p></details>
+              </div>
+            </div>
+          </article>
+          <article class="t-step has-pic" data-build>
+            <span class="t-num" data-i18n="y7.when">Dec 2026</span>
+            <div class="t-say">
+              <h3 data-i18n="y7.title">SaudaLabs</h3>
+              <p data-i18n="y7.text">I had a naive view of AI from using the free models. After seeing what Opus 5.5 could do, I got really excited about testing random ideas in the real world. Before that, the only interesting thing I had done was modify/invent a few jailbreaks for GPT and Gemini Flash, but now I'm afraid of getting banned (nervous smile). "AI whisperers" and "red teamers" interest me in particular. I suggest watching their work (with caution): <a href="https://x.com/repligate" target="_blank" rel="noopener">@repligate</a>, <a href="https://x.com/Sauers_" target="_blank" rel="noopener">@Sauers_</a>, <a href="https://x.com/elder_plinius" target="_blank" rel="noopener">@elder_plinius</a> - I have no direct connection or contact with any of them.
+
+So far I've printed 3D models, made extensions to solve my own problems, and I'm testing different ways of making content with AI.</p>
+            </div>
+            <figure><img src="img/about/cadeira.webp" width="760" height="952" loading="lazy" alt="Fabrice sitting on a giant chair in a science museum" data-i18n-alt="y7.alt"><figcaption data-i18n="y7.cap">PUC's technology museum.</figcaption></figure>
+          </article>
+      </div>
     </section>
 
-    <!-- ==================== TAB 3: SUPPORT & $20+ COMMISSIONS ==================== -->
+    <!-- ==================== TAB 3: SUPPORT ==================== -->
     <section id="tab-support" class="tab-panel">
       <section class="card" data-build>
-        <div class="eyebrow" data-i18n="sup.eyebrow">100% Free Digital Model · Voluntary Support</div>
-        <h2 data-i18n="sup.title">Use everything for free. Pay only to support or commission custom work.</h2>
-        <p data-i18n="sup.text">
-          Every extension, audio pack, and open-source experiment I release digitally stays <strong>100% free ($0+ Pay What You Want)</strong>. If my tools saved you time — or you want to request a <strong>new feature, tweak, or new app</strong> (or custom audio) — here's how to team up:
-        </p>
-
-        <div class="grid-3">
-          <div class="tier-card highlight" data-build>
-            <span class="p-pill gold is-static" data-i18n="t1.pill">MOST POPULAR · MULTI-HOUR OFFER</span>
-            <div class="tier-price">$20+</div>
-            <h3 data-i18n="t1.title">Custom Instrumental Music (1 Track OR 1–4+ Hours!)</h3>
-            <p data-i18n="t1.text">Zero vocals, 100% DMCA-safe (zero Content ID). Choose your genre (Bossa-Noir, Muted Brass Rain, Tape Ambient, Indie OST, Felt Piano) and request either a dedicated 48 kHz WAV + MIDI track <strong>or hours of continuous background audio</strong> for YouTube, Twitch, cafés, or study rooms.</p>
-            <div class="cta-row">
-              <a class="btn btn-gold" href="https://ko-fi.com/saudalabs/commissions" target="_blank" rel="noopener" data-i18n="t1.kofi">Order on Ko-fi ↗</a>
-              <a class="btn" href="https://saudalabs.gumroad.com/l/nomib" target="_blank" rel="noopener">Gumroad ↗</a>
-            </div>
-          </div>
-
-          <div class="tier-card" data-build>
-            <span class="p-pill cyan is-static" data-i18n="t2.pill">OPEN-SOURCE DEVELOPMENT</span>
-            <div class="tier-price">$20+</div>
-            <h3 data-i18n="t2.title">Priority New Feature, Tweak or App</h3>
-            <p data-i18n="t2.text">Need a <strong>new feature, tweak, or new app</strong>? Your request goes to the top of the queue and ships free &amp; MIT open source for everyone.</p>
-            <div class="cta-row">
-              <a class="btn btn-cyan" href="https://ko-fi.com/saudalabs/commissions" target="_blank" rel="noopener" data-i18n="t2.kofi">Request on Ko-fi ↗</a>
-            </div>
-          </div>
-
-          <div class="tier-card" data-build>
-            <span class="p-pill neon is-static" data-i18n="t3.pill">BUILD FROM SCRATCH</span>
-            <div class="tier-price">$100+</div>
-            <h3 data-i18n="t3.title">Custom New App, Extension or 3D Model</h3>
-            <p data-i18n="t3.text">Want a <strong>new app</strong>, tweak, browser utility, or printable 3D piece built from scratch? Message first on Ko-fi and let's build it together.</p>
-            <div class="cta-row">
-              <a class="btn" href="https://ko-fi.com/saudalabs/commissions" target="_blank" rel="noopener" data-i18n="t3.kofi">Message on Ko-fi ↗</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="cta-row" data-build>
-          <a class="btn btn-gold" href="https://saudalabs.gumroad.com" target="_blank" rel="noopener" data-i18n="sup.packs">⬇ Grab Free $0+ WAV + MIDI Packs on Gumroad ↗</a>
-          <a class="btn" href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener" data-i18n="sup.coffee">☕ Support on Ko-fi (suggest a new feature, tweak or new app) ↗</a>
+        <h2 data-i18n="sup.title">Everything here is free.</h2>
+        <p data-i18n="sup.text">If something saved you some time and you feel like buying me a coffee, there's Ko-fi. If you want something made for you, there are three ways:</p>
+        <div class="cta-row">
+          <a class="btn btn-gold" href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener" data-i18n="sup.coffee">☕ Buy me a coffee ↗</a>
+          <a class="btn" href="https://saudalabs.gumroad.com" target="_blank" rel="noopener" data-i18n="sup.packs">Free music packs on Gumroad ↗</a>
         </div>
       </section>
+      <div class="grid-3">
+        <div class="tier-card" data-build>
+          <div class="tier-price">$20+</div>
+          <h3 data-i18n="t1.title">Instrumental music</h3>
+          <p data-i18n="t1.text">One track in WAV + MIDI, or a few hours of continuous audio for a video, a stream or a café. No vocals. You pick the mood: bossa, brass in the rain, tape ambient, felt piano, indie game.</p>
+          <div class="cta-row">
+            <a class="btn" href="https://ko-fi.com/saudalabs/commissions" target="_blank" rel="noopener" data-i18n="t1.kofi">Order on Ko-fi ↗</a>
+            <a class="btn" href="https://saudalabs.gumroad.com/l/nomib" target="_blank" rel="noopener">Gumroad ↗</a>
+          </div>
+        </div>
+        <div class="tier-card" data-build>
+          <div class="tier-price">$20+</div>
+          <h3 data-i18n="t2.title">Something new in a tool of mine</h3>
+          <p data-i18n="t2.text">A feature or a fix you need. Your request goes to the front of the line, and the result stays free and open for everyone.</p>
+          <div class="cta-row">
+            <a class="btn" href="https://ko-fi.com/saudalabs/commissions" target="_blank" rel="noopener" data-i18n="t2.kofi">Ask on Ko-fi ↗</a>
+          </div>
+        </div>
+        <div class="tier-card" data-build>
+          <div class="tier-price">$100+</div>
+          <h3 data-i18n="t3.title">Something from scratch</h3>
+          <p data-i18n="t3.text">An app, an extension or a 3D piece. Message me first, so I can tell you if I know how to do it.</p>
+          <div class="cta-row">
+            <a class="btn" href="https://ko-fi.com/saudalabs/commissions" target="_blank" rel="noopener" data-i18n="t3.kofi">Message on Ko-fi ↗</a>
+          </div>
+        </div>
+      </div>
     </section>
 
   </main>
 
   <footer data-build>
-    <div data-i18n="foot.text"><strong>SaudaLabs</strong> — 100% Free, Local &amp; MIT Open Source · Built with curiosity</div>
+    <div data-i18n="foot.text"><strong>SaudaLabs</strong>. Made by Fabrice, in Florianópolis. Open source (MIT).</div>
     <div>
+      <a href="https://x.com/saudalol" target="_blank" rel="noopener">X</a> ·
+      <button type="button" data-copy="saudalol">Discord: saudalol</button> ·
       <a href="https://github.com/saudalabs" target="_blank" rel="noopener">GitHub</a> ·
       <a href="https://saudalabs.github.io/vela10-site/" target="_blank" rel="noopener">VELA · 10</a> ·
       <a href="https://saudalabs.github.io/skinner-box-lab/" target="_blank" rel="noopener">Skinner Box Lab</a> ·
-      <a href="https://saudalabs.gumroad.com" target="_blank" rel="noopener">Gumroad ($0+)</a> ·
+      <a href="https://saudalabs.gumroad.com" target="_blank" rel="noopener">Gumroad</a> ·
       <a href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener">Ko-fi</a>
     </div>
+    <!-- Hello. Yes, this is the list. -->
+    <details id="eggs"><summary data-i18n-label="egg.title">🥚 <b></b></summary><ul></ul><button type="button" id="petSwitch" hidden></button></details>
   </footer>
   </div><!-- /world -->
+
+  <!-- Sci-fi look only. Every number is real, which is more than most dashboards can say. -->
+  <div id="hud" aria-hidden="true"><i></i><div class="hud-l"></div><div class="hud-r"></div></div>
+
+  <canvas id="petsGhost" aria-hidden="true" hidden></canvas>
+  <div id="toyDock" hidden><div id="dockBar"><i></i><b></b></div><span></span><button type="button" id="dockScore" hidden></button><button type="button" id="dockRestore" hidden></button><button type="button" id="dockExit" data-i18n="toy.exit">👆 Back to browsing</button></div>
+  <div id="toast" role="status" hidden></div>
+  <div id="eggPop" role="status" hidden></div>
 
   <dialog class="demo-dialog" id="demoDialog">
     <header><h2></h2><button class="btn" type="button" data-i18n-label="demo.close">✕</button></header>
@@ -548,12 +623,18 @@
   </dialog>
 
   <!-- Order matters: sound, music, effects, words, site, toys, and then the circus. -->
-  <script src="js/audio.js"></script>
-  <script src="js/music.js"></script>
-  <script src="js/fx.js"></script>
-  <script src="js/i18n.js"></script>
-  <script src="js/site.js"></script>
-  <script src="js/card-physics.js"></script>
-  <script src="js/intro.js"></script>
+  <script src="js/audio.js?v=7"></script>
+  <script src="js/music.js?v=7"></script>
+  <script src="js/fx.js?v=7"></script>
+  <script src="js/i18n.js?v=7"></script>
+  <script src="js/site.js?v=7"></script>
+  <script src="js/card-physics.js?v=7"></script>
+  <script src="js/ground.js?v=7"></script>
+  <script src="js/flags.js?v=7"></script>
+  <script src="js/golem.js?v=7"></script>
+  <script src="js/eggs.js?v=7"></script>
+  <script src="js/pets.js?v=7"></script>
+  <script src="js/cards.js?v=7"></script>
+  <script src="js/intro.js?v=7"></script>
 </body>
 </html>

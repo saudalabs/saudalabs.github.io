@@ -4,9 +4,12 @@
  * A 30-second rhythm game in three acts. The website is the prize, the scenery
  * and, for about ten seconds, the victim.
  *
- *   Act 1  0–10 s   you click, medieval masons raise the website
+ *   Act 1  0–10 s   you click, medieval masons raise the website. No clicks, no website
  *   Act 2  10–20 s  VELA falls from the sky and freezes everything you built
  *   Act 3  20–30 s  robots put it back together, four centuries later
+ *
+ * Nobody clicked? Then VELA finds an empty lot, there is nothing to freeze, and some
+ * sheep take over the job (see "the other ending").
  *
  * The site opens at 30 s no matter how you played. You are welcome.
  * In a hurry? There is a button for that. It is a little shy. Everybody else has to
@@ -39,9 +42,12 @@
   const STEP = BEAT / 4;
   const ACT = Music.BEATS / 3;        // 24 beats, 10 seconds
   const END = Music.BEATS * BEAT;     // exactly 30 s
+  const DUEL_END = 48.5;              // the beat where a rematch ends
   const FIELD = { w: 480, h: 330 };   // circles are placed on this grid and scaled to the real box
-  const WIN_AT = 0.75;                // 75%+ accuracy in Act 2 cancels VELA's overwrite!
-  const SHIELD_AT = 6;                // hits in a row that can also shield a piece
+  const NEED = [0.9, 0.82, 0.74, 0.66]; // VELA's own accuracy, and so the one to match, after 0, 1, 2 and 3+ defeats.
+                                      // She calls it mercy. We call it playtesting.
+  const HINT = 0.55;                  // seconds a circle shows where it will appear before it appears
+  const LAZY = 3;                     // this many hits or fewer in Act 1, and the sheep get the contract
 
   const FILL = { 1: '#4a1e0c', 2: '#0e304a', 3: '#161a48' }; // inside of a circle, per act
   const HUES = ['#ffb020', '#4fd67c', '#5fb0ff', '#ff7387'];  // one colour per combo, the osu! way
@@ -68,7 +74,8 @@
 
      A combo always reads 1, 2, 3… in one colour, and the next one waits behind the
      curtain until the last circle of this one is due. So nothing starts at 8. */
-  function writeChart() {
+  function writeChart(ease = 0) {
+    const kind = 0.92 + ease * 0.11; // every defeat makes her windows a little wider
     const rand = seeded(10);
     const notes = [];
     let x = FIELD.w / 2;
@@ -82,15 +89,14 @@
       const curtain = notes.length ? notes[notes.length - 1].t : -early;
       const crowded = (px, py) => act !== 2 && notes.slice(-3, -1).some(o => Math.hypot(o.x - px, o.y - py) < r * 2 + 6);
       beats.forEach((beat, i) => {
-        const leap = act === 2 && jump < 60 && !i ? 140 : jump; // a stream starts with a jump. Tradition.
         let nx;
         let ny;
         let a;
         let tries = 0;
         do { // walk from the last circle, so the next one is always close to the mouse
           a = dir + (rand() - 0.5) * (tries ? 6.2 : 2);
-          nx = x + Math.cos(a) * leap;
-          ny = y + Math.sin(a) * leap;
+          nx = x + Math.cos(a) * jump;
+          ny = y + Math.sin(a) * jump;
         } while (++tries < 40 && (nx < m || nx > FIELD.w - m || ny < m || ny > FIELD.h - m || crowded(nx, ny)));
         x = clamp(nx, m, FIELD.w - m);
         y = clamp(ny, m, FIELD.h - m);
@@ -101,12 +107,15 @@
     };
     const run = (from, count, gap) => Array.from({ length: count }, (_, i) => from + i * gap);
 
+    // Every circle sits on a drum. If it is not in the song, it is not in the chart.
     // Act 1: a warm hug, with time to look at the castle growing behind it.
-    for (const [from, count] of [[2, 3], [8, 3], [14, 3], [20, 2]]) combo(run(from, count, 2), 1, 40, 104, 1.15, 0.8, 1.15);
-    // Act 2: quarter notes, then eighths, then sixteenth streams. Possible. Technically.
-    combo(run(27, 3, 1), 2, 33, 116, 0.75, 0.24, 0.3);
-    for (const [from, count] of [[30, 7], [34, 3]]) combo(run(from, count, 0.5), 2, 29, 92, 0.58, 0.16, 0.2);
-    for (const from of [36, 40]) combo(run(from, 13, 0.25), 2, 25, 32, 0.5, 0.12, 0.14);
+    for (const [from, count, gap] of [[2, 3, 2], [8, 1, 1], [10, 3, 1], [14, 1, 1], [16, 3, 1], [20, 2, 1]]) combo(run(from, count, gap), 1, 40, 104, 1.15, 0.7, 1.15);
+    // Act 2: first a slow hello, then quarter notes, then eighths. There used to be sixteenth
+    // streams here. They had a 0% survival rate, and the survivors were bots.
+    combo([29, 30.5, 32, 33], 2, 37, 100, 1.4, 0.26 * kind, 0.36 * kind);
+    combo(run(34, 5, 1), 2, 33, 104, 1.1, 0.22 * kind, 0.3 * kind);
+    combo([38.5, 39, 39.5, 40, 41, 41.5], 2, 31, 74, 0.95, 0.18 * kind, 0.24 * kind);
+    combo(run(42.5, 5, 0.5), 2, 30, 70, 0.9, 0.17 * kind, 0.22 * kind);
     // Act 3: the hug returns, with robots.
     for (const [from, count] of [[50, 3], [56, 3], [62, 4]]) combo(run(from, count, 2), 3, 38, 104, 1.05, 0.7, 1.05);
     return notes;
@@ -127,44 +136,47 @@
     const support = piecesOf('support');
     const footer = document.querySelector('footer');
 
-    // ---- Act 1: the grand tour, under construction, top to bottom
-    const shots = [
-      { pieces: portfolio.slice(0, 5), from: 0, to: 7 },
-      { pieces: portfolio.slice(5), from: 7, to: 13.5 },
-      { pieces: about, from: 13.5, to: 18.5 },
-      { pieces: [...support, footer], from: 18.5, to: 23 }
-    ];
-    at(0, () => announce('act1'));
-    for (const shot of shots) {
-      at(shot.from, () => { g.queue = shot.pieces.slice(1); g.shotEnd = shot.to * BEAT; mason(shot.pieces[0]); }); // the first one is on the house
-      at(shot.to - 1.3, () => g.queue.splice(0).forEach((el, i) => later(i * 0.06, () => mason(el, i > 1)))); // the night shift finishes what you missed
-    }
+    // ---- Act 1: the grand tour, under construction, top to bottom. You are the only worker.
+    at(0, () => { announce('act1'); g.queue = [...portfolio, ...about, ...support, footer]; g.lot = g.queue.length; progress(); });
+    at(9, () => { if (!g.hits) announce('nudge', 1.6); });
+    at(22.8, () => { if (!g.duelOnly && g.act1.hit <= LAZY) nobodyCame(); });
     at(6, () => ['400', '600', '700'].forEach(w => document.fonts && document.fonts.load(w + ' 16px "Chakra Petch"').catch(() => {}))); // Act 3 wants its letters ready
 
     // ---- Act 2: VELA, bottom to top
     at(23, cutscene);
     at(24, () => { A.sfx.land(); root.classList.add('frozen'); g.streak = 0; });
-    at(26, () => { stage.classList.add('duel'); speak('vela.hi'); updateDefenseUI(); });
-    at(30.5, () => { if (!g.heldOnce) speak('vela.fast'); });
+    at(25, () => { stage.classList.add('duel'); speak(g.ease ? 'vela.easy' : 'vela.hi'); updateDefenseUI(); });
+    [3, 2, 1].forEach((n, i) => at(26 + i, () => count(n))); // enough time to find your mouse, your thumb or your courage
+    at(37.4, () => { if (!g.heldOnce) speak('vela.fast'); });
     const doomed = [footer, ...backwards(support), ...backwards(about), ...backwards(portfolio)];
-    doomed.forEach((el, i) => at(26.5 + (i * 17) / doomed.length, () => { if (!g.won) doom(el); }));
-    at(44, lastStand);
-    at(45, () => { if (!g.won) { g.duelOver = true; updateDefenseUI(); announce('void', 0.8); speak('vela.oops'); emptyLot(); } });
-    at(46.7, () => { if (!g.won && !g.duelOnly) speak('vela.fix'); });
+    at(24, () => { g.doomed = doomed.filter(el => !el.classList.contains('unbuilt')); g.atRisk = g.doomed.length; }); // she cannot freeze what you never built
+    at(45.1, lastStand);
+    at(46, () => {
+      if (g.won) return;
+      g.duelOver = true;
+      updateDefenseUI();
+      if (g.duelOnly) { speak('vela.again'); return; } // a rematch is a rematch: nobody demolishes your website for it
+      announce('void', 0.8);
+      speak('vela.oops');
+      emptyLot();
+    });
+    at(47.2, () => { if (!g.won && !g.duelOnly) speak('vela.fix'); });
 
     // ---- Act 3: the robots, bottom to top (skipped cleanly when player defends at 75%+ or in rematch mode)
     const order = [footer, ...support, ...about, ...backwards(portfolio)];
+    if (g.duelOnly) { // no act 3 in a rematch. The robots have the day off.
+      at(DUEL_END, () => { if (!g.won) finish(false); });
+      return cues.sort((a, b) => a[0] - b[0]);
+    }
     at(48, () => {
       if (g.won) return;
-      if (g.duelOnly) { finish(false); return; }
       emptyLot();
       FX.crew.call();
       announce('act3');
       speak('vela.truce');
       g.queue = [...order];
     });
-    order.forEach((el, i) => at(48.7 + (i * 19) / order.length, () => { if (g.won) return; g.due = i + 1; if (g.built < g.due) robots(i % 2 > 0); }));
-    at(68.5, () => { if (g.won) return; show(document.querySelector('.hero-strip')); FX.crew.parade(spot(document.querySelector('.hero-strip'))); });
+    at(68, () => { if (g.won) return; while (g.queue.length) robots(true); show(document.querySelector('.hero-strip')); FX.crew.parade(spot(document.querySelector('.hero-strip'))); });
     at(Music.BEATS, () => { if (!g.defendOutro) finish(false); });
 
     return cues.sort((a, b) => a[0] - b[0]);
@@ -226,15 +238,177 @@
     window.scrollTo({ top: cam.y, behavior: 'instant' });
   }
 
-  function mason(el, quiet) { show(el); FX.raise(el, { quiet }); }
+  function mason(el, quiet) { show(el); FX.raise(el, { quiet, dur: 400 }); }
 
-  /* A click pays for its share of the pieces left in this shot. */
-  function buildSome() {
-    const clicksLeft = g.notes.filter(n => !n.done && n.t < g.shotEnd).length + 1;
-    g.queue.splice(0, Math.ceil(g.queue.length / clicksLeft)).forEach((el, i) => later(i * 0.09, () => mason(el, i > 0)));
+  /* Runs `fn` on the next 8th note, so the explosions can dance too. */
+  function onBeat(fn) { later(Math.ceil(g.t / (BEAT / 2) + 0.05) * (BEAT / 2) - g.t, fn); }
+
+  /* Where a piece will be when the camera stops moving. */
+  function landing(el) {
+    const p = spots.get(el);
+    const top = clamp(p.y - cam.to, 0, window.innerHeight - 40);
+    return { left: p.x, top, width: p.w, height: Math.max(30, Math.min(p.h, window.innerHeight - top)) };
+  }
+  const screenOf = note => ({ x: mine.left + mine.x(note), y: mine.top + mine.y(note) });
+
+  /* Every hit pays for its share of the site, right now. A miss pays for nothing. */
+  function buildSome(note) {
+    const paid = Math.round((g.lot * ++g.act1.hit) / g.act1.all) - (g.lot - g.queue.length);
+    const from = screenOf(note);
+    FX.slab(from.x, from.y);
+    g.queue.splice(0, paid).forEach((el, i) => {
+      if (i) later(i * 0.07, () => mason(el, true)); else mason(el);
+      FX.toss(from.x, from.y, landing(el), 7);
+    });
+    progress();
   }
 
-  /* Robots work to a timetable. Your clicks keep them up to four pieces ahead of it. */
+  function progress() {
+    const pill = $('youAcc');
+    pill.hidden = false;
+    delete pill.dataset.pace;
+    pill.textContent = `🧱 ${Math.round((1 - g.queue.length / g.lot) * 100)}%`;
+  }
+
+  /* ==================== the other ending ====================
+     Nobody built anything, so there is nothing to freeze and nobody to beat.
+     Fortunately, "sauda" has something to do with sheep. */
+
+  function nobodyCame() {
+    const started = g.act1.hit > 0;
+    const left = [...g.queue];
+    g.sheep = { n: 0, helped: false };
+    g.notes = [];
+    g.quiet = true;
+    $('youAcc').hidden = true;
+    stage.dataset.story = 'sheep';
+    const cues = [];
+    const at = (beat, fn) => cues.push([beat * BEAT, fn]);
+    at(23, () => { announce(started ? 'half' : 'empty', 2.6); A.sfx.cricket(); tumbleweed(); });
+    at(26.5, () => A.sfx.cricket());
+    at(28, () => { stage.classList.add('rival'); speak('lazy.where'); });
+    at(31, () => { A.sfx.cricket(); tumbleweed(); });
+    at(33.5, () => speak('lazy.wait'));
+    at(38, () => { g.quiet = false; announce('sheep', 2.6); A.sfx.baa(0.2); later(0.5, () => A.sfx.baa(0.8)); });
+    at(40, () => { speak('lazy.sheep'); g.queue = left; });
+    left.forEach((el, i) => at(41 + (i * 27) / left.length, () => { if (g.queue.length >= left.length - i) sheepBuild(); }));
+    at(56, () => speak('lazy.fun'));
+    at(69.5, () => { g.queue.splice(0).forEach(sheepDrop); speak('lazy.done'); });
+    at(Music.BEATS, () => finish(false));
+    g.script = cues.sort((a, b) => a[0] - b[0]);
+    g.cue = 0;
+  }
+
+  function extra(char, className) {
+    const el = document.createElement('i');
+    el.className = className;
+    el.textContent = char;
+    el.setAttribute('aria-hidden', 'true');
+    stage.appendChild(el);
+    return el;
+  }
+
+  function tumbleweed() {
+    if (FX.calm) return;
+    const el = extra('🌾', 'extra');
+    const y = window.innerHeight * 0.74;
+    const w = window.innerWidth;
+    el.animate([0, 0.2, 0.4, 0.6, 0.8, 1].map((k, i) => ({ transform: `translate(${-60 + (w + 120) * k}px, ${y - (i % 2) * 50}px) rotate(${k * 1100}deg)`, easing: i % 2 ? 'ease-in' : 'ease-out' })), { duration: 3000 }).onfinish = () => el.remove();
+  }
+
+  /* One sheep runs in, does its best, and leaves before the inspection. */
+  function sheepRun(x, y) {
+    if (FX.calm) return;
+    const el = extra('🐑', 'extra');
+    const side = x < window.innerWidth / 2 ? -70 : window.innerWidth + 70;
+    const face = side < 0 ? 'scaleX(-1)' : '';
+    const hop = [0, 0.25, 0.5, 0.75, 1].map((k, i) => ({ transform: `translate(${side + (x - side) * k}px, ${y - (i % 2) * 26}px) ${face}`, offset: k * 0.5 }));
+    el.animate([...hop, { transform: `translate(${x}px, ${y - 44}px) ${face} rotate(-14deg)`, offset: 0.6 }, { transform: `translate(${x}px, ${y}px) ${face}`, offset: 0.7 },
+      { transform: `translate(${side < 0 ? window.innerWidth + 70 : -70}px, ${y + 30}px) ${face}`, offset: 1 }], { duration: 1500 }).onfinish = () => el.remove();
+  }
+
+  function sheepDrop(el) {
+    FX.tidy(el);
+    el.classList.remove('unbuilt');
+    if (el.matches('.topbar')) return; // one straight line, for reference
+    const tilt = (g.sheep.n % 2 ? 1 : -1) * (0.8 + Math.random() * 2.2);
+    el.dataset.crooked = '1';
+    el.style.rotate = `${tilt}deg`;
+    if (!FX.calm && el.animate) el.animate([
+      { translate: `0 ${-window.innerHeight}px`, rotate: `${tilt * 9}deg`, easing: 'ease-in' },
+      { translate: '0 0', rotate: `${tilt * -1.5}deg`, offset: 0.7, easing: 'ease-out' },
+      { translate: '0 -16px', offset: 0.85, easing: 'ease-in' },
+      { translate: '0 0' }
+    ], { duration: 560 });
+  }
+
+  function sheepBuild() {
+    const el = g.queue.shift();
+    if (!el) return;
+    show(el);
+    const p = spots.get(el);
+    sheepRun(p.x + p.w * (0.25 + Math.random() * 0.5), clamp(p.y - cam.to + 8, 120, window.innerHeight - 70));
+    sheepDrop(el);
+    const n = ++g.sheep.n;
+    later(0.39, () => { A.sfx.bonk(); if (n % 3 === 0) A.sfx.baa(); });
+  }
+
+  /* Clicking now? Fine. Every click scares one more sheep into working. */
+  function spook(px, py) {
+    A.sfx.baa();
+    if (px !== null) FX.label(px, py - 20, t('hit.baa'), '#ffffff');
+    if (g.quiet) return;
+    if (!g.sheep.helped) { g.sheep.helped = true; speak('lazy.now'); }
+    sheepBuild();
+  }
+
+  /* The building inspector. Runs when you close the end panel. */
+  function straighten() {
+    document.querySelectorAll('[data-crooked]').forEach(el => {
+      delete el.dataset.crooked;
+      el.style.transition = 'rotate 0.8s cubic-bezier(0.3, 1.6, 0.4, 1)';
+      el.style.rotate = '';
+      setTimeout(() => { el.style.transition = ''; }, 850);
+    });
+  }
+
+  /* Act 2, one circle, one ice beam. Hit it and your wall stands exactly where you clicked. */
+  function block(note) {
+    const p = screenOf(note);
+    FX.slab(p.x, p.y, '#7fe9ff', 0.5);
+    if (!g.her) return;
+    const from = { ...g.her };
+    FX.zap(from.x, from.y, p.x, p.y, '#7fe9ff', 0.16);
+    later(0.08, () => {
+      FX.zap(p.x, p.y, from.x, from.y, '#ffcf56', 0.2);
+      FX.burst(p.x, p.y, FX.colors.ICE, 12);
+      recoilVela();
+    });
+  }
+
+  /* Miss it and the beam goes through, taking its share of the site on the next 8th note. */
+  function letThrough() {
+    const lost = Math.round((g.atRisk * ++g.act2.miss) / g.act2Total) - (g.atRisk - g.doomed.length);
+    const list = g.doomed.splice(0, lost);
+    if (list.length) onBeat(() => list.forEach((el, i) => (i ? later((i * BEAT) / 4, () => doom(el)) : doom(el))));
+  }
+
+  /* Act 3: every circle orders its share of the site. A hit pays in bricks, a miss lets the robots do it alone. */
+  function orderRobots(note, good) {
+    const share = Math.ceil(g.queue.length / Math.max(1, g.notes.filter(n => !n.done).length + 1));
+    const from = screenOf(note);
+    if (good) FX.slab(from.x, from.y, '#8af1ff');
+    for (let i = 0; i < share; i++) later((i * BEAT) / 4, () => {
+      const el = g.queue[0];
+      if (!el) return;
+      robots(i > 0);
+      if (!good) return;
+      const r = landing(el);
+      FX.toss(from.x, from.y, r, 5);
+      if (!i) FX.zap(from.x, from.y, r.left + r.width / 2, r.top + 10, '#8af1ff', 0.22);
+    });
+  }
+
   function robots(quiet) {
     const el = g.queue.shift();
     if (!el) return null;
@@ -246,7 +420,7 @@
 
   const act2Acc = () => (g && g.act2.all > 0 ? g.act2.hit / g.act2.all : 1);
   const act2MaxAcc = () => (g && g.act2Total > 0 ? (g.act2.hit + Math.max(0, g.act2Total - g.act2.all)) / g.act2Total : 1);
-  const isHoldingPace = () => Boolean(g && g.act2.all >= 2 && act2Acc() >= WIN_AT);
+  const isHoldingPace = () => Boolean(g && g.act2.all >= 2 && act2Acc() >= g.need);
 
   function updateDefenseUI() {
     const pill = $('youAcc');
@@ -258,7 +432,7 @@
     }
     const pct = Math.round(act2Acc() * 100);
     const holding = isHoldingPace();
-    const canWin = act2MaxAcc() >= WIN_AT;
+    const canWin = act2MaxAcc() >= g.need;
     pill.hidden = false;
     pill.textContent = `🛡️ ${pct}%`;
     pill.dataset.pace = holding ? 'hold' : canWin ? 'close' : 'lost';
@@ -274,25 +448,6 @@
 
   function doom(el) {
     show(el);
-    const holding = isHoldingPace();
-    if (holding || g.streak >= SHIELD_AT) { // player's shield holds the line!
-      const r = spot(el);
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
-      if (g.her) {
-        // Incoming ice beam hits the shield and rebounds back toward VELA.
-        FX.zap(g.her.x, g.her.y, cx, cy, '#7fe9ff', 0.14);
-        FX.zap(cx, cy, g.her.x, g.her.y, '#ffcf56', 0.28);
-      }
-      FX.burst(cx, cy, FX.colors.FIRE, holding ? 26 : 18);
-      FX.label(cx, cy, t(holding ? 'hit.deflect' : 'hit.saved'), holding ? '#ffe066' : '#ffb020');
-      recoilVela();
-      if (holding && !g.bounced) {
-        g.bounced = true;
-        speak('vela.bounce');
-      }
-      return;
-    }
     const me = g;
     if (g.her) { const r = spot(el); FX.zap(g.her.x, g.her.y, r.left + r.width / 2, r.top + r.height / 2, '#7fe9ff', 0.22); }
     FX.freeze(el).then(() => { if (g === me) { g.frozenEls.add(el); hide(el); } });
@@ -300,7 +455,7 @@
 
   function lastStand() {
     const finalAcc = g.act2Total > 0 ? g.act2.hit / g.act2Total : 0;
-    g.won = finalAcc >= WIN_AT;
+    g.won = finalAcc >= g.need;
     if (g.won) {
       // Cancel VELA's freeze & rebuild — old-school castle survives!
       g.defendOutro = true;
@@ -322,19 +477,20 @@
         FX.burst(window.innerWidth / 2, window.innerHeight * 0.42, FX.colors.FIRE, 34);
       }
       A.sfx.unlock();
-      announce('defend', 2.4);
+      announce('defend', 2.4, { n: Math.round(g.need * 100) });
       speak('vela.yield');
       later(2.8, () => finish(false));
       return;
     }
+    if (g.duelOnly) return; // she takes the round, not the house
     const me = g;
     const middle = window.innerHeight / 2;
     const far = r => Math.abs(r.top + r.height / 2 - middle);
     const left = allPieces().filter(el => !el.classList.contains('unbuilt')).map(el => ({ el, r: spot(el) })).sort((a, b) => far(a.r) - far(b.r));
-    left.forEach(({ el, r }, i) => { // the front row shatters, the back row quietly leaves
-      if (i < 5 && r.bottom > 0 && r.top < window.innerHeight) FX.freeze(el).then(() => { if (g === me) hide(el); });
+    onBeat(() => left.forEach(({ el, r }, i) => { // the front row shatters with the drums, the back row quietly leaves
+      if (i < 5 && r.bottom > 0 && r.top < window.innerHeight) later((i * BEAT) / 4, () => FX.freeze(el).then(() => { if (g === me) hide(el); }));
       else hide(el);
-    });
+    }));
   }
 
   /* Nothing is standing, so nobody sees us move the scenery four centuries ahead. */
@@ -346,14 +502,30 @@
     survey();
   }
 
-  function announce(key, seconds = 1.6) {
+  function announce(key, seconds = 1.6, vars) {
     const big = $('bigText');
     big.querySelector('strong').textContent = t(key + '.title');
-    big.querySelector('span').textContent = t(key + '.text');
+    big.querySelector('span').textContent = t(key + '.text', vars);
     big.style.setProperty('--stay', seconds + 's');
     big.classList.remove('show');
     void big.offsetWidth; // restarts the CSS animation; the oldest trick in the spellbook
     big.classList.add('show');
+  }
+
+  /* 3, 2, 1. Big, in the middle of your own field, where you are already looking. */
+  function count(n) {
+    let el = $('count');
+    if (!el) {
+      el = document.createElement('b');
+      el.id = 'count';
+      el.setAttribute('aria-hidden', 'true');
+      you.appendChild(el);
+    }
+    el.textContent = n;
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+    A.sfx.tick();
   }
 
   const FACE = {
@@ -365,7 +537,15 @@
     'vela.sweat': 'wow',
     'vela.gotcha': 'smug',
     'vela.yield': 'laugh',
-    'vela.mine': 'wow'
+    'vela.again': 'smug',
+    'vela.easy': 'smug',
+    'vela.mine': 'wow',
+    'vela.miss': 'wow',
+    'lazy.where': 'wow',
+    'lazy.wait': 'calm',
+    'lazy.fun': 'laugh',
+    'lazy.now': 'smug',
+    'lazy.done': 'laugh'
   };
   const sprite = $('velaSprite');
 
@@ -501,9 +681,20 @@
         const x = b.x(n);
         const y = b.y(n);
         const r = n.r * b.s;
+        if (due > n.early) { // not yet, but here. A dashed ring marks the spot, so your hand can travel first.
+          const k = 1 - (due - n.early) / HINT;
+          ctx.globalAlpha = k * 0.75;
+          ctx.beginPath();
+          ctx.arc(x, y, r * (0.5 + k * 0.5), 0, TAU);
+          ctx.setLineDash([7, 6]);
+          ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(8, 10, 24, 0.5)'; ctx.stroke();
+          ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+          ctx.setLineDash([]);
+          continue;
+        }
         const img = disc(n);
         const size = img.width / k;
-        ctx.globalAlpha = clamp((n.early - due) / 0.15, 0, 1) * (hers ? 0.5 : 1);
+        ctx.globalAlpha = clamp((n.early - due) / 0.15, 0, 1) * (hers ? 0.92 : 1);
         ctx.drawImage(img, x - size / 2, y - size / 2, size, size);
         ctx.beginPath();
         ctx.arc(x, y, r * (1 + clamp(due / n.early, 0, 1) * 1.5), 0, TAU);
@@ -563,6 +754,8 @@
      a moment, so the graphics card can learn its lines before the show. */
   function dress() {
     if (was) return;
+    window.SaudaToys.clean(); // you cannot build with bricks that somebody burned
+    straighten();
     was = { look: root.dataset.look, mode: root.dataset.mode };
     Site.loadFonts('scifi');
     root.classList.add('playing');
@@ -578,7 +771,9 @@
 
   function undress() {
     stage.hidden = true;
-    stage.classList.remove('defending', 'duel', 'rival', 'live');
+    stage.classList.remove('defending', 'duel', 'rival', 'live', 'rematch');
+    delete stage.dataset.story;
+    stage.querySelectorAll('.extra').forEach(el => el.remove());
     root.classList.remove('playing', 'frozen', 'resisting');
     $('youAcc').hidden = true;
     her.classList.remove('recoil');
@@ -591,27 +786,40 @@
     if (g) return;
     const isDuel = mode === 'duel';
     A.wake();
+    preview(false);
     dress();
-    const chart = writeChart();
+    window.SaudaToys.clean(); // the stage may have been dressed a while ago
+    const ease = Math.min(NEED.length - 1, +Site.store.get('defeats') || 0);
+    const chart = writeChart(ease);
     const act2Notes = chart.filter(n => n.act === 2);
+    const goal = Math.ceil(act2Notes.length * NEED[ease]);
+    // VELA plays the very same circles, and misses exactly as many as you are allowed to.
+    [12, 17, 8, 15, 5, 10, 18, 2].slice(0, act2Notes.length - goal).forEach(i => { act2Notes[i].hersMiss = true; });
     g = {
       t: isDuel ? 22.8 * BEAT : 0,
       now: performance.now(),
       step: isDuel ? Math.floor(22.8 * 4) : 0,
       cue: 0,
       duelOnly: isDuel,
+      ease,
       notes: isDuel ? chart.filter(n => n.act === 2) : chart,
       queue: [],
-      shotEnd: 0,
+      lot: 1,
+      act1: { hit: 0, all: chart.filter(n => n.act === 1).length },
+      herAct: { hit: 0, all: 0 },
+      sheep: null,    // the other ending
+      quiet: false,   // true: the band stops playing and looks at you
       built: 0,
-      due: 0,
       combo: 0,
       best: 0,
       hits: 0,
       streak: 0,
-      act2: { hit: 0, all: 0 },
+      act2: { hit: 0, all: 0, miss: 0 },
+      doomed: [],     // what VELA is aiming at, bottom to top
+      atRisk: 0,
       act2Total: act2Notes.length,
-      goal: Math.ceil(act2Notes.length * WIN_AT),
+      need: NEED[ease],
+      goal,
       won: false,
       defendOutro: false,
       bounced: false,
@@ -628,8 +836,11 @@
       before: was
     };
     $('velaHp').style.transform = '';
+    $('velaAcc').textContent = '100%';
     $('youAcc').hidden = true;
     stage.classList.add('live');
+    stage.classList.toggle('rematch', isDuel);
+    $('hudWhat').textContent = t(isDuel ? 'game.duelEnds' : 'game.unlocks');
     $('cutIn').classList.remove('show');
     gate.classList.remove('bugged', 'freed');
     $('bugBox').hidden = true;
@@ -653,7 +864,7 @@
 
   function finish(skipped) {
     if (!g) return;
-    const { hits, best, won, before, stop, act2, act2Total } = g;
+    const { hits, best, won, before, stop, act2, act2Total, duelOnly, need, sheep } = g;
     const accPct = act2Total > 0 ? Math.round((act2.hit / act2Total) * 100) : 0;
     stop();
     g = null;
@@ -666,25 +877,38 @@
     Site.unlock();
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (skipped) { Site.setLook(before.look, before.mode); return; }
+    window.SaudaEggs.find(sheep ? 'sheep' : won ? 'win' : 'lose');
 
-    // Holding 90%+ keeps the site old-school! Below 90%, VELA's robots rebuild it sci-fi.
+    // Beat her and she stops going easy on you. Lose and the next round is a bit kinder.
+    if (!sheep) Site.store.set('defeats', String(won ? 0 : (+Site.store.get('defeats') || 0) + 1));
     if (won) {
-      Site.setLook('medieval', 'light');
       Site.store.set('crown', '1');
       root.dataset.crown = '1';
-    } else {
-      Site.setLook('scifi', 'dark');
     }
-    $('endTitle').textContent = t(won ? 'end.win' : 'end.title');
+    if (duelOnly) Site.setLook(before.look, before.mode); // your house, your curtains
+    else if (won || sheep) Site.setLook('medieval', 'light');
+    else Site.setLook('scifi', 'dark');
+
+    const needPct = Math.round(need * 100);
+    const lost = duelOnly && !won;
+    $('endTitle').textContent = t(duelOnly ? (won ? 'duel.win' : 'duel.lose') : won ? 'end.win' : 'end.title');
     const record = +Site.store.get('best') || 0;
-    if (hits > record) Site.store.set('best', String(hits));
-    const accLine = act2.all > 0 ? t('end.acc', { acc: accPct }) : '';
-    const extra = won ? ' — ' + t('end.defend', { acc: accPct }) : '';
-    $('endStats').textContent = t('end.stats', { hits, combo: best }) + accLine + (record ? t(hits > record ? 'end.newRecord' : 'end.record', { n: record }) : '') + extra;
+    if (!duelOnly && hits > record) Site.store.set('best', String(hits));
+    $('endStats').textContent = duelOnly
+      ? t(won ? 'duel.statsWin' : 'duel.statsLose', { acc: accPct, need: needPct, combo: best })
+      : t('end.stats', { hits, combo: best }) + (act2.all > 0 ? t('end.acc', { acc: accPct }) : '')
+        + (record ? t(hits > record ? 'end.newRecord' : 'end.record', { n: record }) : '') + (won ? '. ' + t('end.defend', { acc: accPct }) : '');
+    if (sheep) {
+      $('endTitle').textContent = t('sheep.end');
+      $('endStats').textContent = t(hits ? 'sheep.some' : 'sheep.none', { n: hits });
+    }
+    $('endPanel').classList.toggle('duel', duelOnly);
+    $('endPanel').classList.toggle('lost', !won);
+    $('endGo').textContent = t(duelOnly ? 'duel.go' : 'end.goNow');
     $('endShare').textContent = t('end.share');
-    $('endShare').dataset.brag = t(won ? 'end.bragWin' : 'end.brag', { hits, combo: best, acc: accPct });
+    $('endShare').dataset.brag = t(sheep ? 'sheep.brag' : won ? 'end.bragWin' : 'end.brag', { hits, combo: best, acc: accPct });
     $('endPanel').hidden = false;
-    $('endGo').focus({ preventScroll: true });
+    (lost ? $('endAgain') : $('endGo')).focus({ preventScroll: true });
   }
 
   function judge(note, good, when) {
@@ -697,9 +921,11 @@
       g.combo = 0;
       g.streak = 0;
       mine.say(note, t('hit.miss'), '#ff8a75');
+      if (note.act === 3) orderRobots(note, false);
       if (note.act === 2) {
+        letThrough();
         updateDefenseUI();
-        if (g.heldOnce && !g.droppedOnce && act2Acc() < WIN_AT) {
+        if (g.heldOnce && !g.droppedOnce && act2Acc() < g.need) {
           g.droppedOnce = true;
           speak('vela.gotcha');
         }
@@ -727,17 +953,16 @@
     }
     mine.burst(note, note.act === 1 ? FX.colors.FIRE : note.act === 2 ? FX.colors.ICE : FX.colors.VOLT, 14);
     mine.say(note, t(perfect ? 'hit.perfect' : 'hit.good'), perfect ? '#ffe066' : '#ffffff');
-    if (note.act === 1) buildSome();
-    if (note.act === 3 && g.built < g.due + 4) {
-      const r = robots(true);
-      if (r) FX.zap(mine.left + mine.x(note), mine.top, r.left + r.width / 2, r.bottom, '#8af1ff', 0.22);
-    }
+    if (note.act === 1) buildSome(note);
+    if (note.act === 2) block(note);
+    if (note.act === 3) orderRobots(note, true);
   }
 
   /* Acts 1 and 3 forgive almost anything: close enough is close enough.
      Act 2 checks your papers. */
   function tap(px, py, stamped) {
     if (!g) return;
+    if (g.sheep) { spook(px, py); return; }
     // The click happened somewhere between two frames. Judging the real moment is only fair.
     const now = g.t + clamp((stamped - g.now) / 1000, -0.1, 0.1);
     const aimed = px !== null; // false: keyboard only, so there is no aim to check
@@ -753,16 +978,28 @@
       return;
     }
     const next = g.notes.find(n => !n.done && n.t - now < n.early);
-    if (next && next.act === 2) judge(next, false, now); // mashing every key is also an answer, just a wrong one
+    if (!next || next.act !== 2) return;
+    if (next.t - now < 0.6) judge(next, false, now); // mashing every key is also an answer, just a wrong one
+    else mine.say(next, t('hit.early'), '#cfe8ff');  // way too early is not a crime, it is enthusiasm
   }
 
-  /* VELA's cursor. It never misses. It is also, if you look closely, a bit smug. */
+  /* VELA plays the same circles at the same time, and she misses too. Beat her score and
+     you win, so her percentage is the one to watch. */
   function playHers(dt) {
     const notes = g.notes;
     while (g.herNext < notes.length && (notes[g.herNext].act < 2 || notes[g.herNext].t <= g.t)) {
       const n = notes[g.herNext++];
       if (n.act < 2) continue;
-      hers.burst(n, FX.colors.ICE, 5);
+      g.herAct.all++;
+      if (n.hersMiss) {
+        hers.say(n, t('hit.miss'), '#ff8a75');
+        if (!g.herSlip) { g.herSlip = true; speak('vela.miss'); }
+      } else {
+        g.herAct.hit++;
+        hers.burst(n, FX.colors.ICE, 12);
+        hers.say(n, t('hit.good'), '#cfe8ff');
+      }
+      $('velaAcc').textContent = `${Math.round((g.herAct.hit / g.herAct.all) * 100)}%`;
       sprite.dataset.hand = g.hand ^= 1; // left, right, left, right. Classical training.
     }
     const visible = [];
@@ -790,7 +1027,7 @@
     const audio = A.context();
     while (g.step * STEP < g.t + 0.18) {
       const wait = g.step * STEP - g.t;
-      if (audio && wait > -0.05) Music.play(g.step, audio.currentTime + Math.max(0, wait));
+      if (audio && wait > -0.05 && !g.quiet) Music.play(g.sheep ? g.step % 64 : g.step, audio.currentTime + Math.max(0, wait));
       g.step++;
     }
     while (g && g.cue < g.script.length && g.script[g.cue][0] <= g.t) g.script[g.cue++][1]();
@@ -802,7 +1039,7 @@
       if (n.done) continue;
       const due = n.t - g.t;
       if (due < -n.late) judge(n, false, g.t);
-      else if (due < n.early) visible.push(n);
+      else if (due < n.early + HINT) visible.push(n);
     }
     const dt = Math.min(0.05, seconds);
     mine.draw(dt, visible);
@@ -811,7 +1048,7 @@
       g.herWait = 0;
     }
 
-    const targetEnd = g.duelOnly ? 48 * BEAT : END;
+    const targetEnd = g.duelOnly ? DUEL_END * BEAT : END;
     const left = Math.max(0, Math.ceil(targetEnd - g.t));
     const act = clamp(Math.floor(g.t / (ACT * BEAT)) + 1, 1, 3);
     const hud = `${left}|${g.combo}|${act}`;
@@ -884,6 +1121,7 @@
 
   function lame() {
     if (gate.classList.contains('lame')) return;
+    preview(false);
     A.sfx.lame();
     gate.classList.add('lame');
     $('lameBig').textContent = t('lame.big');
@@ -906,12 +1144,45 @@
   /* You clicked the shiny button, so now there is a virus. A small, round, completely
      fictional one, sitting on the padlock of the website. Grab him and shake. */
   function meetBug() {
+    listenToShakes(); // iPhones only answer this question during a tap, so it goes first
     A.wake();
     A.sfx.pop();
+    if (!preview.refused) preview(true); // same instruments and the same volume as the game, while there is still time to do something about it
     gate.classList.add('bugged');
+    popUp('av', 'pop.bug');
     $('bugBox').hidden = false;
-    $('bugSays').textContent = t('bug.say0');
+    $('bugSays').textContent = t($('bugSays').dataset.key = 'bug.say0');
     $('gateBug').focus({ preventScroll: true });
+  }
+
+  /* On a phone you do not shake the virus, you shake the phone. */
+  const canShake = 'DeviceMotionEvent' in window && window.matchMedia('(pointer: coarse)').matches;
+  let shaken = null; // set by makeBug: what to do with a shake of this strength
+  let listening = false;
+
+  function bugHelp() {
+    if (!listening) return;
+    $('bugHow').textContent = t('bug.howPhone');
+    $('bugWhy').textContent = t('bug.whyPhone');
+  }
+
+  function listenToShakes() {
+    if (!canShake || listenToShakes.on) return;
+    listenToShakes.on = true;
+    let last = null;
+    const feel = e => {
+      const a = e.accelerationIncludingGravity || e.acceleration;
+      if (!a || a.x === null) return; // a phone without the sensor, or a laptop in disguise
+      if (!listening) { listening = true; bugHelp(); }
+      if (last && shaken && !$('bugBox').hidden && root.classList.contains('gated')) {
+        const jolt = Math.hypot(a.x - last.x, a.y - last.y, a.z - last.z);
+        if (jolt > 3) shaken(jolt, a.x - last.x, a.y - last.y); // below 3 m/s² you are just walking
+      }
+      last = { x: a.x, y: a.y, z: a.z };
+    };
+    window.addEventListener('devicemotion', feel); // stays silent until the phone says yes
+    const ask = window.DeviceMotionEvent.requestPermission;
+    if (typeof ask === 'function') ask.call(window.DeviceMotionEvent).catch(() => { /* fine. Fingers still work. */ });
   }
 
   function makeBug(bug) {
@@ -926,7 +1197,7 @@
     let mood = 0;
     let hug = 0;
 
-    const say = key => { $('bugSays').textContent = t(key); };
+    const say = key => { $('bugSays').textContent = t($('bugSays').dataset.key = key); };
 
     function letGo() {
       clearInterval(hug);
@@ -953,6 +1224,23 @@
         if (root.classList.contains('gated') && !gate.classList.contains('lame')) start();
       }, FX.calm ? 300 : 800);
     }
+
+    let rest = 0;
+    let rattled = 0;
+    shaken = (jolt, dx, dy) => {
+      if (dizzy >= 1) return;
+      const now = performance.now();
+      if (now - rattled > 90) {
+        rattled = now;
+        A.sfx.rattle(dizzy);
+        if (navigator.vibrate) navigator.vibrate(12);
+      }
+      bug.classList.add('held');
+      bug.style.transform = `translate(${clamp(-dx * 3, -70, 70)}px, ${clamp(dy * 3, -70, 70)}px) rotate(${clamp(dx, -24, 24)}deg)`;
+      clearTimeout(rest);
+      rest = setTimeout(() => { if (!hand) letGo(); }, 180);
+      shake(Math.min(40, jolt) / 900);
+    };
 
     bug.addEventListener('pointerdown', e => {
       e.preventDefault();
@@ -1005,6 +1293,32 @@
   }
 
   let gateReady = false;
+  /* Three windows from 2004. Each one gives up after a few clicks. */
+  const POPS = { av: ['pop.0', 'pop.1', 'pop.2'], ram: ['ram.0', 'ram.1', 'ram.2'], prize: ['prize.0', 'prize.1'] };
+  const pops = {};
+  const popText = box => {
+    box.querySelector('b span').textContent = t(box.dataset.pop + '.name');
+    box.querySelector('p').textContent = t(box.dataset.says);
+  };
+  function popUp(name, key = POPS[name][0]) {
+    let box = pops[name];
+    if (!box) {
+      box = pops[name] = document.createElement('div');
+      box.className = `gate-pop pop-${name}`;
+      box.dataset.pop = name;
+      box.innerHTML = '<b><span></span><button type="button" class="pop-x" aria-label="OK">✕</button></b><p></p><button type="button">OK</button>';
+      box.addEventListener('click', e => {
+        if (!e.target.closest('button')) return;
+        const next = e.target.closest('.pop-x') ? null : POPS[name][POPS[name].indexOf(box.dataset.says) + 1];
+        if (next && POPS[name].includes(box.dataset.says)) popUp(name, next); else box.classList.add('bye');
+      });
+      $('gatePops').appendChild(box);
+    }
+    box.dataset.says = key;
+    box.classList.remove('bye');
+    popText(box);
+  }
+
   function openGate() {
     world.inert = true;
     if (!gateReady) {
@@ -1019,6 +1333,7 @@
         ring.appendChild(arrow);
       }
       makeBug($('gateBug'));
+      Object.keys(POPS).forEach(name => popUp(name));
       makeShy($('gateSkip'));
       const sky = stage.querySelector('.snow');
       for (let i = 0; i < (FX.small ? 7 : 14); i++) { // unpaid extras for Act 2
@@ -1052,20 +1367,53 @@
 
   /* ==================== wiring ==================== */
 
-  const presetBtns = [...document.querySelectorAll('[data-audio-preset]')];
+  const sliders = [...document.querySelectorAll('[data-volume]')];
+  const muters = [$('hudMute'), ...document.querySelectorAll('[data-mute]')];
   function syncAudioUI() {
-    const active = A.getPreset();
-    presetBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.audioPreset === active)));
-    $('hudMute').textContent = A.isMuted() ? '🔇' : '🔊';
-    $('hudMute').setAttribute('aria-label', t(A.isMuted() ? 'sound.on' : 'sound.off'));
+    const level = A.isMuted() ? 0 : Math.round(A.volume('master') * 100);
+    sliders.forEach(s => { s.value = level; s.style.setProperty('--level', level + '%'); });
+    $('gateLevel').textContent = level + '%';
+    $('gateListen').textContent = t(preview.timer ? 'audio.stop' : 'audio.test');
+    muters.forEach(b => {
+      b.textContent = A.isMuted() ? '🔇' : level < 35 ? '🔉' : '🔊';
+      b.title = t(A.isMuted() ? 'sound.on' : 'sound.off');
+      b.setAttribute('aria-label', b.title);
+    });
     drawRings();
   }
-  A.onChange(syncAudioUI);
-  presetBtns.forEach(b => b.addEventListener('click', () => {
-    const next = b.dataset.audioPreset;
-    A.setPreset(next);
-    if (next !== 'mute') { A.wake(); A.sfx.tick(); }
+
+  /* The waiting room music: "is this too loud?" gets an answer before the game. It keeps
+     playing from the button to the virus without starting over. */
+  function preview(on) {
+    if (on && preview.timer) return; // already playing. Starting over is how you hear the same bar three times.
+    clearInterval(preview.timer);
+    preview.timer = 0;
+    const audio = on && !A.isMuted() && A.wake();
+    if (audio) {
+      let step = 0;
+      let when = 0;
+      preview.timer = setInterval(() => {
+        if (document.hidden || !root.classList.contains('gated')) { preview(false); return; }
+        if (when < audio.currentTime) when = audio.currentTime + 0.05;
+        while (when < audio.currentTime + 0.22) { Music.lobby(step++, when); when += STEP; }
+      }, 60);
+    }
+    syncAudioUI();
+  }
+
+  sliders.forEach(s => s.addEventListener('input', () => {
+    const level = s.value / 100;
+    if (level < 0.01) { A.setMuted(true); preview(false); return; }
+    if (A.isMuted()) A.setMuted(false);
+    A.setVolume('master', level);
+    if (root.classList.contains('gated')) { if (!preview.timer) preview(true); } else A.sfx.tick();
   }));
+  $('gateListen').addEventListener('click', () => {
+    const on = !preview.timer;
+    if (on && A.isMuted()) A.setMuted(false);
+    preview.refused = !on;
+    preview(on);
+  });
 
   function restart() {
     if (!g) return;
@@ -1076,6 +1424,8 @@
 
   function refresh() {
     $('hudSkip').textContent = t('game.skip');
+    $('hudWhat').textContent = t(g && g.duelOnly ? 'game.duelEnds' : 'game.unlocks');
+    bugHelp();
     const restartBtn = $('hudRestart');
     if (restartBtn) {
       restartBtn.title = t('game.restart');
@@ -1108,22 +1458,26 @@
     });
   }
 
-  /* Volume, the osu! way: three rings. The wheel turns the one under the mouse, or the
-     big one when there is none. Dragging up and down, or the arrow keys, also work. */
+  /* Volume, the osu! way: three rings. They are circles, so you turn them: click anywhere on
+     the rim, or drag around it, and the pink line follows your finger. The wheel turns the
+     one under the mouse, or the big one when there is none. Arrow keys also work. */
   const rings = [...document.querySelectorAll('[data-vol]')];
   function drawRings() {
     for (const ring of rings) {
       const level = A.isMuted() && ring.dataset.vol === 'master' ? 0 : Math.round(A.volume(ring.dataset.vol) * 100);
       ring.querySelector('b').textContent = level;
       ring.querySelector('circle + circle').style.strokeDashoffset = 100 - level;
+      ring.style.setProperty('--turn', `${level * 3.6}deg`); // where the handle sits
       ring.setAttribute('aria-valuenow', level);
       ring.setAttribute('aria-label', ring.querySelector('span').textContent);
     }
   }
-  function turn(name, by) {
+  const turn = (name, by) => setRing(name, A.volume(name) + by);
+  function setRing(name, value) {
     if (A.isMuted()) A.setMuted(false);
-    A.setVolume(name, A.volume(name) + by);
-    A.sfx.tick();
+    const was = Math.round(A.volume(name) * 20);
+    A.setVolume(name, Math.max(0, Math.min(1, value)));
+    if (Math.round(A.volume(name) * 20) !== was) A.sfx.tick(); // one click every 5%, like a good amplifier
     refresh();
     $('volume').classList.add('on');
     clearTimeout(turn.timer);
@@ -1133,13 +1487,40 @@
   const ringOf = el => { const ring = el.closest && el.closest('[data-vol]'); return ring ? ring.dataset.vol : 'master'; };
 
   for (const ring of rings) {
-    let from = null;
-    ring.addEventListener('pointerdown', e => { e.preventDefault(); ring.setPointerCapture(e.pointerId); from = { y: e.clientY, moved: false }; });
-    ring.addEventListener('pointermove', e => {
-      const steps = from ? Math.trunc((from.y - e.clientY) / 8) : 0;
-      if (steps) { from.y -= steps * 8; from.moved = true; turn(ring.dataset.vol, steps * 0.05); }
+    const name = ring.dataset.vol;
+    let held = null;
+    /* Where is the finger? `at` goes from 0 to 1, clockwise from the top. `far` is 1 on the rim. */
+    const spot = e => {
+      const r = ring.querySelector('svg').getBoundingClientRect();
+      const dx = e.clientX - r.left - r.width / 2;
+      const dy = e.clientY - r.top - r.height / 2;
+      return { at: (Math.atan2(dx, -dy) / (Math.PI * 2) + 1) % 1, far: Math.hypot(dx, dy) / (r.width * 0.425) };
+    };
+    ring.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      ring.setPointerCapture(e.pointerId);
+      ring.classList.add('held');
+      const p = spot(e);
+      const rim = p.far > 0.62;
+      // `value` keeps counting past 0 and 100, so going over the top never jumps from loud to silent.
+      held = { at: p.at, value: rim ? p.at : A.volume(name), moved: rim };
+      if (rim) setRing(name, p.at);
     });
-    ring.addEventListener('pointerup', () => { if (from && !from.moved) mute(); from = null; }); // a plain click is the panic button
+    ring.addEventListener('pointermove', e => {
+      if (!held) return;
+      const p = spot(e);
+      if (p.far < 0.3) return; // too close to the middle, where every direction is a rumour
+      const by = ((p.at - held.at + 1.5) % 1) - 0.5;
+      held.at = p.at;
+      held.value += by;
+      if (Math.abs(by) > 0.004) held.moved = true;
+      if (held.moved) setRing(name, held.value);
+    });
+    for (const type of ['pointerup', 'pointercancel']) ring.addEventListener(type, () => {
+      if (held && !held.moved && type === 'pointerup') mute(); // a click on the number is the panic button
+      held = null;
+      ring.classList.remove('held');
+    });
   }
   window.addEventListener('wheel', e => {
     if (g && e.deltaY && !e.ctrlKey) turn(ringOf(e.target), e.deltaY < 0 ? 0.05 : -0.05);
@@ -1151,7 +1532,7 @@
   document.querySelectorAll('[data-replay-intro]').forEach(b => b.addEventListener('click', replayIntro));
   $('hudSkip').addEventListener('click', () => finish(true));
   $('hudRestart').addEventListener('click', restart);
-  $('hudMute').addEventListener('click', mute);
+  muters.forEach(b => b.addEventListener('click', () => { mute(); if (A.isMuted()) preview(false); }));
   $('endShare').addEventListener('click', async e => {
     const { brag } = e.currentTarget.dataset;
     try {
@@ -1159,7 +1540,7 @@
       $('endShare').textContent = t('end.copied');
     } catch (_) { window.prompt(t('end.share'), brag); } // no clipboard here? Old school it is: Ctrl+C
   });
-  const closeEnd = () => { $('endPanel').hidden = true; };
+  const closeEnd = () => { $('endPanel').hidden = true; straighten(); };
   $('endGo').addEventListener('click', closeEnd);
   $('endClose').addEventListener('click', closeEnd);
   $('endPanel').addEventListener('keydown', e => { if (e.key === 'Escape') closeEnd(); });
@@ -1184,10 +1565,15 @@
       tap(...(g.mouse || [null, null]), e.timeStamp); // no mouse around? the keyboard hits the oldest circle
     }
   });
-  document.addEventListener('sauda:lang', refresh);
+  document.addEventListener('sauda:lang', () => {
+    refresh();
+    Object.values(pops).forEach(popText);
+    if ($('bugSays').dataset.key) $('bugSays').textContent = t($('bugSays').dataset.key);
+  });
   window.addEventListener('resize', () => { if (was) fit(); });
   if (document.fonts) document.fonts.addEventListener('loadingdone', () => { if (was) survey(); }); // new letters, new walls
 
+  A.onChange(syncAudioUI);
   refresh();
   if (root.classList.contains('gated')) openGate();
 
@@ -1198,7 +1584,7 @@
     restart,
     replayIntro,
     skip: () => finish(true),
-    state: () => g && { t: g.t, hits: g.hits, combo: g.combo, won: g.won, act2: { ...g.act2 }, act2Total: g.act2Total, notes: g.notes }
+    state: () => g && { t: g.t, hits: g.hits, combo: g.combo, won: g.won, sheep: Boolean(g.sheep), act1: { ...g.act1 }, her: { ...g.herAct }, act2: { ...g.act2 }, act2Total: g.act2Total, notes: g.notes }
   };
 
   /* You read the whole game engine. The site unlocked for you about five hundred

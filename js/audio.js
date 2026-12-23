@@ -32,9 +32,12 @@ window.SaudaAudio = (() => {
       if (typeof saved.fx === 'number') volume.fx = Math.max(0, Math.min(1, saved.fx));
     }
     const savedPreset = localStorage.getItem(PRESET_KEY);
-    if (savedPreset === 'mute') { preset = 'mute'; muted = true; }
-    else if (savedPreset === 'normal') { preset = 'normal'; volume.master = PRESETS.normal; muted = false; }
-    else { preset = 'low'; volume.master = PRESETS.low; muted = false; }
+    if (savedPreset) {
+      preset = savedPreset;
+      muted = savedPreset === 'mute';
+      if (saved && typeof saved.master === 'number' && saved.master > 0) volume.master = Math.min(1, saved.master);
+      else if (savedPreset === 'normal') volume.master = PRESETS.normal;
+    }
   } catch (_) { /* factory settings: gentle Low it is */ }
   const gainOf = { master: v => v * v, music: v => (v * v) / 0.64, fx: v => (v * v) / 0.64 };
 
@@ -121,9 +124,9 @@ window.SaudaAudio = (() => {
 
   const recipes = {
     burn(now) {
-      hiss({ f: [520, [1450, 0.16], [280, 0.42]], q: 1.4, g: 0.36, d: 0.44, attack: 0.04, t: now });
+      hiss({ f: [520, [1450, 0.16], [280, 0.42]], q: 1.4, g: 0.25, d: 0.44, attack: 0.04, t: now });
       for (let i = 0; i < 6; i++) {
-        hiss({ type: 'highpass', f: [1900 + Math.random() * 2200], g: 0.24, d: 0.034, t: now + 0.03 + i * 0.052 + Math.random() * 0.025 });
+        hiss({ type: 'highpass', f: [1900 + Math.random() * 2200], g: 0.16, d: 0.034, t: now + 0.03 + i * 0.052 + Math.random() * 0.025 });
       }
     },
     /* A burn played backwards: the roar swells, then a stone lands. */
@@ -132,10 +135,10 @@ window.SaudaAudio = (() => {
       blip({ f: [120, [46, 0.12]], g: 0.4, d: 0.2, t: now + 0.34 });
     },
     freeze(now) {
-      [1760, 2349, 3136].forEach((f, i) => blip({ f: [f, [f * 1.12, 0.14]], g: 0.14, d: 0.22, t: now + i * 0.025 }));
+      [1760, 2349, 3136].forEach((f, i) => blip({ f: [f, [f * 1.12, 0.14]], g: 0.095, d: 0.22, t: now + i * 0.025 }));
       const crack = now + 0.155;
-      hiss({ type: 'highpass', f: [3200], g: 0.4, d: 0.24, t: crack });
-      [2637, 3520, 4186, 2960].forEach((f, i) => blip({ type: 'triangle', f: [f, [f * 0.78, 0.14]], g: 0.12, d: 0.15, t: crack + i * 0.024 }));
+      hiss({ type: 'highpass', f: [3200], g: 0.27, d: 0.24, t: crack });
+      [2637, 3520, 4186, 2960].forEach((f, i) => blip({ type: 'triangle', f: [f, [f * 0.78, 0.14]], g: 0.08, d: 0.15, t: crack + i * 0.024 }));
     },
     sling(now) {
       blip({ type: 'triangle', f: [160, [480, 0.11], [110, 0.3]], g: 0.32, d: 0.32, t: now });
@@ -168,6 +171,13 @@ window.SaudaAudio = (() => {
     /* …and arrives. */
     land(now) { blip({ f: [150, [38, 0.25]], g: 0.7, d: 0.35, t: now }); hiss({ f: [900, [200, 0.2]], q: 0.7, g: 0.5, d: 0.25, t: now }); },
     tick(now) { blip({ f: [1500], g: 0.1, d: 0.03, t: now }); },
+    /* An empty construction site at night. */
+    cricket(now) { for (let i = 0; i < 9; i++) blip({ f: [4300 + (i % 3) * 60], g: 0.09, d: 0.035, t: now + Math.floor(i / 3) * 0.32 + (i % 3) * 0.05 }); },
+    /* A sheep, according to a sawtooth. */
+    baa(now, k = Math.random()) {
+      const f = 300 + k * 130;
+      blip({ type: 'sawtooth', f: [f, [f * 1.1, 0.05], [f * 0.94, 0.1], [f * 1.08, 0.15], [f * 0.92, 0.2], [f * 1.05, 0.25], [f * 0.8, 0.42]], g: 0.13, d: 0.44, attack: 0.04, t: now });
+    },
     dodge(now) { blip({ f: [420, [900, 0.09]], g: 0.12, d: 0.11, t: now }); },
     /* Sad trombone. Four notes of pure disappointment. */
     lame(now) {

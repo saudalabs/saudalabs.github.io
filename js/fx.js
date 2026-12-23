@@ -49,6 +49,8 @@ window.SaudaFX = (() => {
   const ash = [];       // everything small, round and sad
   const shards = [];
   const bricks = [];
+  const tossed = []; // bricks on their way from your click to the wall
+  const slabs = [];  // the block that stands where you clicked
   const arcs = [];
   const labels = [];
   const jobs = [];
@@ -247,7 +249,7 @@ window.SaudaFX = (() => {
   /* ---------- the loop ---------- */
 
   function busy() {
-    return jobs.length || sparks.list.length || ash.length || shards.length || bricks.length ||
+    return jobs.length || sparks.list.length || ash.length || shards.length || bricks.length || tossed.length || slabs.length ||
       arcs.length || labels.length || crew.length || guests.size;
   }
 
@@ -276,6 +278,7 @@ window.SaudaFX = (() => {
     // Second half: the canvas goes where the action is, and only then we draw.
     if (park()) {
       drawBricks();
+      drawTossed();
       drawShards();
       drawAsh();
       for (const sketch of sketches) sketch();
@@ -359,6 +362,20 @@ window.SaudaFX = (() => {
       reach(b.x - 1, b.at - 1, b.x + b.w + 1, b.at + b.h + 1);
       return true;
     });
+    sweep(tossed, b => {
+      b.life -= dt;
+      if (b.life <= 0) return false;
+      const k = 1 - b.life / b.max;
+      b.at = [b.x0 + (b.x1 - b.x0) * k, b.y0 + (b.y1 - b.y0) * k - Math.sin(k * Math.PI) * b.arc, k];
+      reach(b.at[0] - 26, b.at[1] - 26, b.at[0] + 26, b.at[1] + 26);
+      return true;
+    });
+    sweep(slabs, b => {
+      b.life -= dt;
+      if (b.life <= 0) return false;
+      reach(b.x - 60, b.y - 50, b.x + 60, b.y + 50);
+      return true;
+    });
     sweep(shards, s => {
       s.life -= dt;
       if (s.life <= 0) return false;
@@ -407,6 +424,38 @@ window.SaudaFX = (() => {
       ctx.strokeRect(b.x, b.at, b.w, b.h);
     }
     ctx.globalAlpha = 1;
+  }
+
+  function drawTossed() {
+    for (const b of tossed) {
+      ctx.save();
+      ctx.translate(b.at[0], b.at[1]);
+      ctx.rotate(b.spin * (1 - b.at[2]));
+      ctx.fillStyle = b.color;
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+      ctx.strokeRect(-b.w / 2, -b.h / 2, b.w, b.h);
+      ctx.restore();
+    }
+    for (const b of slabs) { // three courses of stone, slammed into place
+      const k = 1 - b.life / b.max;
+      const s = k < 0.22 ? 1.5 - k * 2.27 : 1;
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.scale(s, s);
+      ctx.globalAlpha = Math.min(1, (1 - k) * 3);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = b.edge;
+      if (b.edge !== '#2b1c0c') { ctx.shadowColor = b.edge; ctx.shadowBlur = 16; }
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+        const x = -48 + c * 32 + (r % 2 ? 8 : -4);
+        ctx.fillStyle = b.colors[(r * 2 + c) % b.colors.length];
+        ctx.fillRect(x, -27 + r * 18, 30, 16);
+        ctx.strokeRect(x, -27 + r * 18, 30, 16);
+      }
+      ctx.restore();
+    }
   }
 
   /* All the ice in two strokes of the brush, one per tint. Shards shrink instead of
@@ -789,13 +838,28 @@ window.SaudaFX = (() => {
     ensure();
   }
 
+  /* Your click, paid in bricks: they leave from the pointer and land on the wall. */
+  function toss(x, y, r, n = 7) {
+    if (calm) return;
+    const colors = BRICK[document.documentElement.dataset.look] || BRICK.normal;
+    for (let i = 0; i < n; i++) {
+      const life = rnd(0.16, 0.3);
+      tossed.push({ x0: x, y0: y, x1: r.left + r.width * rnd(0.08, 0.92), y1: r.top + r.height * rnd(0.35, 1), at: [x, y, 0], w: 26, h: 14, arc: rnd(10, 70), spin: rnd(-9, 9), color: pick(colors), life, max: life });
+    }
+    ensure();
+  }
+  function slab(x, y, edge = '#2b1c0c', life = 0.42) {
+    slabs.push({ x, y, edge, life, max: life, colors: BRICK[document.documentElement.dataset.look] || BRICK.normal });
+    ensure();
+  }
+
   function zap(x1, y1, x2, y2, color = '#38e8ff', life = 0.18) {
     arcs.push({ x1, y1, x2, y2, color, life, max: life });
     ensure();
   }
 
   return {
-    burn, raise, freeze, assemble, burst, zap, label, tidy, mote, reach, stamp, emitter, calm, small,
+    burn, raise, freeze, assemble, burst, zap, toss, slab, label, tidy, mote, reach, stamp, emitter, calm, small,
     colors: { FIRE, ICE, VOLT },
     crew: {
       call(n) { crewStays = true; callCrew(n); },
@@ -808,6 +872,6 @@ window.SaudaFX = (() => {
     /* Only the game uses these two: where effects may happen, and how to find elements fast. */
     fence(box) { cage = box; },
     locate(fn) { rectOf = fn || ask; },
-    clear() { for (const list of [sparks.list, ash, shards, bricks, arcs, labels]) list.length = 0; }
+    clear() { for (const list of [sparks.list, ash, shards, bricks, tossed, slabs, arcs, labels]) list.length = 0; }
   };
 })();

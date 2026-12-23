@@ -15,8 +15,7 @@ window.SaudaSite = (() => {
   /* ---------- demo videos ----------
      To publish a demo: save it as media/demos/<id>.mp4 (and, if you like,
      <id>.en.vtt / <id>.pt.vtt for captions), then list the id here.
-     Cards ask for ids in data-demo and only show a play button for listed ones,
-     so nobody ever clicks on a video that does not exist. */
+     The clip replaces the drawing on the card. 10 to 20 silent seconds is perfect. */
   const READY_DEMOS = [];
 
   const LOOKS = ['medieval', 'scifi', 'normal'];
@@ -46,7 +45,7 @@ window.SaudaSite = (() => {
   const panels = [...document.querySelectorAll('.tab-panel')];
 
   function showTab(id, { remember = true } = {}) {
-    if (!document.getElementById('tab-' + id)) return;
+    if (!document.getElementById('tab-' + id)) return; // probably a card (#ai-chat-exporter). See cards.js.
     tabs.forEach(b => {
       const on = b.dataset.tab === id;
       b.classList.toggle('active', on);
@@ -178,25 +177,20 @@ window.SaudaSite = (() => {
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
   dialog.addEventListener('close', () => dialog.querySelector('.demo-slot').replaceChildren()); // also stops the sound
 
+  // The card plays the clip by itself: silent, looping, and only while you are looking at it.
+  const watcher = new IntersectionObserver(list => list.forEach(({ target, isIntersecting }) => {
+    if (isIntersecting && !FX.calm) target.play().catch(() => { /* data saver. Respect. */ }); else target.pause();
+  }), { threshold: 0.4 });
+
   document.querySelectorAll('[data-demo]').forEach(card => {
-    const ids = card.dataset.demo.split(' ').filter(id => READY_DEMOS.includes(id));
-    if (!ids.length) return;
-    const row = document.createElement('div');
-    row.className = 'demo-row';
-    ids.forEach(id => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'demo-btn';
-      b.addEventListener('click', () => openDemo(id, card.querySelector('h3').textContent));
-      row.appendChild(b);
-    });
-    card.querySelector('.p-visual').appendChild(row);
-    const label = () => [...row.children].forEach((b, i) => {
-      b.textContent = ids.length > 1 ? `▶ ${ids[i].startsWith('x-') ? 'X' : 'IG'}` : `▶ ${I18n.t('demo.watch')}`;
-      b.setAttribute('aria-label', `${I18n.t('demo.watch')}: ${ids[i]}`);
-    });
-    label();
-    document.addEventListener('sauda:lang', label);
+    const id = card.dataset.demo;
+    if (!READY_DEMOS.includes(id)) return;
+    const clip = document.createElement('video');
+    Object.assign(clip, { src: `media/demos/${id}.mp4`, muted: true, loop: true, playsInline: true, preload: 'none', className: 'demo-loop' });
+    clip.setAttribute('aria-label', `${I18n.t('demo.watch')}: ${id}`);
+    clip.addEventListener('click', () => openDemo(id, card.querySelector('h3').textContent));
+    card.querySelector('.p-visual').replaceChildren(clip);
+    watcher.observe(clip);
   });
 
   /* ---------- opening the doors ---------- */
@@ -214,6 +208,50 @@ window.SaudaSite = (() => {
   I18n.apply();
   setLook(root.dataset.look, root.dataset.mode, { save: false });
   if (store.get('crown') === '1') root.dataset.crown = '1';
+  /* The instrument panel of the sci-fi look: where you are, what time it is in the lab, how far down you went. */
+  const hud = document.getElementById('hud');
+  const [ruler, left, right] = hud.children;
+  const clock = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  let pilot = [0, 0];
+  let queued = false;
+  function instruments() {
+    queued = false;
+    if (document.hidden || getComputedStyle(hud).display === 'none') return;
+    const room = document.documentElement.scrollHeight - window.innerHeight;
+    const at = room > 0 ? Math.min(1, window.scrollY / room) : 0;
+    ruler.style.setProperty('--at', at.toFixed(3));
+    left.textContent = `LAB  27.60°S 48.52°W\n${I18n.t('hud.clock')}  ${clock.format(new Date())}`;
+    right.textContent = `X ${String(pilot[0]).padStart(4, '0')}  Y ${String(pilot[1]).padStart(4, '0')}\n${I18n.t('hud.depth')} ${String(Math.round(at * 100)).padStart(3, '0')}%`;
+  }
+  const later = () => { if (!queued) { queued = true; requestAnimationFrame(instruments); } };
+  setInterval(later, 1000);
+  window.addEventListener('scroll', later, { passive: true });
+  window.addEventListener('pointermove', e => { pilot = [Math.round(e.clientX), Math.round(e.clientY)]; later(); }, { passive: true });
+
+  /* Sci-fi look: a scanner goes over everything on screen, one panel after the other, four times a minute. */
+  function scan(el) {
+    const r = el.getBoundingClientRect();
+    const beam = document.createElement('i');
+    beam.className = 'beam';
+    beam.setAttribute('aria-hidden', 'true');
+    beam.style.cssText = `left: ${r.left + window.scrollX}px; top: ${r.top + window.scrollY}px; width: ${r.width}px; height: ${r.height}px`;
+    document.body.appendChild(beam);
+    beam.addEventListener('animationend', () => beam.remove());
+    setTimeout(() => beam.remove(), 2500); // in case somebody switched the animation off
+  }
+  if (!FX.calm) setInterval(() => {
+    if (root.dataset.look !== 'scifi' || document.hidden || root.classList.contains('gated') || root.classList.contains('playing')) return;
+    piecesInView().filter(el => !el.classList.contains('unbuilt')).forEach((el, i) => setTimeout(() => {
+      if (root.dataset.look === 'scifi' && !root.classList.contains('playing')) scan(el);
+    }, i * 170));
+  }, 16000);
+
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
+    const what = b.dataset.copy;
+    const done = () => window.SaudaToys.say(I18n.t('copy.done', { what }), 2.5);
+    if (navigator.clipboard) navigator.clipboard.writeText(what).then(done, () => {}); // no clipboard? The name is written right there.
+  }));
+
   if (location.hash) showTab(location.hash.slice(1), { remember: false });
   window.addEventListener('hashchange', () => showTab(location.hash.slice(1) || 'portfolio', { remember: false }));
 
