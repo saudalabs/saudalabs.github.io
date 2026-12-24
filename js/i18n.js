@@ -102,7 +102,7 @@ window.SaudaI18n = (() => {
     'y1.text': 'Para alguém que só queria saber de jogos online, parecia uma escolha lógica, também é carreira de meu irmão e muitos amigos (computação e afins). \nMe interessei mais por pessoas, e achei o trabalho com diodo e transistor frustrante e solitário, não completando a formação técnica. Hoje percebo que não tinha tanto a ver com a área de trabalho, e sim com como e com quem se trabalha.',
     'y2.when': '2017 → 2026', 'y2.title': 'Psicologia na UFSC',
     'y2.text': 'Entrei em 2017 e me formo agora. Demorou: não fiz as aulas online na pandemia e fui trabalhar como coach de League of Legends. Acabou que tive que parar de trabalhar com lol para completar o curso!\nAprendi principalmente sobre programação de condições para desenvolver comportamentos (programação de ensino). Filosofia da ciência. Análise do comportamento e TCC.',
-    'y3.when': '2018, 2023', 'y3.title': 'Biofeedback cardiorrespiratório',
+    'y3.when': '2018, 2022, 2023', 'y3.title': 'Biofeedback cardiorrespiratório',
     'y3.text': 'No Laboratório de Educação Cerebral da UFSC, fiz estágio em biofeedback cardiorrespiratório (com cintas Polar), principalmente como apoio para treino de respiração focado em ansiedade pré-competitiva. Hoje o <strong>Voo Calmo</strong>, meu simulador para quem tem medo de avião, também conecta com as cintas!',
     'y4.when': '2017 → 2021', 'y4.title': 'Desafiante, live e YouTube',
     'y4.text': 'Peguei Desafiante em league of legends no servidor brasileiro pela primeira vez em 2017. Fiz live na Twitch de 2019 a 2021 e comecei o canal SaudaLoL em 2020. O que eu mais curtia era inventar estratégia (era meu jeito de me divertir e conseguir um ranking alto sendo "ruim" mecanicamente).',
