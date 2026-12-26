@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b111b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
 <title>FIZZ · SaudaLabs</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -72,17 +74,22 @@
       </div>
     </div>
 
-    <!-- Controles táteis gigantes (polegar-friendly + acessíveis no PC) -->
-    <div class="controls" id="controls">
+    <!-- Controles táteis gigantes (3 botões claros: Chacoalhar, Escutar, Abrir — perfeito no PC e no celular!) -->
+    <div class="controls controls-3" id="controls">
+      <button type="button" class="ctrl shake-btn" id="shakeBtn">
+        <span class="c-ic">🫧</span>
+        <span class="c-lbl" id="lblShake">CHACOALHAR</span>
+        <span class="c-sub" id="subShake">Espaço · clique · ou agite</span>
+      </button>
       <button type="button" class="ctrl listen-btn" id="listenBtn">
         <span class="c-ic">👂</span>
-        <span class="c-lbl" id="lblListen">SEGURE P/ ESCUTAR</span>
-        <span class="c-sub" id="subListen">tecla E · ou encoste no ouvido</span>
+        <span class="c-lbl" id="lblListen">ESCUTAR</span>
+        <span class="c-sub" id="subListen">segure E · ou no ouvido</span>
       </button>
       <button type="button" class="ctrl open-btn" id="openBtn">
         <span class="c-ic">🍾</span>
-        <span class="c-lbl" id="lblOpen">ABRIR TAMPA!</span>
-        <span class="c-sub" id="subOpen">arraste p/ cima ou Enter</span>
+        <span class="c-lbl" id="lblOpen">ABRIR!</span>
+        <span class="c-sub" id="subOpen">Enter · arriscar agora</span>
       </button>
     </div>
 
@@ -109,5 +116,6 @@
 </div>
 <script src="audio.js"></script>
 <script src="game.js"></script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('./sw.js').catch(() => {}); }</script>
 </body>
 </html>

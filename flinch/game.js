@@ -41,13 +41,13 @@
   const TRIALS_META = [
     {
       id: "statue", ic: "🗿",
-      pt: ["Estátua de Mármore", "Fique 5,5s sem mexer o celular (ou mantenha o cursor imóvel dentro do círculo)."],
-      en: ["Marble Statue", "Hold dead still for 5.5s (or keep cursor frozen inside the ring)."]
+      pt: ["Estátua de Mármore", "Celular: fique imóvel 5,5s. PC: mantenha o mouse PARADO dentro do círculo central!"],
+      en: ["Marble Statue", "Phone: hold still 5.5s. Desktop: keep your cursor STILL inside the center ring!"]
     },
     {
       id: "angle", ic: "🧭",
-      pt: ["Ângulo Cego", "Incline o celular para os lados (ou arraste horizontalmente) guiado SÓ pelo som até travar no tom puro por 2s!"],
-      en: ["Blind Angle", "Tilt your phone sideways (or drag horizontally) guided ONLY by audio until pure tone locks for 2s!"]
+      pt: ["Ângulo Cego", "Incline o celular (ou use ←/→ ou arraste o mouse) guiado SÓ pelo som até travar no tom puro por 2s!"],
+      en: ["Blind Angle", "Tilt your phone (or use ←/→ or move mouse) guided ONLY by audio until pure tone locks for 2s!"]
     },
     {
       id: "snap", ic: "⚡",
@@ -97,6 +97,8 @@
   // Estados por teste
   let motionEnergy = 0, gammaAngle = 0, pointerAngle = 0;
   let pointerX = 0, pointerY = 0, lastPX = null, lastPY = null, ptrVel = 0;
+  let pointerInsideArena = false;
+  let arrowLeft = false, arrowRight = false;
   let hasMotionSensor = false, hasOrientSensor = false;
   let targetAngle = 25, angleHold = 0;
   let snapArmed = false, snapFrozenAt = 0;
@@ -289,6 +291,8 @@
     // Decaimento suave das energias de movimento
     motionEnergy = Math.max(0, motionEnergy - dt * 3.8);
     ptrVel = Math.max(0, ptrVel - dt * 4.5);
+    if (arrowLeft) pointerAngle = Math.max(-65, pointerAngle - dt * 62);
+    if (arrowRight) pointerAngle = Math.min(65, pointerAngle + dt * 62);
     const liveTremor = Math.min(1.5, Math.max(motionEnergy, ptrVel));
 
     const w = cv.clientWidth, h = cv.clientHeight;
@@ -311,11 +315,19 @@
       if (id === "statue") {
         const dur = 5.5;
         const pct = Math.min(1, elapsed / dur);
+        // No PC (sem acelerômetro), exige manter cursor estável dentro do anel após 1.1s de acomodação!
+        let outPenalty = false;
+        if (!hasMotionSensor && pointerInsideArena) {
+          const distC = Math.hypot(pointerX - cx, pointerY - cy);
+          if (elapsed > 1.1 && distC > 94) outPenalty = true;
+          ctx.fillStyle = distC <= 94 ? "rgba(52,211,153,.85)" : "rgba(248,113,113,.9)";
+          ctx.beginPath(); ctx.arc(pointerX, pointerY, 6, 0, Math.PI * 2); ctx.fill();
+        }
         // Desenha anel de foco + bolha de tremor
         ctx.strokeStyle = "rgba(56,189,248,.25)";
         ctx.lineWidth = 10;
         ctx.beginPath(); ctx.arc(cx, cy, 88, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = liveTremor > 0.65 ? "#f87171" : "#34d399";
+        ctx.strokeStyle = (liveTremor > 0.65 || outPenalty) ? "#f87171" : "#34d399";
         ctx.beginPath(); ctx.arc(cx, cy, 88, -Math.PI / 2, -Math.PI / 2 + pct * Math.PI * 2); ctx.stroke();
 
         const dotR = 16 + liveTremor * 48;
@@ -324,8 +336,12 @@
         ctx.fillStyle = "#eef3fa";
         ctx.font = "800 28px ui-monospace, monospace"; ctx.textAlign = "center";
         ctx.fillText((dur - elapsed).toFixed(1) + "s", cx, cy + 10);
+        if (!hasMotionSensor) {
+          ctx.fillStyle = "#93a4bc"; ctx.font = "600 12px system-ui";
+          ctx.fillText(lang === "pt" ? "Deixe o mouse parado dentro do anel" : "Keep cursor still inside the ring", cx, cy + 116);
+        }
 
-        if (elapsed > 0.7 && liveTremor > 0.88) finishTrial(false);
+        if (elapsed > 1.1 && (liveTremor > 0.88 || outPenalty)) finishTrial(false);
         else if (elapsed >= dur) finishTrial(true);
       }
       else if (id === "angle") {
@@ -468,11 +484,14 @@
   }
 
   $("arena").addEventListener("pointermove", (e) => {
+    const rect = $("arena").getBoundingClientRect();
+    pointerX = e.clientX - rect.left;
+    pointerY = e.clientY - rect.top;
+    pointerInsideArena = true;
     if (!running) return;
     const id = TRIALS_META[trialIdx].id;
-    const rect = $("arena").getBoundingClientRect();
     if (id === "angle") {
-      pointerAngle = ((e.clientX - rect.left) / rect.width - 0.5) * 130;
+      pointerAngle = ((pointerX) / rect.width - 0.5) * 130;
       return;
     }
     if (lastPX !== null) {
@@ -481,6 +500,7 @@
     }
     lastPX = e.clientX; lastPY = e.clientY;
   });
+  $("arena").addEventListener("pointerleave", () => { pointerInsideArena = false; });
 
   // Botão Hold / Snap
   const hb = $("holdBtn");
@@ -501,12 +521,18 @@
   hb.addEventListener("pointercancel", upAct);
 
   window.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") arrowLeft = true;
+    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") arrowRight = true;
     if (e.code === "Space" && !e.repeat) {
       if (!$("interOverlay").classList.contains("hidden")) { e.preventDefault(); startTrial(); }
       else if (running) downAct(e);
     }
   });
-  window.addEventListener("keyup", (e) => { if (e.code === "Space") upAct(); });
+  window.addEventListener("keyup", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") arrowLeft = false;
+    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") arrowRight = false;
+    if (e.code === "Space") upAct();
+  });
 
   $("startBtn").onclick = async () => {
     FlinchAudio.ensure();

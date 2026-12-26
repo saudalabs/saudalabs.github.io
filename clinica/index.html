@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#070d19" />
+<title>Suíte Exposição 3D · Voo Calmo, Palco Calmo & Volante Calmo — SaudaLabs</title>
+<style>
+  :root {
+    --bg: #070d19; --card: #111b2e; --card2: #17233b; --border: #25385c;
+    --text: #eef4ff; --muted: #94a8c7; --accent: #38bdf8; --accent2: #f97316; --green: #22c55e; --purple: #a855f7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at 18% 8%, rgba(56,189,248,.16), transparent 44%),
+                radial-gradient(circle at 86% 12%, rgba(249,115,22,.14), transparent 40%), var(--bg);
+    color: var(--text); line-height: 1.55;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 18px 72px; }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; border-radius: 10px;
+    font-size: 13.5px; font-weight: 700; cursor: pointer;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    transition: transform .12s, border-color .15s;
+  }
+  .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .btn.pri { background: var(--accent); color: #051322; border-color: transparent; }
+  .btn.hot { background: linear-gradient(135deg, #f97316, #fbbf24); color: #190d03; border-color: transparent; }
+  .btn.green { background: rgba(34,197,94,.18); color: #86efac; border-color: rgba(34,197,94,.45); }
+
+  .hero {
+    background: rgba(17,27,46,.82); border: 1px solid var(--border); border-radius: 22px;
+    padding: 28px; box-shadow: 0 22px 54px rgba(0,0,0,.42);
+  }
+  .eyebrow {
+    display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+    letter-spacing: .05em; text-transform: uppercase;
+    background: rgba(56,189,248,.16); color: var(--accent); border: 1px solid rgba(56,189,248,.38);
+  }
+  .hero h1 { margin: 12px 0 8px; font-size: clamp(26px, 3.6vw, 40px); line-height: 1.12; }
+  .hero p { margin: 0; color: var(--muted); max-width: 780px; font-size: 15.5px; }
+  .trust-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .chip {
+    font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px;
+    background: rgba(15,23,42,.7); border: 1px solid var(--border); color: var(--text);
+  }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; margin-top: 24px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+    padding: 20px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 14px 36px rgba(0,0,0,.35);
+  }
+  .card.live { border-color: rgba(56,189,248,.55); }
+  .visual {
+    height: 132px; border-radius: 13px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 6px; font-size: 42px;
+    border: 1px solid rgba(255,255,255,.08);
+  }
+  .v-palco { background: radial-gradient(circle at 50% 25%, rgba(249,115,22,.34), #0c1424 78%); }
+  .v-volante { background: radial-gradient(circle at 50% 25%, rgba(56,189,248,.34), #0c1424 78%); }
+  .v-voo { background: radial-gradient(circle at 50% 25%, rgba(168,85,247,.34), #0c1424 78%); }
+  .visual small { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #cbd5e1; }
+  .card h2 { margin: 0; font-size: 20px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .badge {
+    font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; text-transform: uppercase;
+  }
+  .b-live { background: rgba(34,197,94,.18); color: #86efac; border: 1px solid rgba(34,197,94,.42); }
+  .b-local { background: rgba(168,85,247,.2); color: #d8b4fe; border: 1px solid rgba(168,85,247,.42); }
+  .card p { margin: 0; color: var(--muted); font-size: 14px; }
+  .card ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+  .card ul li { margin-bottom: 4px; }
+  .actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; }
+
+  .spec-box {
+    margin-top: 26px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 22px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px;
+  }
+  .spec-box h3 { margin: 0 0 6px; font-size: 15px; color: var(--accent); }
+  .spec-box p { margin: 0; font-size: 13px; color: var(--muted); }
+
+  .foot-note {
+    margin-top: 24px; padding: 14px 16px; border-radius: 12px;
+    background: rgba(15,23,42,.65); border: 1px solid var(--border);
+    font-size: 12.5px; color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="btn" href="../index.html">← SaudaLabs</a>
+    <div style="display:flex;gap:8px">
+      <button class="btn" id="btnLang" type="button">EN</button>
+      <a class="btn hot" href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener" id="ctaTop">💬 Solicitar Piloto / Personalização</a>
+    </div>
+  </div>
+
+  <section class="hero">
+    <span class="eyebrow" id="tEyebrow">🧠 SAUDALABS · SUÍTE CLÍNICA DE EXPOSIÇÃO 3D & WEBXR</span>
+    <h1 id="tTitle">Três simuladores 3D locais para dessensibilização sistemática e exposição graduada.</h1>
+    <p id="tLead">
+      Desenvolvidos em Florianópolis para clínicas de psicologia, escolas de oratória e programas de direção para habilitados. Rodam 100% no navegador (PC, celular ou óculos VR) — <strong>zero nuvem, zero envio de áudio/vídeo, zero atrito com LGPD</strong> — com suporte nativo à cinta cardíaca <strong>Polar BLE</strong> e controle em duas telas.
+    </p>
+    <div class="trust-row">
+      <span class="chip">🔒 100% Local-First (LGPD)</span>
+      <span class="chip">❤️ Cinta Polar BLE (BPM + RMSSD)</span>
+      <span class="chip">📱 Controle em 2 Telas (Terapeuta + Paciente)</span>
+      <span class="chip">📊 Relatório HTML/PDF + CSV + JSON</span>
+      <span class="chip">🥽 Pronto para WebXR / VR</span>
+    </div>
+  </section>
+
+  <section class="grid">
+    <!-- PALCO CALMO -->
+    <article class="card live">
+      <div class="visual v-palco">
+        <span>🎭🎤</span>
+        <small>Glossofobia · Oratória · Música</small>
+      </div>
+      <h2>Palco Calmo <span class="badge b-live">Demo Ao Vivo</span></h2>
+      <p id="pPalco">Exposição gradual ao medo de falar em público, bancas, entrevistas e apresentações musicais — de 1 ouvinte até um auditório com 48 pessoas reativas.</p>
+      <ul>
+        <li>Plateia 3D articulada e clicável (acolhedora, neutra, distraída ou cética).</li>
+        <li>3 perfis: <strong>Oratória</strong>, <strong>Música/Show</strong> (pedestal, partitura e retornos) e <strong>Corporativo</strong>.</li>
+        <li>Perguntas faladas (TTS + modo Terapeuta ao vivo) personalizáveis por assento.</li>
+        <li>Protocolos Craske (expectativa) + Wolpe (suavização em SUDS ≥ 75 + respiração 4-2-6).</li>
+      </ul>
+      <div class="actions">
+        <a class="btn pri" href="palcocalmo/index.html?modo=demo">▶ Abrir Demo 3D Agora</a>
+        <a class="btn" href="palcocalmo/index.html">Escolher Modo</a>
+      </div>
+    </article>
+
+    <!-- VOLANTE CALMO -->
+    <article class="card live">
+      <div class="visual v-volante">
+        <span>🚗🌉</span>
+        <small>Amaxofobia · Medo de Dirigir</small>
+      </div>
+      <h2>Volante Calmo <span class="badge b-live">Demo Ao Vivo</span></h2>
+      <p id="pVolante">Cabine 3D em primeira pessoa com 6 níveis graduados — da garagem até a <strong>Ponte sobre o Mar (estilo Floripa)</strong> e rodovia chuvosa com túnel.</p>
+      <ul>
+        <li>6 cenários: Garagem, Estacionamento, Rua Calma, Avenida + Semáforos, Ponte Pênsil e Rodovia/Túnel.</li>
+        <li>6 eventos ao vivo: buzina atrás, farol alto no retrovisor, sinal vermelho, caminhão ultrapassando, troca de faixa e chuva súbita com limpadores.</li>
+        <li>Piloto automático ou direção assistida (teclas A/D) + <strong>Acostamento / Pausa Segura</strong> com pisca-alerta.</li>
+      </ul>
+      <div class="actions">
+        <a class="btn pri" href="volantecalmo/index.html?modo=demo">▶ Abrir Demo 3D Agora</a>
+        <a class="btn" href="volantecalmo/index.html">Escolher Modo</a>
+      </div>
+    </article>
+
+    <!-- VOO CALMO -->
+    <article class="card">
+      <div class="visual v-voo">
+        <span>✈️☁️</span>
+        <small>Aerofobia · Medo de Voar</small>
+      </div>
+      <h2>Voo Calmo <span class="badge b-local">Suíte Completa Local</span></h2>
+      <p id="pVoo">Jornada completa de 14 etapas — da mala no quarto e trajeto de carro ao embarque, decolagem, turbulência graduável, avisos sonoros e pouso.</p>
+      <ul>
+        <li>Cabine 3D detalhada com janela regulável, copo d'água responsivo à turbulência e avisos de cabine.</li>
+        <li>Integração nativa com cinta cardíaca Polar BLE (BPM/HRV) + modo sala HTTPS em 2 dispositivos.</li>
+        <li>Pacote completo (~25 MB offline) disponível em piloto gratuito de 30 dias para clínicas parceiras.</li>
+      </ul>
+      <div class="actions">
+        <a class="btn green" href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener">📩 Pedir Acesso Piloto (30 dias grátis)</a>
+      </div>
+    </article>
+  </section>
+
+  <section class="spec-box">
+    <div>
+      <h3>🔬 Baseado em Evidências</h3>
+      <p>Suporte nativo tanto à <strong>Dessensibilização Sistemática (Wolpe)</strong> quanto à <strong>Exposição Inibitória (Craske)</strong> com registro de expectativas pré/pós e comportamentos de segurança.</p>
+    </div>
+    <div>
+      <h3>🛡️ Sigilo &amp; Zero Nuvem</h3>
+      <p>Nenhum nome de paciente, áudio ou métrica sai do navegador. O modo 2 aparelhos cria uma ponte temporária apenas na rede Wi-Fi local da clínica.</p>
+    </div>
+    <div>
+      <h3>🛠️ Cenários Sob Medida</h3>
+      <p>Precisa de um ambiente específico (elevador, altura, agulha, metrô, entrevista específica)? Construo cenários sob medida para clínicas e escolas.</p>
+    </div>
+  </section>
+
+  <div class="foot-note" id="tDisc">
+    <strong>Aviso clínico:</strong> os simuladores da Suíte Exposição 3D são ferramentas de apoio à prática profissional ou auto-treino graduado. Não realizam diagnóstico nem substituem psicoterapia ou avaliação profissional. Desenvolvido por Fabrice · SaudaLabs (Florianópolis, SC).
+  </div>
+</div>
+
+<script>
+  let lang = (navigator.language || '').toLowerCase().startsWith('pt') ? 'pt' : 'en';
+  const btn = document.getElementById('btnLang');
+  function paint() {
+    const pt = lang === 'pt';
+    btn.textContent = pt ? 'EN' : 'PT-BR';
+    document.getElementById('tEyebrow').textContent = pt
+      ? '🧠 SAUDALABS · SUÍTE CLÍNICA DE EXPOSIÇÃO 3D & WEBXR'
+      : '🧠 SAUDALABS · 3D & WEBXR CLINICAL EXPOSURE SUITE';
+    document.getElementById('tTitle').textContent = pt
+      ? 'Três simuladores 3D locais para dessensibilização sistemática e exposição graduada.'
+      : 'Three local-first 3D simulators for systematic desensitization & graded exposure.';
+    document.getElementById('tLead').innerHTML = pt
+      ? 'Desenvolvidos em Florianópolis para clínicas de psicologia, escolas de oratória e programas de direção para habilitados. Rodam 100% no navegador (PC, celular ou óculos VR) — <strong>zero nuvem, zero envio de áudio/vídeo, zero atrito com LGPD</strong> — com suporte nativo à cinta cardíaca <strong>Polar BLE</strong> e controle em duas telas.'
+      : 'Built in Florianópolis for psychology clinics, public speaking schools, and fear-of-driving programs. Runs 100% in the browser (desktop, phone, or WebXR headset) — <strong>zero cloud, zero audio/video upload, full privacy</strong> — with native <strong>Polar BLE</strong> heart-rate biofeedback and live two-device control.';
+    document.getElementById('ctaTop').textContent = pt ? '💬 Solicitar Piloto / Personalização' : '💬 Request Pilot / Custom Scene';
+  }
+  btn.onclick = () => { lang = lang === 'pt' ? 'en' : 'pt'; paint(); };
+  paint();
+</script>
+</body>
+</html>

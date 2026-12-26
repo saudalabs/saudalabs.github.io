@@ -52,9 +52,10 @@
       sub: "Sem barra de pressão. Confie no som do vidro.",
       start: "🫧 PEGAR A GARRAFA",
       daily: "📅 Garrafa do Dia", endless: "♾️ Infinito", party: "🍻 Passa a Garrafa",
-      foot: "Celular: chacoalhe de verdade · PC: arraste rápido ou aperte Espaço",
-      listen: "SEGURE P/ ESCUTAR", listenSub: "tecla E · ou encoste no ouvido",
-      open: "ABRIR TAMPA!", openSub: "arraste p/ cima ou Enter",
+      foot: "Celular: chacoalhe de verdade · PC: aperte Espaço, clique em Chacoalhar ou arraste a garrafa",
+      shake: "CHACOALHAR", shakeSub: "Espaço · clique · ou agite",
+      listen: "ESCUTAR", listenSub: "segure E · ou no ouvido",
+      open: "ABRIR!", openSub: "Enter · arriscar agora",
       cueShake: "Chacoalhe para carregar gás! 🫧",
       cueListen: "👂 Escutando o vidro... ouça o chiado e os estalos!",
       cueReady: "Pressionado! Escute ou abra a tampa antes que estoure.",
@@ -84,9 +85,10 @@
       sub: "No pressure bar. Trust the sound of the glass.",
       start: "🫧 GRAB THE BOTTLE",
       daily: "📅 Daily Bottle", endless: "♾️ Endless", party: "🍻 Pass the Bottle",
-      foot: "Phone: actually shake it · Desktop: drag fast or tap Space",
-      listen: "HOLD TO LISTEN", listenSub: "hold E · or put to your ear",
-      open: "POP THE CAP!", openSub: "drag cap up or press Enter",
+      foot: "Phone: shake it · Desktop: press Space, click Shake, or wiggle the bottle",
+      shake: "SHAKE", shakeSub: "Space · click · or shake",
+      listen: "LISTEN", listenSub: "hold E · or to your ear",
+      open: "POP CAP!", openSub: "Enter · cash out now",
       cueShake: "Shake to build pressure! 🫧",
       cueListen: "👂 Listening to glass... hear the hiss & ticks!",
       cueReady: "Pressurized! Listen closely or pop before it blows.",
@@ -222,6 +224,8 @@
     $("pickEndless").textContent = t.endless;
     $("pickParty").textContent = t.party;
     $("tFoot").textContent = t.foot;
+    if ($("lblShake")) $("lblShake").textContent = t.shake;
+    if ($("subShake")) $("subShake").textContent = t.shakeSub;
     $("lblListen").textContent = t.listen;
     $("subListen").textContent = t.listenSub;
     $("lblOpen").textContent = t.open;
@@ -778,10 +782,12 @@
     initRound(true);
   }
 
-  // --- Eventos Pointer (Desktop drag-to-shake + toque + limpar espuma!) ---
+  // --- Eventos Pointer (Desktop click/drag-to-shake suave + toque sem abertura acidental!) ---
+  let dragMoved = false;
   gameCanvas.addEventListener("pointerdown", (e) => {
     if (state !== "play") return;
     dragging = true;
+    dragMoved = false;
     lastPtrX = e.clientX; lastPtrY = e.clientY; lastPtrT = performance.now();
     gameCanvas.setPointerCapture?.(e.pointerId);
   });
@@ -792,21 +798,32 @@
     const dx = e.clientX - lastPtrX, dy = e.clientY - lastPtrY;
     const dist = Math.hypot(dx, dy);
     const speed = dist / dt; // px/ms
-    // Arrastar rápido pra cima perto da tampa com pressão > 10 abre a garrafa!
-    const rect = gameCanvas.getBoundingClientRect();
-    const relY = (e.clientY - rect.top) / rect.height;
-    if (relY < 0.30 && dy < -28 && pressure > 8) {
-      dragging = false;
-      openBottle();
-      return;
-    }
-    if (speed > 0.65 && dist > 14) {
-      applyShakeEnergy(Math.min(1.4, speed * 0.48), dx);
+    if (speed > 0.38 && dist > 10) {
+      dragMoved = true;
+      applyShakeEnergy(Math.min(1.35, speed * 0.45), dx);
       lastPtrX = e.clientX; lastPtrY = e.clientY; lastPtrT = now;
     }
   });
-  gameCanvas.addEventListener("pointerup", () => { dragging = false; });
+  gameCanvas.addEventListener("pointerup", () => {
+    // Um clique simples na garrafa no PC também chacoalha com prazer tátil!
+    if (dragging && !dragMoved && state === "play") {
+      applyShakeEnergy(0.68, (Math.random() - 0.5) * 2);
+    }
+    dragging = false;
+  });
   gameCanvas.addEventListener("pointercancel", () => { dragging = false; });
+
+  // Botão dedicado CHACOALHAR (PC + toque com 1 mão!)
+  const sBtn = $("shakeBtn");
+  if (sBtn) {
+    sBtn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (state !== "play") return;
+      sBtn.classList.add("pumping");
+      applyShakeEnergy(0.75, Math.random() < 0.5 ? -1 : 1);
+      setTimeout(() => sBtn.classList.remove("pumping"), 110);
+    });
+  }
 
   // Limpar espuma na tela após explosão
   foamCanvas.addEventListener("pointerdown", (e) => { foamWiping = true; wipeFoamAt(e.clientX, e.clientY); });

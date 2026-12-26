@@ -1,0 +1,14 @@
+{
+  "name": "FLINCH · SaudaLabs",
+  "short_name": "FLINCH",
+  "description": "5 physical composure trials in 60 seconds. Daily fakeout, 3 sarcastic examiners.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b111b",
+  "theme_color": "#0b111b",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
