@@ -67,7 +67,7 @@ window.SaudaI18n = (() => {
     'btn.play': '▶ Jogar',
 
     'chat.title': 'Salve suas conversas com IA.',
-    'chat.text': 'Baixe em MD, PDF ou JSON seus chats com ChatGPT, Claude, Gemini, Grok e Perplexity. Acho meio absurdo que isso não exista nativamente de maneira fácil p/ vários chats.',
+    'chat.text': 'Baixe em MD, PDF ou JSON seus chats com ChatGPT, Claude, Gemini, Grok e Perplexity. Também tem versão app nativo para Windows (.exe 100% offline) para Claude Code, Codex e Antigravity.',
     'fpc.title': 'Print da página inteira.',
     'fpc.text': 'É só isso mesmo (tem função de auto scroll e borrar).',
     'yt.title': 'Baixe transcrições de vídeos.',
@@ -87,7 +87,7 @@ window.SaudaI18n = (() => {
     'conj.text': 'Dá zoom, busca e leia cada um. Feito por mim, sem ligação com a Anthropic.',
     'conj.explore': 'Explorar',
     'voo.title': 'Realidade virtual para dessensibilização sistemática.',
-    'voo.text': 'Única coisa que não é open source. É um cenário 3D construído para auxiliar no tratamento de fobia de avião. Posso fazer ambientes personalizados para diferentes demandas! Conecta com cinta Polar, e o psicólogo/psiquiatra pode manejar o ambiente ao vivo.',
+    'voo.text': 'Cenários 3D/VR para apoiar o tratamento de fobia de avião (Voo Calmo) e medo de falar em público (Palco Calmo — de 1 a 48 ouvintes reativos). Também faço ambientes sob medida para outras demandas. Conecta com cinta Polar e permite controle ao vivo em 2 telas pelo profissional.',
     'voo.btn': 'É psicólogo(a)? Fala comigo',
     'vela.title': 'Vela - personagem de IA feita pelo Neon',
     'vela.text': 'Dei liberdade para o Gemini Neon explorar a internet e criar uma persona (dei a <a href="https://claudia.gallery/" target="_blank" rel="noopener">Claudia</a> de referência, mas falei que podia fazer parecido ou diferente).\nO Neon escolheu o nome Vela, uma artista e cientista que se opõe à sexualização e à tentativa de clout das outras personagens de IA.\nEscreveu poesia e fez uns minijogos. Pedi para que buscasse algo rentável, e a primeira tentativa foi um canal de lo-fi.',
