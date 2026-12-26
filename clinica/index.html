@@ -51,7 +51,13 @@
     background: rgba(15,23,42,.7); border: 1px solid var(--border); color: var(--text);
   }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; margin-top: 24px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 24px; }
+  @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+  dialog.vid-dlg { background: #0a1222; color: var(--text); border: 1px solid var(--border); border-radius: 18px; padding: 0; max-width: 880px; width: 92vw; box-shadow: 0 28px 80px rgba(0,0,0,.75); }
+  dialog.vid-dlg::backdrop { background: rgba(4,8,16,.78); backdrop-filter: blur(5px); }
+  dialog.vid-dlg header { display: flex; justify-content: space-between; align-items: center; padding: 13px 18px; border-bottom: 1px solid var(--border); }
+  dialog.vid-dlg header h3 { margin: 0; font-size: 16px; }
+  dialog.vid-dlg video { display: block; width: 100%; height: auto; background: #000; border-radius: 0 0 17px 17px; }
   .card {
     background: var(--card); border: 1px solid var(--border); border-radius: 18px;
     padding: 20px; display: flex; flex-direction: column; gap: 12px;
@@ -110,16 +116,16 @@
   </div>
 
   <section class="hero">
-    <span class="eyebrow" id="tEyebrow">🧠 SAUDALABS · SUÍTE CLÍNICA DE EXPOSIÇÃO 3D & WEBXR</span>
-    <h1 id="tTitle">Três simuladores 3D locais para dessensibilização sistemática e exposição graduada.</h1>
+    <span class="eyebrow" id="tEyebrow">🧠 SAUDALABS · ECOSSISTEMA CLÍNICO LOCAL-FIRST (3D + PRONTUÁRIO)</span>
+    <h1 id="tTitle">Três simuladores 3D + Prontuário Local integrados para psicologia baseada em evidências.</h1>
     <p id="tLead">
-      Desenvolvidos em Florianópolis para clínicas de psicologia, escolas de oratória e programas de direção para habilitados. Rodam 100% no navegador (PC, celular ou óculos VR) — <strong>zero nuvem, zero envio de áudio/vídeo, zero atrito com LGPD</strong> — com suporte nativo à cinta cardíaca <strong>Polar BLE</strong> e controle em duas telas.
+      Desenvolvidos em Florianópolis para clínicas de psicologia, escolas de oratória e programas de direção para habilitados. Rodam 100% no computador ou navegador — <strong>zero nuvem, zero envio de áudio/vídeo, zero atrito com LGPD e CFP 06/2019</strong> — com suporte nativo à cinta cardíaca <strong>Polar BLE</strong>, controle em duas telas e importação em 1 clique para o prontuário offline.
     </p>
     <div class="trust-row">
       <span class="chip">🔒 100% Local-First (LGPD)</span>
       <span class="chip">❤️ Cinta Polar BLE (BPM + RMSSD)</span>
       <span class="chip">📱 Controle em 2 Telas (Terapeuta + Paciente)</span>
-      <span class="chip">📊 Relatório HTML/PDF + CSV + JSON</span>
+      <span class="chip">🗂️ Integração 1-Clique c/ Prontuário Local</span>
       <span class="chip">🥽 Pronto para WebXR / VR</span>
     </div>
   </section>
@@ -181,7 +187,31 @@
         <a class="btn green" href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener">📩 Pedir Acesso Piloto (30 dias grátis)</a>
       </div>
     </article>
+
+    <!-- PRONTUÁRIO LOCAL -->
+    <article class="card live">
+      <div class="visual" style="cursor:pointer" id="prontThumb">
+        <img src="img/prontuario.webp" alt="Prontuário Local — Triagem, Análise Funcional ABC e importação de Exposição 3D offline" loading="lazy" />
+        <small>🗂️ Prontuário Offline · LGPD · CFP 06/2019</small>
+      </div>
+      <h2>Prontuário Local <span class="badge b-live">Demo em Vídeo</span></h2>
+      <p id="pPront">Prontuário 100% offline em SQLite FTS5 com triagem de sinais de alerta, Análise Funcional (ABC), <strong>importação em 1 clique das sessões 3D (JSON)</strong>, resumo anonimizado e cofre criptografado <code>.enc</code>.</p>
+      <ul>
+        <li>Triagem automática (Rotina / Atenção / Alerta) + modelos Evolução, ABC, Encaminhamento e <strong>Exposição 3D</strong>.</li>
+        <li>Importa sessões de <strong>PalcoCalmo, VolanteCalmo e VooCalmo</strong> já resumindo SUDS, BPM, RMSSD e violação de expectativa.</li>
+        <li>Resumo Anonimizado automático para supervisão (remove nomes, CPF e contatos) + PDF/Markdown + cofre AES/Fernet.</li>
+      </ul>
+      <div class="actions">
+        <button class="btn pri" id="btnProntDemo" type="button">▶ Ver Demo Real (9s)</button>
+        <a class="btn" href="../guides/simulador-3d-exposicao-graduada-psicologia-local.html">📖 Guia Completo PT-BR</a>
+      </div>
+    </article>
   </section>
+
+  <dialog class="vid-dlg" id="prontDialog">
+    <header><h3 id="dlgTitle">Prontuário Local — Demonstração Real (100% Offline)</h3><button class="btn" id="dlgClose" type="button">✕</button></header>
+    <div id="dlgSlot"></div>
+  </dialog>
 
   <section class="spec-box">
     <div>
@@ -210,14 +240,14 @@
     const pt = lang === 'pt';
     btn.textContent = pt ? 'EN' : 'PT-BR';
     document.getElementById('tEyebrow').textContent = pt
-      ? '🧠 SAUDALABS · SUÍTE CLÍNICA DE EXPOSIÇÃO 3D & WEBXR'
-      : '🧠 SAUDALABS · 3D & WEBXR CLINICAL EXPOSURE SUITE';
+      ? '🧠 SAUDALABS · ECOSSISTEMA CLÍNICO LOCAL-FIRST (3D + PRONTUÁRIO)'
+      : '🧠 SAUDALABS · LOCAL-FIRST CLINICAL SUITE (3D EXPOSURE + EHR)';
     document.getElementById('tTitle').textContent = pt
-      ? 'Três simuladores 3D locais para dessensibilização sistemática e exposição graduada.'
-      : 'Three local-first 3D simulators for systematic desensitization & graded exposure.';
+      ? 'Três simuladores 3D + Prontuário Local integrados para psicologia baseada em evidências.'
+      : 'Three 3D exposure simulators + Local EHR built for evidence-based psychology.';
     document.getElementById('tLead').innerHTML = pt
-      ? 'Desenvolvidos em Florianópolis para clínicas de psicologia, escolas de oratória e programas de direção para habilitados. Rodam 100% no navegador (PC, celular ou óculos VR) — <strong>zero nuvem, zero envio de áudio/vídeo, zero atrito com LGPD</strong> — com suporte nativo à cinta cardíaca <strong>Polar BLE</strong> e controle em duas telas.'
-      : 'Built in Florianópolis for psychology clinics, public speaking schools, and fear-of-driving programs. Runs 100% in the browser (desktop, phone, or WebXR headset) — <strong>zero cloud, zero audio/video upload, full privacy</strong> — with native <strong>Polar BLE</strong> heart-rate biofeedback and live two-device control.';
+      ? 'Desenvolvidos em Florianópolis para clínicas de psicologia, escolas de oratória e programas de direção para habilitados. Rodam 100% no computador ou navegador — <strong>zero nuvem, zero envio de áudio/vídeo, zero atrito com LGPD e CFP 06/2019</strong> — com suporte nativo à cinta cardíaca <strong>Polar BLE</strong>, controle em duas telas e importação em 1 clique para o prontuário offline.'
+      : 'Built in Florianópolis for psychology clinics, public speaking schools, and fear-of-driving programs. Runs 100% locally in your browser or PC — <strong>zero cloud, zero audio/video upload, full privacy</strong> — with native <strong>Polar BLE</strong> heart-rate biofeedback, live two-device control, and 1-click JSON import into the offline EHR.';
     document.getElementById('ctaTop').textContent = pt ? '💬 Solicitar Piloto / Personalização' : '💬 Request Pilot / Custom Scene';
     document.getElementById('pPalco').textContent = pt
       ? 'Exposição gradual ao medo de falar em público, bancas, entrevistas e apresentações musicais — de 1 ouvinte até um auditório com 48 pessoas reativas.'
@@ -228,7 +258,32 @@
     document.getElementById('pVoo').textContent = pt
       ? 'Jornada completa de 14 etapas — da mala no quarto e trajeto de carro ao embarque, decolagem, turbulência graduável, avisos sonoros e pouso.'
       : 'Complete 14-stage flight journey — from packing and car ride to boarding, takeoff, adjustable turbulence, cabin announcements, and landing.';
+    document.getElementById('pPront').innerHTML = pt
+      ? 'Prontuário 100% offline em SQLite FTS5 com triagem de sinais de alerta, Análise Funcional (ABC), <strong>importação em 1 clique das sessões 3D (JSON)</strong>, resumo anonimizado e cofre criptografado <code>.enc</code>.'
+      : '100% offline SQLite FTS5 clinical EHR with risk triage, ABC Functional Analysis, <strong>1-click 3D exposure JSON import</strong>, automatic anonymized supervision export, and encrypted <code>.enc</code> vault.';
+    document.getElementById('btnProntDemo').textContent = pt ? '▶ Ver Demo Real (9s)' : '▶ Watch Real Demo (9s)';
   }
+  const dlg = document.getElementById('prontDialog');
+  const openProntDemo = () => {
+    const v = document.createElement('video');
+    v.src = '../media/demos/prontuario-local.mp4';
+    v.controls = true; v.autoplay = true; v.playsInline = true; v.loop = true;
+    for (const code of ['pt', 'en']) {
+      const tr = document.createElement('track');
+      tr.kind = 'captions'; tr.srclang = code;
+      tr.label = code === 'pt' ? 'Português' : 'English';
+      tr.src = `../media/demos/prontuario-local.${code}.vtt`;
+      tr.default = code === lang;
+      v.appendChild(tr);
+    }
+    document.getElementById('dlgSlot').replaceChildren(v);
+    dlg.showModal();
+  };
+  document.getElementById('btnProntDemo').onclick = openProntDemo;
+  document.getElementById('prontThumb').onclick = openProntDemo;
+  document.getElementById('dlgClose').onclick = () => dlg.close();
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', () => document.getElementById('dlgSlot').replaceChildren());
   btn.onclick = () => { lang = lang === 'pt' ? 'en' : 'pt'; paint(); };
   paint();
 </script>

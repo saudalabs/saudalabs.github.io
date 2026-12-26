@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to export local Claude Code, Codex &amp; Antigravity chats to Obsidian Markdown — SaudaLabs</title>
+<meta name="description" content="Free offline Windows Rust app to search, highlight, and export local Claude Code, Codex, and Antigravity chats to Obsidian Markdown, HTML/PDF, JSON, or ZIP.">
+<link rel="canonical" href="https://saudalabs.github.io/guides/export-claude-code-codex-chats-obsidian.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to export local Claude Code, Codex &amp; Antigravity chats to Obsidian Markdown">
+<meta property="og:description" content="Free offline Windows Rust app to search, highlight, and export local Claude Code, Codex, and Antigravity chats to Obsidian Markdown, HTML/PDF, JSON, or ZIP.">
+<meta property="og:url" content="https://saudalabs.github.io/guides/export-claude-code-codex-chats-obsidian.html">
+<meta property="og:image" content="https://saudalabs.github.io/guides/img/export-claude-code-codex-chats-obsidian.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<style>:root{--bg:#070b14;--panel:#0e1526;--line:rgba(164,184,224,.18);--text:#f3f0e9;--muted:#9aa9c4;--cyan:#22d3ee;--gold:#f5b95b;--green:#34d399}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17.5px/1.64 'Space Grotesk',-apple-system,'Segoe UI',sans-serif}
+header.nav{position:sticky;top:0;z-index:20;background:rgba(7,11,20,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:820px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:8px;color:var(--text);text-decoration:none;font-weight:700;font-size:15px}
+.brand img{width:24px;height:24px;border-radius:6px}
+.links{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.links a{color:var(--muted);text-decoration:none;font-weight:600}
+.links a:hover{color:var(--cyan)}
+main{max-width:760px;margin:0 auto;padding:42px 22px 76px}
+h1{font:400 clamp(32px,5.6vw,48px)/1.12 'Instrument Serif',Georgia,serif;margin:0 0 18px;letter-spacing:-.01em}
+h2{font-size:21px;margin:38px 0 12px;color:#fff}
+p{margin:0 0 16px}
+img.shot,video.shot{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);margin:24px 0;display:block;background:#0b111e}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:22px 0}
+.grid3 img{width:100%;border-radius:12px;border:1px solid var(--line);display:block;margin:0}
+ol,ul{padding-left:22px;margin:0 0 18px}
+li{margin:9px 0}
+a{color:var(--cyan)}
+.cta-row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 8px}
+.b{display:inline-flex;align-items:center;gap:7px;background:var(--gold);color:#171a26;text-decoration:none;font-weight:700;padding:12px 19px;border-radius:12px;font-size:15px}
+.b.sec{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.b:hover{filter:brightness(1.06)}
+pre{background:#0c1322;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 Consolas,monospace;color:#dbeafe;margin:16px 0}
+code{background:#0e1729;padding:2px 6px;border-radius:5px;font-family:Consolas,monospace;font-size:.9em}
+pre code{background:none;padding:0}
+.related{margin-top:46px;padding-top:26px;border-top:1px solid var(--line)}
+.rel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+.rel-card{display:block;padding:13px 15px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:14.5px;font-weight:600;line-height:1.35}
+.rel-card:hover{border-color:var(--cyan);color:var(--cyan)}
+.m{color:var(--muted);font-size:14px;margin-top:28px}</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does it open a local web server or send my chats anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. SaudaLabs AI Conversation Exporter is a single native Rust + WebView2 .exe with zero open TCP ports, zero Python dependencies, and zero network requests."}}, {"@type": "Question", "name": "Which local AI coding tools does it read?", "acceptedAnswer": {"@type": "Answer", "text": "It reads Claude Code (~/.claude/projects), OpenAI Codex (~/.codex/sessions), and Google Antigravity app & CLI (~/.gemini/antigravity) strictly read-only."}}, {"@type": "Question", "name": "Can I export straight to Obsidian with YAML properties?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Turn on YAML header to prepend title, app, project, and date metadata at the top of every exported Markdown file or bulk ZIP."}}, {"@type": "Question", "name": "Can I filter out internal subagent noise?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Subagents and unanswered prompts each have a 3-state switch (Hide, Include, or Only) so your main chats stay clean."}}]}</script>
+</head>
+<body>
+<header class="nav"><div class="nav-in">
+  <a class="brand" href="../index.html#portfolio"><img src="../img/logo-128.png" alt="">SaudaLabs</a>
+  <nav class="links" aria-label="Guides navigation">
+    <a href="index.html">All Guides</a>
+    <a href="../index.html#extensions">Extensions</a>
+    <a href="../clinica/index.html">Clinical 3D</a>
+    <a href="https://github.com/saudalabs" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</div></header>
+<main>
+
+<h1>How to export local Claude Code, Codex &amp; Antigravity chats to Obsidian Markdown</h1>
+<p>Local coding agents save hundreds of giant JSONL and SQLite session files across separate hidden folders on Windows. <strong>SaudaLabs AI Conversation Exporter</strong> is a free, open-source single-file Rust app (<code>.exe</code>) that indexes, searches, and exports all three tools straight to clean Markdown (with YAML frontmatter for Obsidian), printable HTML/PDF, JSON, TXT, or bulk ZIP — completely offline.</p>
+
+<div class="cta-row">
+  <a class="b" href="https://github.com/saudalabs/ai-chat-exporter/raw/master/local-windows-rust/ENTREGAS/SaudaLabs-AI-Exporter.exe">⬇ Download Windows .exe (v1.2)</a>
+  <a class="b sec" href="https://github.com/saudalabs/ai-chat-exporter" target="_blank" rel="noopener">Source code (MIT)</a>
+  <a class="b sec" href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener">☕ Support SaudaLabs</a>
+</div>
+
+<img class="shot" src="img/export-claude-code-codex-chats-obsidian.png" alt="SaudaLabs AI Conversation Exporter v1.2 showing dark mode, brand badges, live search highlights, and Open folder">
+
+<h2>Watch 12-second silent demo</h2>
+<video class="shot" src="../media/demos/ai-chat-exporter.mp4" controls muted playsinline loop preload="metadata">
+  <track kind="captions" srclang="en" label="English" src="../media/demos/ai-chat-exporter.en.vtt" default>
+  <track kind="captions" srclang="pt" label="Português" src="../media/demos/ai-chat-exporter.pt.vtt">
+</video>
+
+<h2>Where your local chats live (read strictly read-only)</h2>
+<ul>
+  <li><strong>Claude Code:</strong> <code>%USERPROFILE%\.claude\projects</code></li>
+  <li><strong>OpenAI Codex:</strong> <code>%USERPROFILE%\.codex\sessions</code></li>
+  <li><strong>Google Antigravity (App &amp; CLI):</strong> <code>%USERPROFILE%\.gemini\antigravity</code></li>
+</ul>
+
+<h2>Steps to export into Obsidian</h2>
+<ol>
+  <li>Download and double-click <code>SaudaLabs-AI-Exporter.exe</code> (uses Windows built-in WebView2 — no Python or installer needed).</li>
+  <li>Filter by app (<strong>Claude Code</strong>, <strong>Antigravity</strong>, or <strong>Codex</strong>), or press <code>/</code> to search titles and message text with live match highlighting (<code>1 / N ↑ ↓</code>).</li>
+  <li>Use the 3-state switches (<strong>Hide / Include / Only</strong>) to keep internal subagent logs out of the way.</li>
+  <li>Check <strong>YAML header</strong> so Obsidian automatically picks up <code>title</code>, <code>app</code>, <code>project</code>, and <code>updated</code> properties.</li>
+  <li>Click <strong>Copy Markdown</strong>, download a single <code>.md</code>, or click <strong>Export as ZIP</strong> to back up your entire filtered list into your vault.</li>
+</ol>
+
+<h2>Prefer automated PowerShell backups? Use the built-in CLI</h2>
+<pre><code>.\SaudaLabs-AI-Exporter.exe --list
+.\SaudaLabs-AI-Exporter.exe --export-all --app all --format md --frontmatter --out obsidian-backup</code></pre>
+
+<h2>What it does not do</h2>
+<p>It never edits, moves, or deletes your original agent logs, and it never opens a local HTTP port or connects to the internet. Currently built for Windows (10/11); macOS and Linux users can inspect the MIT Rust source on GitHub.</p>
+
+<h2>Questions</h2>
+<p><strong>Does it open a local web server or send my chats anywhere?</strong><br>No. All UI-to-backend calls run in-process via WebView2 custom protocol — zero open TCP ports and zero telemetry.</p>
+<p><strong>Can I jump straight to the raw log file on disk?</strong><br>Yes. In v1.2, click <strong>Open folder</strong> in any conversation header to highlight the original log file in Windows Explorer.</p>
+<p><strong>What if I need to export browser chats from ChatGPT or Claude.ai?</strong><br>Use the companion <a href="export-claude-chat-to-markdown-firefox.html">AI Chat Exporter browser extension</a> (Firefox &amp; Chrome).</p>
+
+<section class="related"><h2 style="margin-top:0">More guides & local-first tools</h2><div class="rel-grid"><a class="rel-card" href="simulador-3d-exposicao-graduada-psicologia-local.html"><small style="display:block;color:#9aa9c4;font-weight:500;margin-bottom:4px">PT-BR · Clínica 3D</small>Simulador 3D gratuito de Exposição Graduada para Psicologia (Local / LGPD)</a><a class="rel-card" href="export-claude-chat-to-markdown-firefox.html"><small style="display:block;color:#9aa9c4;font-weight:500;margin-bottom:4px">EN · Firefox</small>How to export a Claude chat to Markdown in Firefox</a><a class="rel-card" href="save-chatgpt-conversation-as-pdf-firefox.html"><small style="display:block;color:#9aa9c4;font-weight:500;margin-bottom:4px">EN · Firefox</small>How to save a ChatGPT conversation as a PDF in Firefox</a></div></section>
+<p class="m">Made by <a href="../index.html#about">Fabrice (SaudaLabs)</a> in Florianópolis, Brazil. Free, local-first, open source.</p>
+</main>
+</body>
+</html>

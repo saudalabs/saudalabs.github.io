@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to move a ChatGPT conversation to Claude — SaudaLabs</title>
+<meta name="description" content="Free Firefox add-on to move ChatGPT chats to Claude.">
+<link rel="canonical" href="https://saudalabs.github.io/guides/export-chatgpt-conversation-to-claude.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to move a ChatGPT conversation to Claude">
+<meta property="og:description" content="Free Firefox add-on to move ChatGPT chats to Claude.">
+<meta property="og:url" content="https://saudalabs.github.io/guides/export-chatgpt-conversation-to-claude.html">
+<meta property="og:image" content="https://saudalabs.github.io/guides/img/export-chatgpt-conversation-to-claude.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<style>:root{--bg:#070b14;--panel:#0e1526;--line:rgba(164,184,224,.18);--text:#f3f0e9;--muted:#9aa9c4;--cyan:#22d3ee;--gold:#f5b95b;--green:#34d399}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17.5px/1.64 'Space Grotesk',-apple-system,'Segoe UI',sans-serif}
+header.nav{position:sticky;top:0;z-index:20;background:rgba(7,11,20,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:820px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:8px;color:var(--text);text-decoration:none;font-weight:700;font-size:15px}
+.brand img{width:24px;height:24px;border-radius:6px}
+.links{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.links a{color:var(--muted);text-decoration:none;font-weight:600}
+.links a:hover{color:var(--cyan)}
+main{max-width:760px;margin:0 auto;padding:42px 22px 76px}
+h1{font:400 clamp(32px,5.6vw,48px)/1.12 'Instrument Serif',Georgia,serif;margin:0 0 18px;letter-spacing:-.01em}
+h2{font-size:21px;margin:38px 0 12px;color:#fff}
+p{margin:0 0 16px}
+img.shot,video.shot{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);margin:24px 0;display:block;background:#0b111e}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:22px 0}
+.grid3 img{width:100%;border-radius:12px;border:1px solid var(--line);display:block;margin:0}
+ol,ul{padding-left:22px;margin:0 0 18px}
+li{margin:9px 0}
+a{color:var(--cyan)}
+.cta-row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 8px}
+.b{display:inline-flex;align-items:center;gap:7px;background:var(--gold);color:#171a26;text-decoration:none;font-weight:700;padding:12px 19px;border-radius:12px;font-size:15px}
+.b.sec{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.b:hover{filter:brightness(1.06)}
+pre{background:#0c1322;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 Consolas,monospace;color:#dbeafe;margin:16px 0}
+code{background:#0e1729;padding:2px 6px;border-radius:5px;font-family:Consolas,monospace;font-size:.9em}
+pre code{background:none;padding:0}
+.related{margin-top:46px;padding-top:26px;border-top:1px solid var(--line)}
+.rel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+.rel-card{display:block;padding:13px 15px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:14.5px;font-weight:600;line-height:1.35}
+.rel-card:hover{border-color:var(--cyan);color:var(--cyan)}
+.m{color:var(--muted);font-size:14px;margin-top:28px}</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does it work with other AI models?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, the add-on also reads chats from Gemini, Grok, and Perplexity."}}, {"@type": "Question", "name": "How do I export multiple chats?", "acceptedAnswer": {"@type": "Answer", "text": "Use the 'All Chats' view to select and export them in a batch."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The Firefox add-on is free and open source."}}]}</script>
+</head>
+<body>
+<header class="nav"><div class="nav-in">
+  <a class="brand" href="../index.html#portfolio"><img src="../img/logo-128.png" alt="">SaudaLabs</a>
+  <nav class="links" aria-label="Guides navigation">
+    <a href="index.html">All Guides</a>
+    <a href="../index.html#extensions">Extensions</a>
+    <a href="../clinica/index.html">Clinical 3D</a>
+    <a href="https://github.com/saudalabs" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</div></header>
+<main>
+<h1>How to move a ChatGPT conversation to Claude</h1><p>This tool moves the text of one conversation from ChatGPT to Claude. You need Firefox and one free add-on; the export happens inside your browser.</p><a class="b" href="https://addons.mozilla.org/en-US/firefox/addon/ai-chat-exporter-saudalabs/">Get AI Chat Exporter for Firefox</a><img class="shot" src="img/export-chatgpt-conversation-to-claude.png" alt="AI Chat Exporter open in Firefox"><h2>Steps</h2><ol><li>Open the ChatGPT chat and click the &#x27;Export Chat&#x27; button.</li><li>Choose the Markdown (.md) format and download the file to your computer.</li><li>Open the file and remove any private details.</li><li>Start a new chat in Claude and attach the downloaded .md file.</li><li>Ask Claude to read the file and continue from the last point.</li></ol><h2>What it does not do</h2><p>This moves the text of one conversation; it does not recreate the chat in Claude&#x27;s history, and images or generated files are not carried over as files.</p><h2>Questions</h2><p><strong>Does it work with other AI models?</strong><br>Yes, the add-on also reads chats from Gemini, Grok, and Perplexity.</p><p><strong>How do I export multiple chats?</strong><br>Use the &#x27;All Chats&#x27; view to select and export them in a batch.</p><p><strong>Is it free?</strong><br>Yes. The Firefox add-on is free and open source.</p>
+<section class="related"><h2 style="margin-top:0">More guides & local-first tools</h2><div class="rel-grid"><a class="rel-card" href="export-claude-code-codex-chats-obsidian.html"><small style="display:block;color:#9aa9c4;font-weight:500;margin-bottom:4px">EN · Windows App</small>Export local Claude Code, Codex &amp; Antigravity chats to Obsidian Markdown</a><a class="rel-card" href="simulador-3d-exposicao-graduada-psicologia-local.html"><small style="display:block;color:#9aa9c4;font-weight:500;margin-bottom:4px">PT-BR · Clínica 3D</small>Simulador 3D gratuito de Exposição Graduada para Psicologia (Local / LGPD)</a><a class="rel-card" href="export-claude-chat-to-markdown-firefox.html"><small style="display:block;color:#9aa9c4;font-weight:500;margin-bottom:4px">EN · Firefox</small>How to export a Claude chat to Markdown in Firefox</a></div></section>
+<p class="m">Made by <a href="../index.html#about">Fabrice (SaudaLabs)</a> in Florianópolis, Brazil. Free, local-first, open source.</p>
+</main>
+</body>
+</html>

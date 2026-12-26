@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador 3D gratuito de Exposição Graduada para Psicologia (Local-First / LGPD) — SaudaLabs</title>
+<meta name="description" content="Simuladores 3D gratuitos no navegador para medo de falar em público (PalcoCalmo), medo de dirigir (VolanteCalmo) e medo de voar (VooCalmo), integrados ao Prontuário Local offline.">
+<link rel="canonical" href="https://saudalabs.github.io/guides/simulador-3d-exposicao-graduada-psicologia-local.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Simulador 3D gratuito de Exposição Graduada para Psicologia (Local-First / LGPD)">
+<meta property="og:description" content="Simuladores 3D gratuitos no navegador para medo de falar em público (PalcoCalmo), medo de dirigir (VolanteCalmo) e medo de voar (VooCalmo), integrados ao Prontuário Local offline.">
+<meta property="og:url" content="https://saudalabs.github.io/guides/simulador-3d-exposicao-graduada-psicologia-local.html">
+<meta property="og:image" content="https://saudalabs.github.io/clinica/img/volante.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<style>:root{--bg:#070b14;--panel:#0e1526;--line:rgba(164,184,224,.18);--text:#f3f0e9;--muted:#9aa9c4;--cyan:#22d3ee;--gold:#f5b95b;--green:#34d399}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17.5px/1.64 'Space Grotesk',-apple-system,'Segoe UI',sans-serif}
+header.nav{position:sticky;top:0;z-index:20;background:rgba(7,11,20,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:820px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:8px;color:var(--text);text-decoration:none;font-weight:700;font-size:15px}
+.brand img{width:24px;height:24px;border-radius:6px}
+.links{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.links a{color:var(--muted);text-decoration:none;font-weight:600}
+.links a:hover{color:var(--cyan)}
+main{max-width:760px;margin:0 auto;padding:42px 22px 76px}
+h1{font:400 clamp(32px,5.6vw,48px)/1.12 'Instrument Serif',Georgia,serif;margin:0 0 18px;letter-spacing:-.01em}
+h2{font-size:21px;margin:38px 0 12px;color:#fff}
+p{margin:0 0 16px}
+img.shot,video.shot{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);margin:24px 0;display:block;background:#0b111e}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:22px 0}
+.grid3 img{width:100%;border-radius:12px;border:1px solid var(--line);display:block;margin:0}
+ol,ul{padding-left:22px;margin:0 0 18px}
+li{margin:9px 0}
+a{color:var(--cyan)}
+.cta-row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 8px}
+.b{display:inline-flex;align-items:center;gap:7px;background:var(--gold);color:#171a26;text-decoration:none;font-weight:700;padding:12px 19px;border-radius:12px;font-size:15px}
+.b.sec{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.b:hover{filter:brightness(1.06)}
+pre{background:#0c1322;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 Consolas,monospace;color:#dbeafe;margin:16px 0}
+code{background:#0e1729;padding:2px 6px;border-radius:5px;font-family:Consolas,monospace;font-size:.9em}
+pre code{background:none;padding:0}
+.related{margin-top:46px;padding-top:26px;border-top:1px solid var(--line)}
+.rel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+.rel-card{display:block;padding:13px 15px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:14.5px;font-weight:600;line-height:1.35}
+.rel-card:hover{border-color:var(--cyan);color:var(--cyan)}
+.m{color:var(--muted);font-size:14px;margin-top:28px}</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Precisa de óculos de realidade virtual (VR) para usar os simuladores?", "acceptedAnswer": {"@type": "Answer", "text": "Não. Tanto o PalcoCalmo quanto o VolanteCalmo rodam em qualquer navegador de notebook ou computador comum — e também suportam óculos WebXR e controle em 2 telas pela rede local."}}, {"@type": "Question", "name": "Os dados do paciente vão para algum servidor na nuvem?", "acceptedAnswer": {"@type": "Answer", "text": "Não. Toda a arquitetura clínica da SaudaLabs é local-first: zero cadastro obrigatório, zero armazenamento em nuvem e exportação direta de relatórios PDF/CSV/JSON no próprio computador (LGPD)."}}, {"@type": "Question", "name": "Quais fobias e demandas são atendidas hoje?", "acceptedAnswer": {"@type": "Answer", "text": "Falar em público e ansiedade social (PalcoCalmo), medo de dirigir / amaxofobia (VolanteCalmo) e medo de voar / aerofobia (VooCalmo), integráveis ao Prontuário Local offline."}}]}</script>
+</head>
+<body>
+<header class="nav"><div class="nav-in">
+  <a class="brand" href="../index.html#portfolio"><img src="../img/logo-128.png" alt="">SaudaLabs</a>
+  <nav class="links" aria-label="Guides navigation">
+    <a href="index.html">All Guides</a>
+    <a href="../index.html#extensions">Extensions</a>
+    <a href="../clinica/index.html">Clinical 3D</a>
+    <a href="https://github.com/saudalabs" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</div></header>
+<main>
+
+<h1>Simulador 3D gratuito de Exposição Graduada para Psicologia (Local-First / LGPD)</h1>
+<p>Plataformas comerciais de realidade virtual clínica costumam exigir mensalidades em dólar (US$ 100–300/mês), hardware dedicado e cadastro de pacientes na nuvem. A <strong>Suíte Clínica SaudaLabs</strong> nasceu em Florianópolis com a proposta oposta: simuladores 3D leves em WebGL/WebXR fundamentados em <strong>TCC e Análise do Comportamento</strong> (Exposição Inibitória de Craske &amp; Dessensibilização Sistemática de Wolpe), 100% locais e testáveis direto no navegador.</p>
+
+<div class="cta-row">
+  <a class="b" href="../clinica/index.html">▶ Abrir Hub Clínico 3D (Testar Agora)</a>
+  <a class="b sec" href="../clinica/palcocalmo/index.html?modo=demo">Testar PalcoCalmo</a>
+  <a class="b sec" href="../clinica/volantecalmo/index.html?modo=demo">Testar VolanteCalmo</a>
+</div>
+
+<div class="grid3">
+  <img src="../clinica/img/palco.webp" alt="PalcoCalmo — simulador 3D para falar em público">
+  <img src="../clinica/img/volante.webp" alt="VolanteCalmo — simulador 3D para medo de dirigir com ponte sobre a baía">
+  <img src="../clinica/img/voo.webp" alt="VooCalmo — simulador 3D para medo de voar">
+</div>
+
+<h2>Os 3 simuladores 3D + Prontuário Local integrado</h2>
+<ul>
+  <li><strong>PalcoCalmo (Falar em Público &amp; Ansiedade Social):</strong> 5 cenários graduados (de 1 a 48 pessoas com holofotes), atitudes reativas da plateia, microfone local sem gravação, rastreio de contato visual, teleprompter editável, 7 eventos ao vivo e relatório clínico SUDS × BPM × Violação de Expectativa.</li>
+  <li><strong>VolanteCalmo (Medo de Dirigir / Amaxofobia):</strong> 6 níveis graduais — Garagem, Estacionamento, Bairro, Avenida com Semáforo, <strong>Ponte Suspensa sobre a Baía</strong> e Rodovia com Túnel e Chuva (com limpadores animados) — mais painel digital, GPS ao vivo, 6 eventos disparáveis, guia de voz opcional e Pausa Segura com respiração 4-2-6.</li>
+  <li><strong>VooCalmo (Medo de Voar / Aerofobia):</strong> jornada local em 14 etapas contínuas da preparação da mala ao pouso em cabine 3D/VR, com controle de turbulência e cinta cardíaca Polar H10 BLE.</li>
+  <li><strong>Prontuário Local (CFP 06/2019 &amp; LGPD):</strong> prontuário offline em SQLite FTS5 com triagem de sinais de alerta, Análise Funcional (ABC), exportação anonimizada para supervisão, cofre criptografado <code>.enc</code> e <strong>importação em 1 clique das sessões JSON</strong> do PalcoCalmo, VolanteCalmo e VooCalmo.</li>
+</ul>
+
+<h2>Como funciona na prática em consultório</h2>
+<ol>
+  <li>Abra o <a href="../clinica/index.html">Hub Clínico 3D</a> em qualquer computador (ou conecte um celular/óculos VR pela rede local HTTPS).</li>
+  <li>Registre a expectativa prévia do paciente (protocolo Craske) e o SUDS inicial.</li>
+  <li>Avance gradualmente pelos cenários e dispare eventos específicos (ex.: pergunta da plateia, buzina, caminhão ultrapassando ou chuva) monitorando SUDS e cinta cardíaca Polar BLE.</li>
+  <li>Ao final, baixe o relatório clínico em HTML/PDF, CSV ou JSON — ou importe o JSON direto para o <strong>Prontuário Local</strong> do paciente sem enviar nenhum dado para servidores terceiros.</li>
+</ol>
+
+<h2>O que estas ferramentas não fazem</h2>
+<p>Não substituem psicoterapia, avaliação diagnóstica nem a condução por profissional habilitado com registro no CRP. São instrumentos auxiliares de exposição virtual e registro clínico desenhados para dar autonomia técnica e privacidade LGPD ao profissional.</p>
+
+<h2>Perguntas frequentes</h2>
+<p><strong>Precisa de óculos VR para começar?</strong><br>Não. Funciona na tela de qualquer notebook e aceita modo de 2 telas (painel do terapeuta separado da visão do paciente).</p>
+<p><strong>Posso testar em um piloto na minha clínica ou escola de habilitados?</strong><br>Sim — você pode abrir as demonstrações ao vivo no <a href="../clinica/index.html">Hub /clinica/</a> ou falar com a SaudaLabs pelo site principal.</p>
+
+<section class="related"><h2 style="margin-top:0">Outros guias e ferramentas</h2><div class="rel-grid"><a class="rel-card" href="export-claude-code-codex-chats-obsidian.html"><small style="display:block;color:#9aa9c4;font-weight:500;margin-bottom:4px">EN · Windows App</small>Export local Claude Code, Codex &amp; Antigravity chats to Obsidian Markdown</a><a class="rel-card" href="export-claude-chat-to-markdown-firefox.html"><small style="display:block;color:#9aa9c4;font-weight:500;margin-bottom:4px">EN · Firefox</small>How to export a Claude chat to Markdown in Firefox</a><a class="rel-card" href="save-chatgpt-conversation-as-pdf-firefox.html"><small style="display:block;color:#9aa9c4;font-weight:500;margin-bottom:4px">EN · Firefox</small>How to save a ChatGPT conversation as a PDF in Firefox</a></div></section>
+<p class="m">Made by <a href="../index.html#about">Fabrice (SaudaLabs)</a> in Florianópolis, Brazil. Free, local-first, open source.</p>
+</main>
+</body>
+</html>
