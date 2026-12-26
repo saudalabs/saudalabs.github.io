@@ -462,21 +462,21 @@
     requestAnimationFrame(loop);
   }
 
-  // --- Sensores + Fallback Desktop ---
+  // --- Sensores + Fallback Desktop (ignora eventos vazios null do Chromium desktop!) ---
   function attachSensors() {
     if ("ondevicemotion" in window) {
       window.addEventListener("devicemotion", (e) => {
         const a = e.acceleration || e.accelerationIncludingGravity;
-        if (!a) return;
+        if (!a || (a.x == null && a.y == null && a.z == null)) return;
         hasMotionSensor = true;
         const mag = Math.sqrt((a.x || 0) ** 2 + (a.y || 0) ** 2 + (a.z || 0) ** 2);
-        const net = e.acceleration ? mag : Math.abs(mag - 9.81);
+        const net = e.acceleration && e.acceleration.x != null ? mag : Math.abs(mag - 9.81);
         if (net > 0.35) motionEnergy = Math.min(1.6, Math.max(motionEnergy, net / 5.2));
       }, { passive: true });
     }
     if ("ondeviceorientation" in window) {
       window.addEventListener("deviceorientation", (e) => {
-        if (e.gamma == null) return;
+        if (e.gamma == null || (e.alpha == null && e.beta == null)) return;
         hasOrientSensor = true;
         gammaAngle = Math.max(-75, Math.min(75, e.gamma));
       }, { passive: true });

@@ -50,13 +50,13 @@
     pt: {
       tag: "Chacoalhe. Escute. Não estoure.",
       sub: "Sem barra de pressão. Confie no som do vidro.",
-      start: "🫧 PEGAR A GARRAFA",
+      start: "🍾 PEGAR A GARRAFA",
       daily: "📅 Garrafa do Dia", endless: "♾️ Infinito", party: "🍻 Passa a Garrafa",
       foot: "Celular: chacoalhe de verdade · PC: aperte Espaço, clique em Chacoalhar ou arraste a garrafa",
       shake: "CHACOALHAR", shakeSub: "Espaço · clique · ou agite",
       listen: "ESCUTAR", listenSub: "segure E · ou no ouvido",
       open: "ABRIR!", openSub: "Enter · arriscar agora",
-      cueShake: "Chacoalhe para carregar gás! 🫧",
+      cueShake: "Chacoalhe para carregar gás! ✨",
       cueListen: "👂 Escutando o vidro... ouça o chiado e os estalos!",
       cueReady: "Pressionado! Escute ou abra a tampa antes que estoure.",
       cueTooWeak: "Ainda tá choco! Chacoalhe um pouco primeiro.",
@@ -83,13 +83,13 @@
     en: {
       tag: "Shake. Listen. Don't pop.",
       sub: "No pressure bar. Trust the sound of the glass.",
-      start: "🫧 GRAB THE BOTTLE",
+      start: "🍾 GRAB THE BOTTLE",
       daily: "📅 Daily Bottle", endless: "♾️ Endless", party: "🍻 Pass the Bottle",
       foot: "Phone: shake it · Desktop: press Space, click Shake, or wiggle the bottle",
       shake: "SHAKE", shakeSub: "Space · click · or shake",
       listen: "LISTEN", listenSub: "hold E · or to your ear",
       open: "POP CAP!", openSub: "Enter · cash out now",
-      cueShake: "Shake to build pressure! 🫧",
+      cueShake: "Shake to build pressure! ✨",
       cueListen: "👂 Listening to glass... hear the hiss & ticks!",
       cueReady: "Pressurized! Listen closely or pop before it blows.",
       cueTooWeak: "Still flat! Shake it first.",
@@ -501,7 +501,7 @@
     }
     $("resStats").innerHTML = `
       <span>${b.emoji} ${lang === "pt" ? b.pt : b.en}</span>
-      <span>🫧 ${shakes}×</span>
+      <span>✨ ${shakes}×</span>
       <span>${t.listens(listens)}</span>
       ${mode === "party" ? `<span>🍻 ${partyPasses} passes</span>` : `<span>#${tries}</span>`}
     `;
@@ -514,8 +514,8 @@
     const b = curBottle();
     const tag = mode === "daily" ? `FIZZ #${String(td.num).padStart(3, "0")}` : "FIZZ";
     const line = state === "won"
-      ? `${tag} ${b.emoji} ${lastScorePct.toFixed(1)}% | 👂 ${listens} | 🫧 ${shakes}× — saudalabs.github.io/fizz`
-      : `${tag} 💥 BOOM! (${b.emoji} · 👂 ${listens} · 🫧 ${shakes}×) — saudalabs.github.io/fizz`;
+      ? `${tag} ${b.emoji} ${lastScorePct.toFixed(1)}% | 👂 ${listens} | ✨ ${shakes}× — saudalabs.github.io/fizz`
+      : `${tag} 💥 BOOM! (${b.emoji} · 👂 ${listens} · ✨ ${shakes}×) — saudalabs.github.io/fizz`;
     navigator.clipboard?.writeText(line).then(() => toast(T().copied)).catch(() => toast(line));
   }
 
