@@ -198,7 +198,7 @@
 </div>
 
 <script>
-  let lang = (navigator.language || '').toLowerCase().startsWith('pt') ? 'pt' : 'en';
+  let lang = 'pt';
   const btn = document.getElementById('btnLang');
   function paint() {
     const pt = lang === 'pt';
@@ -213,6 +213,15 @@
       ? 'Desenvolvidos em Florianópolis para clínicas de psicologia, escolas de oratória e programas de direção para habilitados. Rodam 100% no navegador (PC, celular ou óculos VR) — <strong>zero nuvem, zero envio de áudio/vídeo, zero atrito com LGPD</strong> — com suporte nativo à cinta cardíaca <strong>Polar BLE</strong> e controle em duas telas.'
       : 'Built in Florianópolis for psychology clinics, public speaking schools, and fear-of-driving programs. Runs 100% in the browser (desktop, phone, or WebXR headset) — <strong>zero cloud, zero audio/video upload, full privacy</strong> — with native <strong>Polar BLE</strong> heart-rate biofeedback and live two-device control.';
     document.getElementById('ctaTop').textContent = pt ? '💬 Solicitar Piloto / Personalização' : '💬 Request Pilot / Custom Scene';
+    document.getElementById('pPalco').textContent = pt
+      ? 'Exposição gradual ao medo de falar em público, bancas, entrevistas e apresentações musicais — de 1 ouvinte até um auditório com 48 pessoas reativas.'
+      : 'Graded exposure for public speaking, academic panels, interviews, and music performance — from 1 listener up to 48 reactive audience members.';
+    document.getElementById('pVolante').innerHTML = pt
+      ? 'Cabine 3D em primeira pessoa com 6 níveis graduados — da garagem até a <strong>Ponte sobre o Mar (estilo Floripa)</strong> e rodovia chuvosa com túnel.'
+      : 'First-person 3D driver cockpit with 6 graduated levels — from garage to an <strong>open-water suspension bridge</strong> and rainy highway tunnel.';
+    document.getElementById('pVoo').textContent = pt
+      ? 'Jornada completa de 14 etapas — da mala no quarto e trajeto de carro ao embarque, decolagem, turbulência graduável, avisos sonoros e pouso.'
+      : 'Complete 14-stage flight journey — from packing and car ride to boarding, takeoff, adjustable turbulence, cabin announcements, and landing.';
   }
   btn.onclick = () => { lang = lang === 'pt' ? 'en' : 'pt'; paint(); };
   paint();
