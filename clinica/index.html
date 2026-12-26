@@ -59,14 +59,20 @@
   }
   .card.live { border-color: rgba(56,189,248,.55); }
   .visual {
-    height: 132px; border-radius: 13px; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 6px; font-size: 42px;
-    border: 1px solid rgba(255,255,255,.08);
+    position: relative; height: 185px; border-radius: 13px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.12); background: #0b1220;
   }
-  .v-palco { background: radial-gradient(circle at 50% 25%, rgba(249,115,22,.34), #0c1424 78%); }
-  .v-volante { background: radial-gradient(circle at 50% 25%, rgba(56,189,248,.34), #0c1424 78%); }
-  .v-voo { background: radial-gradient(circle at 50% 25%, rgba(168,85,247,.34), #0c1424 78%); }
-  .visual small { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #cbd5e1; }
+  .visual img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform .35s ease;
+  }
+  .card:hover .visual img { transform: scale(1.04); }
+  .visual small {
+    position: absolute; left: 10px; bottom: 10px;
+    font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
+    color: #f8fafc; background: rgba(7,13,25,.82); backdrop-filter: blur(6px);
+    padding: 4px 9px; border-radius: 999px; border: 1px solid rgba(255,255,255,.16);
+  }
   .card h2 { margin: 0; font-size: 20px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .badge {
     font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; text-transform: uppercase;
@@ -121,10 +127,10 @@
   <section class="grid">
     <!-- PALCO CALMO -->
     <article class="card live">
-      <div class="visual v-palco">
-        <span>🎭🎤</span>
-        <small>Glossofobia · Oratória · Música</small>
-      </div>
+      <a class="visual" href="palcocalmo/index.html?modo=demo">
+        <img src="img/palco.webp" alt="Palco Calmo — Auditório 3D com plateia reativa" loading="lazy" />
+        <small>🎭 Glossofobia · Oratória · Música</small>
+      </a>
       <h2>Palco Calmo <span class="badge b-live">Demo Ao Vivo</span></h2>
       <p id="pPalco">Exposição gradual ao medo de falar em público, bancas, entrevistas e apresentações musicais — de 1 ouvinte até um auditório com 48 pessoas reativas.</p>
       <ul>
@@ -141,10 +147,10 @@
 
     <!-- VOLANTE CALMO -->
     <article class="card live">
-      <div class="visual v-volante">
-        <span>🚗🌉</span>
-        <small>Amaxofobia · Medo de Dirigir</small>
-      </div>
+      <a class="visual" href="volantecalmo/index.html?modo=demo">
+        <img src="img/volante.webp" alt="Volante Calmo — Cabine 3D atravessando ponte sobre o mar" loading="lazy" />
+        <small>🚗 Amaxofobia · Medo de Dirigir</small>
+      </a>
       <h2>Volante Calmo <span class="badge b-live">Demo Ao Vivo</span></h2>
       <p id="pVolante">Cabine 3D em primeira pessoa com 6 níveis graduados — da garagem até a <strong>Ponte sobre o Mar (estilo Floripa)</strong> e rodovia chuvosa com túnel.</p>
       <ul>
@@ -160,9 +166,9 @@
 
     <!-- VOO CALMO -->
     <article class="card">
-      <div class="visual v-voo">
-        <span>✈️☁️</span>
-        <small>Aerofobia · Medo de Voar</small>
+      <div class="visual">
+        <img src="img/voo.webp" alt="Voo Calmo — Cabine de avião 3D para aerofobia" loading="lazy" />
+        <small>✈️ Aerofobia · Medo de Voar</small>
       </div>
       <h2>Voo Calmo <span class="badge b-local">Suíte Completa Local</span></h2>
       <p id="pVoo">Jornada completa de 14 etapas — da mala no quarto e trajeto de carro ao embarque, decolagem, turbulência graduável, avisos sonoros e pouso.</p>
