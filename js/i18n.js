@@ -84,6 +84,8 @@ window.SaudaI18n = (() => {
     'skin.text': 'Dê comida na hora certa e ele aprende a apertar a barra. Também tem modo automático para os apressadinhos.',
     'fizz.title': 'Chacoalhe. Escute. Não estoure.',
     'fizz.text': 'Jogo comportamental de risco sem barra de pressão — chacoalhe o celular (ou mouse), encoste no ouvido para ouvir o vidro estalar e abra a tampa antes que exploda em espuma. Garrafa do dia + modo Passa a Garrafa.',
+    'flinch.title': '5 testes. 1 minuto. Não trema.',
+    'flinch.text': 'Ritual corporal diário de 60 segundos — vire estátua, ache o ângulo cego só pelo som, sobreviva à barra mentirosa e a um susto falso sem mexer 1 mm. Com 3 examinadores sarcásticos.',
     'conj.title': '270 mistérios da biologia num neurônio.',
     'conj.name': 'Mapa das Claude Conjectures',
     'conj.text': 'Dá zoom, busca e leia cada um. Feito por mim, sem ligação com a Anthropic.',

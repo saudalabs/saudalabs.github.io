@@ -169,6 +169,9 @@
   let lastMotionT = 0, lastSloshSfxT = 0, lastWipeSfxT = 0;
   let foamWiping = false;
   let motionActive = false;
+  let autoEarListening = false;
+  let manualListening = false;
+  let lastShakeTime = 0;
 
   const gameCanvas = $("gameCanvas");
   const gctx = gameCanvas.getContext("2d");
@@ -303,6 +306,7 @@
     const gain = clamped * 4.4 * b.vol * vrMult;
     pressure += gain;
     shakes++;
+    lastShakeTime = performance.now();
     partyShookThisTurn = true;
 
     // Física visual suculenta
@@ -343,8 +347,11 @@
     }
   }
 
-  function startListen() {
-    if (state !== "play" || listening) return;
+  function startListen(isAuto = false) {
+    if (state !== "play") return;
+    if (isAuto) autoEarListening = true;
+    else manualListening = true;
+    if (listening) return;
     listening = true;
     listens++;
     $("listenBtn").classList.add("listening");
@@ -353,7 +360,10 @@
     updateHud();
   }
 
-  function stopListen() {
+  function stopListen(isAuto = false) {
+    if (isAuto) autoEarListening = false;
+    else manualListening = false;
+    if (autoEarListening || manualListening) return;
     if (!listening) return;
     listening = false;
     $("listenBtn").classList.remove("listening");
@@ -730,6 +740,20 @@
     }, { passive: true });
   }
 
+  function attachOrientation() {
+    window.addEventListener("deviceorientation", (e) => {
+      if (state !== "play" || e.beta == null || e.gamma == null) return;
+      // Posição física real de encostar o celular de lado no ouvido (sem estar chacoalhando)
+      const nearEar = Math.abs(e.gamma) > 52 && e.beta > 35 && e.beta < 125;
+      const calm = performance.now() - lastShakeTime > 420;
+      if (nearEar && calm && pressure > 2) {
+        if (!autoEarListening) startListen(true);
+      } else if (autoEarListening) {
+        stopListen(true);
+      }
+    }, { passive: true });
+  }
+
   async function handleStartClick() {
     // Regra crítica iOS Safari: chamar requestPermission() sincronamente no gesto do usuário antes de qualquer await longo!
     FizzAudio.ensure();
@@ -740,6 +764,14 @@
       } catch {}
     } else if ("ondevicemotion" in window) {
       attachMotion();
+    }
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      try {
+        const resO = await DeviceOrientationEvent.requestPermission();
+        if (resO === "granted") attachOrientation();
+      } catch {}
+    } else if ("ondeviceorientation" in window) {
+      attachOrientation();
     }
     started = true;
     $("startOverlay").classList.add("hidden");

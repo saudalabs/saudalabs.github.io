@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b111b">
+<title>FLINCH · SaudaLabs</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <a class="back-link" href="../" title="SaudaLabs">← SaudaLabs</a>
+      <span class="logo">🥶 FLINCH</span>
+      <span class="seed-pill" id="seedPill">#001</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="icon-btn" id="personaBtn" title="Examinador">🔬 Lab</button>
+      <button type="button" class="icon-btn" id="soundBtn" title="Som">🔊</button>
+      <button type="button" class="icon-btn" id="langBtn" title="Idioma">PT</button>
+    </div>
+  </header>
+
+  <div class="steps-bar" id="stepsBar" aria-label="Progresso dos 5 testes"></div>
+
+  <main class="arena" id="arena">
+    <canvas id="cv" aria-label="Arena FLINCH"></canvas>
+
+    <!-- Susto falso (Fakeout do teste 5!) -->
+    <div class="fakeout hidden" id="fakeout">
+      <div class="fake-box" id="fakeBox">⚠️ SYSTEM ERROR 1%</div>
+    </div>
+
+    <!-- Tela de início -->
+    <div class="overlay" id="startOverlay">
+      <div class="card">
+        <div class="big-ic">🥶</div>
+        <h1>FLINCH</h1>
+        <p class="tag" id="tTag">5 testes. 1 minuto. Não trema.</p>
+        <p class="sub" id="tSub">O ritual corporal diário. Todo mundo sofre a mesma pegadinha hoje.</p>
+        <div class="persona-pick">
+          <button type="button" class="chip active" data-p="skinner">🔬 Lab Skinner</button>
+          <button type="button" class="chip" data-p="vela">🖤 VELA · 10</button>
+          <button type="button" class="chip" data-p="coach">🎮 Coach LoL</button>
+        </div>
+        <button type="button" class="cta" id="startBtn">▶ COMEÇAR EXAME</button>
+        <div class="foot" id="tFoot">Celular: sensores reais de tremor/ângulo · PC: precisão com mouse + teclado</div>
+      </div>
+    </div>
+
+    <!-- Transição rápida entre testes (1.3s ou toque) -->
+    <div class="overlay hidden" id="interOverlay">
+      <div class="card">
+        <div class="badge" id="interBadge">TESTE 1/5</div>
+        <h2 id="interTitle">🗿 Estátua</h2>
+        <p class="sub" id="interDesc">Segure sem mexer 1 milímetro.</p>
+        <p class="quote" id="interQuote"></p>
+        <button type="button" class="cta" id="nextTrialBtn">PRONTO →</button>
+      </div>
+    </div>
+
+    <!-- Laudo Polígrafo Final (Kahneman Peak-End!) -->
+    <div class="overlay hidden" id="resultOverlay">
+      <div class="card">
+        <div class="badge" id="resBadge">LAUDO OFICIAL</div>
+        <div class="res-score" id="resScore">4/5</div>
+        <h2 id="resArchetype" style="margin:4px 0 6px">🗿 MONGE DE CONCRETO</h2>
+        <p class="quote" id="resComment"></p>
+        <div class="res-grid" id="resGrid"></div>
+        <div class="res-acts">
+          <button type="button" class="cta" id="copyBtn">📋 Copiar Laudo Diário</button>
+          <button type="button" class="sec" id="retryBtn">↻ Refazer (Modo Livre)</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Botão tátil contextual (usado nos testes de segurar / chacoalho) -->
+  <div class="action-bar">
+    <button type="button" class="hold-btn" id="holdBtn">🎯 AÇÃO / SEGURAR (Espaço)</button>
+  </div>
+
+  <footer class="hud">
+    <span id="hudTrial">Aguardando exame...</span>
+    <span id="hudTremor">Tremor: 0%</span>
+  </footer>
+
+  <div class="toast hidden" id="toast"></div>
+</div>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
