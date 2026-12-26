@@ -15,8 +15,10 @@ window.SaudaSite = (() => {
   /* ---------- demo videos ----------
      To publish a demo: save it as media/demos/<id>.mp4 (and, if you like,
      <id>.en.vtt / <id>.pt.vtt for captions), then list the id here.
-     The clip replaces the drawing on the card. 10 to 20 silent seconds is perfect. */
-  const READY_DEMOS = ['ai-chat-exporter'];
+     READY_DEMOS replaces the static drawing on the card with a silent loop.
+     MODAL_DEMOS keeps the card's interactive mini-toy intact and adds a Demo button. */
+  const READY_DEMOS = ['ai-chat-exporter', 'full-page-capture', 'youtube-transcript-exporter', 'x-bookmarks'];
+  const MODAL_DEMOS = ['instagram-top-posts', 'own-your-data-toolkit'];
 
   const LOOKS = ['medieval', 'scifi', 'normal'];
   const FONTS = {
@@ -184,13 +186,25 @@ window.SaudaSite = (() => {
 
   document.querySelectorAll('[data-demo]').forEach(card => {
     const id = card.dataset.demo;
-    if (!READY_DEMOS.includes(id)) return;
-    const clip = document.createElement('video');
-    Object.assign(clip, { src: `media/demos/${id}.mp4`, muted: true, loop: true, playsInline: true, preload: 'none', className: 'demo-loop' });
-    clip.setAttribute('aria-label', `${I18n.t('demo.watch')}: ${id}`);
-    clip.addEventListener('click', () => openDemo(id, card.querySelector('h3').textContent));
-    card.querySelector('.p-visual').replaceChildren(clip);
-    watcher.observe(clip);
+    if (READY_DEMOS.includes(id)) {
+      const clip = document.createElement('video');
+      Object.assign(clip, { src: `media/demos/${id}.mp4`, muted: true, loop: true, playsInline: true, preload: 'none', className: 'demo-loop' });
+      clip.setAttribute('aria-label', `${I18n.t('demo.watch')}: ${id}`);
+      clip.addEventListener('click', () => openDemo(id, card.querySelector('h3').textContent));
+      card.querySelector('.p-visual').replaceChildren(clip);
+      watcher.observe(clip);
+    } else if (MODAL_DEMOS.includes(id)) {
+      const actions = card.querySelector('.p-actions');
+      if (actions) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn';
+        btn.textContent = '▶ Demo';
+        btn.setAttribute('aria-label', `${I18n.t('demo.watch')}: ${id}`);
+        btn.addEventListener('click', () => openDemo(id, card.querySelector('h3').textContent));
+        actions.appendChild(btn);
+      }
+    }
   });
 
   /* ---------- opening the doors ---------- */
