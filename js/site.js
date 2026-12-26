@@ -16,7 +16,7 @@ window.SaudaSite = (() => {
      To publish a demo: save it as media/demos/<id>.mp4 (and, if you like,
      <id>.en.vtt / <id>.pt.vtt for captions), then list the id here.
      The clip replaces the drawing on the card. 10 to 20 silent seconds is perfect. */
-  const READY_DEMOS = [];
+  const READY_DEMOS = ['ai-chat-exporter'];
 
   const LOOKS = ['medieval', 'scifi', 'normal'];
   const FONTS = {
