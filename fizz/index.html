@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b111b">
+<title>FIZZ · SaudaLabs</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand">
+      <a class="back-link" href="../" title="SaudaLabs">← SaudaLabs</a>
+      <span class="logo">🫧 FIZZ</span>
+      <span class="seed-pill" id="seedPill">#001</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="icon-btn" id="modeBtn" title="Trocar modo">📅 Diário</button>
+      <button type="button" class="icon-btn" id="bottleBtn" title="Escolher bebida">🍾</button>
+      <button type="button" class="icon-btn" id="soundBtn" title="Som">🔊</button>
+      <button type="button" class="icon-btn" id="langBtn" title="Idioma">PT</button>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <!-- Banner discreto no modo Festa ("Passa a Garrafa") -->
+    <div class="party-bar hidden" id="partyBar">
+      <span id="partyTurn">Jogador 1</span>
+      <span id="partyReq">Chacoalhe 1× e passe!</span>
+      <button type="button" class="mini-btn" id="partyPassBtn" disabled>Passar →</button>
+    </div>
+
+    <!-- Arena principal: garrafa interativa + espuma limpável por cima -->
+    <div class="arena" id="arena">
+      <canvas id="gameCanvas" aria-label="Garrafa interativa FIZZ"></canvas>
+      <canvas id="foamCanvas" class="foam-canvas hidden" aria-label="Espuma na tela"></canvas>
+
+      <!-- Dica contextual ultra-curta (desaparece assim que o jogador age) -->
+      <div class="cue" id="cue"></div>
+
+      <!-- Camada de início (1 único botão que libera sensores iOS + WebAudio) -->
+      <div class="overlay" id="startOverlay">
+        <div class="start-card">
+          <div class="start-emoji">🍾</div>
+          <h1 id="tTitle">FIZZ</h1>
+          <p class="tagline" id="tTag">Chacoalhe. Escute. Não estoure.</p>
+          <p class="subhint" id="tSub">Sem barra de pressão. Confie no som do vidro.</p>
+          <button type="button" class="cta-btn" id="startBtn">🫧 PEGAR A GARRAFA</button>
+          <div class="mode-row">
+            <button type="button" class="chip active" data-pick="daily" id="pickDaily">📅 Garrafa do Dia</button>
+            <button type="button" class="chip" data-pick="endless" id="pickEndless">♾️ Infinito</button>
+            <button type="button" class="chip" data-pick="party" id="pickParty">🍻 Passa a Garrafa</button>
+          </div>
+          <div class="tiny-foot" id="tFoot">Celular: chacoalhe de verdade · PC: arraste rápido ou aperte Espaço</div>
+        </div>
+      </div>
+
+      <!-- Camada de resultado (Pico–Fim: vitória ASMR ou explosão) -->
+      <div class="overlay hidden" id="resultOverlay">
+        <div class="result-card" id="resultCard">
+          <div class="res-badge" id="resBadge">🏆 LENDÁRIO</div>
+          <div class="res-pct" id="resPct">94.2%</div>
+          <p class="res-line" id="resLine">Abertura limpa no limite do vidro.</p>
+          <div class="res-stats" id="resStats"></div>
+          <div class="res-actions">
+            <button type="button" class="cta-btn" id="retryBtn">↻ Jogar de novo</button>
+            <button type="button" class="sec-btn" id="copyBtn">📋 Copiar recibo</button>
+          </div>
+          <div class="wipe-note hidden" id="wipeNote">Dica: passe o dedo para limpar a espuma!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controles táteis gigantes (polegar-friendly + acessíveis no PC) -->
+    <div class="controls" id="controls">
+      <button type="button" class="ctrl listen-btn" id="listenBtn">
+        <span class="c-ic">👂</span>
+        <span class="c-lbl" id="lblListen">SEGURE P/ ESCUTAR</span>
+        <span class="c-sub" id="subListen">tecla E · ou encoste no ouvido</span>
+      </button>
+      <button type="button" class="ctrl open-btn" id="openBtn">
+        <span class="c-ic">🍾</span>
+        <span class="c-lbl" id="lblOpen">ABRIR TAMPA!</span>
+        <span class="c-sub" id="subOpen">arraste p/ cima ou Enter</span>
+      </button>
+    </div>
+
+    <!-- Status discreto (zero número da pressão atual — fricção produtiva!) -->
+    <footer class="hud-foot">
+      <span id="bottleName">🥤 Soda Clássica</span>
+      <span id="listenCount">👂 0 escutadas</span>
+      <span id="bestBadge">🏆 Melhor: —</span>
+    </footer>
+  </main>
+
+  <!-- Seletor de bebidas (desbloqueáveis / grátis para experimentar) -->
+  <div class="modal hidden" id="bottleModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong id="mTitle">Escolha sua Garrafa</strong>
+        <button type="button" class="icon-btn" id="closeModal">✕</button>
+      </div>
+      <div class="bottle-list" id="bottleList"></div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+</div>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

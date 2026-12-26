@@ -82,6 +82,8 @@ window.SaudaI18n = (() => {
     'rat.lever': 'apertar a barra',
     'skin.title': 'Treine um rato. Ou veja ele treinar sozinho.',
     'skin.text': 'Dê comida na hora certa e ele aprende a apertar a barra. Também tem modo automático para os apressadinhos.',
+    'fizz.title': 'Chacoalhe. Escute. Não estoure.',
+    'fizz.text': 'Jogo comportamental de risco sem barra de pressão — chacoalhe o celular (ou mouse), encoste no ouvido para ouvir o vidro estalar e abra a tampa antes que exploda em espuma. Garrafa do dia + modo Passa a Garrafa.',
     'conj.title': '270 mistérios da biologia num neurônio.',
     'conj.name': 'Mapa das Claude Conjectures',
     'conj.text': 'Dá zoom, busca e leia cada um. Feito por mim, sem ligação com a Anthropic.',
