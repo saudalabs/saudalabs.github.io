@@ -43,7 +43,7 @@
   function weave() {
     const W = window.innerWidth;
     const H = window.innerHeight;
-    const k = Math.min(window.devicePixelRatio || 1, 2);
+    const k = (window.SaudaFX && (window.SaudaFX.small || window.SaudaFX.lite)) ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = Math.round(W * k);
     canvas.height = Math.round(H * k);
     ctx.setTransform(k, 0, 0, k, 0, 0);

@@ -667,7 +667,7 @@ h1 small { display: block; margin-top: 6px; font: 600 clamp(0.92rem, 1.2vw, 1.05
 .scene-voo input { position: absolute; left: 50%; top: 50%; width: 150px; height: 128px; margin: -64px 0 0 -64px; writing-mode: vertical-lr; opacity: 0; cursor: ns-resize; touch-action: none; }
 
 .vol-mini { display: inline-flex; align-items: center; gap: 6px; }
-.vol-mini button { min-height: 36px; padding: 4px 6px; border: 0; background: none; font-size: 17px; cursor: pointer; }
+.vol-mini button { min-height: 40px; padding: 4px 6px; border: 0; background: none; font-size: 17px; cursor: pointer; }
 .vol-mini input { width: 84px; accent-color: var(--gold); cursor: pointer; }
 
 /* The mouse that shows how a card works while yours is somewhere else */
@@ -751,7 +751,7 @@ footer {
 footer a, footer [data-copy] { text-decoration: underline; color: var(--text); }
 footer [data-copy] { padding: 0; border: 0; background: none; font-size: inherit; cursor: copy; }
 #eggs { flex: 1 0 100%; text-align: right; }
-#eggs > summary { display: inline-block; list-style: none; font-size: 11px; opacity: 0.35; cursor: pointer; }
+#eggs > summary { display: inline-flex; align-items: center; min-height: 36px; list-style: none; font-size: 12px; opacity: 0.45; cursor: pointer; }
 #eggs summary { cursor: pointer; }
 #eggs summary::-webkit-details-marker { display: none; }
 #eggs > summary:hover, #eggs[open] > summary { opacity: 1; }
@@ -974,11 +974,29 @@ html[data-look="scifi"] .tier-price { font-weight: 700; }
   .card { padding: 16px; }
   .boss-menu { right: 0; }
   .tab-btn, .tool-btn, .btn, .boss-btn, .boss-more { min-height: 40px; }
-  .look-btn { min-width: 38px; height: 38px; }
+  .boss-more { min-width: 36px; justify-content: center; }
+  .look-btn { min-width: 40px; height: 40px; }
   .demo-dialog header { padding: 10px 12px; }
-  html[data-look="medieval"] .hero-strip { padding: 22px 42px; }
+  html[data-look="medieval"] .hero-strip { padding: 22px 44px; }
+  html[data-look="scifi"] .hero-say { box-shadow: none; }
   .p-pill { max-width: calc(100% - 22px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+@media (max-width: 620px) {
+  .duo.on-air { grid-template-columns: 1fr; }
+  html[data-look="scifi"] .p-card::after { top: 8px; bottom: auto; }
+}
+@media (max-width: 480px) {
+  .nav-row { overflow-x: auto; scrollbar-width: none; gap: 2px; }
+  .nav-row::-webkit-scrollbar { display: none; }
+  .topbar .tab-btn { padding: 6px 6px; font-size: 11.5px; }
+  .topbar .boss-btn { padding: 7px 6px 7px 8px; font-size: 11.5px; }
+  .scene-rat .rat { font-size: 42px; left: 16%; }
+  html[data-look="medieval"] .hero-strip { padding: 20px 36px; }
+  html[data-look="medieval"] .hero-strip::before,
+  html[data-look="medieval"] .hero-strip::after { width: 28px; }
+}
+html.lite[data-look="scifi"] .hero-say,
+html.lite[data-look="scifi"] :is(.row-title, .timeline-list) { box-shadow: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

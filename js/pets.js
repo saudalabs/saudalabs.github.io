@@ -553,14 +553,14 @@ window.SaudaPets = (() => {
     ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
     ctx.beginPath(); ctx.moveTo(-22, -34); ctx.lineTo(-12, -52); ctx.lineTo(8, -55); ctx.lineTo(4, -50); ctx.lineTo(-10, -47); ctx.fill();
     const glow = 0.65 + Math.sin(p.t * 3) * 0.3;
-    ctx.fillStyle = `rgba(255, 207, 107, ${glow.toFixed(2)})`;
-    ctx.shadowColor = '#ff9a2a';
-    ctx.shadowBlur = 14;
+    const ch = 'ᛊᚨᚢᛞᚨ'[Math.floor(p.t * 0.7) % 5];
     ctx.font = '22px "Segoe UI Historic", "Segoe UI Symbol", "Noto Sans Runic", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('ᛊᚨᚢᛞᚨ'[Math.floor(p.t * 0.7) % 5], 0, -15);
+    ctx.fillStyle = `rgba(255, 154, 42, ${(glow * 0.35).toFixed(2)})`;
+    ctx.fillText(ch, 0, -14);
+    ctx.fillStyle = `rgba(255, 207, 107, ${glow.toFixed(2)})`;
+    ctx.fillText(ch, 0, -15);
     ctx.textAlign = 'start';
-    ctx.shadowBlur = 0;
     eye(p, -6, -42);
     eye(p, 6, -42);
   }
@@ -679,7 +679,7 @@ window.SaudaPets = (() => {
   }
 
   function fit() {
-    const k = Math.min(window.devicePixelRatio || 1, 2);
+    const k = (FX.small || FX.lite) ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
     W = window.innerWidth;
     H = window.innerHeight;
     canvas.width = Math.round(W * k);

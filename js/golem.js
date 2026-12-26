@@ -167,15 +167,19 @@
       ctx.globalAlpha = 1;
       if (b.part === 'c' || b.part === 'e') {
         ctx.fillStyle = look.glow;
-        ctx.shadowColor = look.edge;
-        ctx.shadowBlur = 18;
-        if (b.part === 'c') { const p = s * (0.26 + Math.sin(g.t * 5) * 0.05); ctx.beginPath(); ctx.arc(0, 0, p, 0, 7); ctx.fill(); }
-        else {
+        if (b.part === 'c') {
+          const p = s * (0.26 + Math.sin(g.t * 5) * 0.05);
+          ctx.save(); ctx.globalAlpha = 0.25; ctx.fillStyle = look.edge; ctx.beginPath(); ctx.arc(0, 0, p * 1.7, 0, 7); ctx.fill(); ctx.restore();
+          ctx.beginPath(); ctx.arc(0, 0, p, 0, 7); ctx.fill();
+        } else {
           const dx = Math.max(-1, Math.min(1, (mouse.x - g.x) / 300)); // yes, he is looking at you
           const dy = Math.max(-1, Math.min(1, (mouse.y - (floor() - u * 7)) / 300));
-          ctx.fillRect(-s * 0.22 + dx * s * 0.16, -s * 0.14 + dy * s * 0.12, s * 0.44, g.t % 3.7 < 0.13 ? 2 : s * 0.28);
+          const ex = -s * 0.22 + dx * s * 0.16;
+          const ey = -s * 0.14 + dy * s * 0.12;
+          const eh = g.t % 3.7 < 0.13 ? 2 : s * 0.28;
+          ctx.save(); ctx.globalAlpha = 0.28; ctx.fillStyle = look.edge; ctx.fillRect(ex - 2, ey - 2, s * 0.44 + 4, eh + 4); ctx.restore();
+          ctx.fillRect(ex, ey, s * 0.44, eh);
         }
-        ctx.shadowBlur = 0;
       }
       ctx.restore();
     }
@@ -183,12 +187,11 @@
       const p = palm();
       const k = g.offer;
       const by = p.y - floor() - u * (1.15 + Math.sin(g.t * 2.4) * 0.12);
-      ctx.globalAlpha = k;
+      ctx.globalAlpha = k * 0.26;
       ctx.fillStyle = look.glow;
-      ctx.shadowColor = look.glow;
-      ctx.shadowBlur = 22;
+      ctx.fillRect(p.x - g.x - u * 0.56, by - u * 0.34, u * 1.12, u * 0.68);
+      ctx.globalAlpha = k;
       ctx.fillRect(p.x - g.x - u * 0.45, by - u * 0.25, u * 0.9, u * 0.5);
-      ctx.shadowBlur = 0;
       ctx.globalAlpha = 1;
     }
     if (!g.dead && !g.friend && g.hp < LIFE) {

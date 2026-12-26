@@ -54,8 +54,10 @@
   const sort = () => { sorted = !sorted; place(); };
   let handled = 0; // when a real person last pressed the button
   ig.querySelector('button').addEventListener('click', e => { sort(); if (e.isTrusted) { handled = performance.now(); A.sfx.pop(); } });
-  // It sorts and shuffles by itself, always, with or without a mouse nearby.
-  setInterval(() => { if (!document.hidden && performance.now() - handled > 4000) sort(); }, 2600);
+  // It sorts and shuffles by itself when visible, respecting reduced-motion.
+  setInterval(() => {
+    if (!calm && !document.hidden && ig.closest('.scene')?.classList.contains('live') && performance.now() - handled > 4000) sort();
+  }, 2600);
 
   /* ---------- the kit: five switches ---------- */
 

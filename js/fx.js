@@ -24,6 +24,21 @@ window.SaudaFX = (() => {
   const ctx = canvas.getContext('2d');
   const small = Math.min(window.innerWidth, window.innerHeight) < 560;
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const softGpu = (() => {
+    try {
+      const c = document.createElement('canvas');
+      const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+      if (!gl) return true;
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const r = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '') : '';
+      return /swiftshader|llvmpipe|software|microsoft basic render/i.test(r);
+    } catch (_) { return false; }
+  })();
+  const lite = calm || softGpu ||
+    (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4) ||
+    (navigator.deviceMemory > 0 && navigator.deviceMemory <= 4) ||
+    Boolean(navigator.connection && navigator.connection.saveData);
+  if (lite) document.documentElement.classList.add('lite');
 
   const TAU = Math.PI * 2;
   const GRID = 64; // the canvas changes size in steps of this many pixels
@@ -447,7 +462,13 @@ window.SaudaFX = (() => {
       ctx.globalAlpha = Math.min(1, (1 - k) * 3);
       ctx.lineWidth = 2;
       ctx.strokeStyle = b.edge;
-      if (b.edge !== '#2b1c0c') { ctx.shadowColor = b.edge; ctx.shadowBlur = 16; }
+      if (b.edge !== '#2b1c0c' && !lite) {
+        ctx.save();
+        ctx.globalAlpha *= 0.28;
+        ctx.lineWidth = 8;
+        ctx.strokeRect(-52, -30, 108, 60);
+        ctx.restore();
+      }
       for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
         const x = -48 + c * 32 + (r % 2 ? 8 : -4);
         ctx.fillStyle = b.colors[(r * 2 + c) % b.colors.length];
@@ -859,7 +880,7 @@ window.SaudaFX = (() => {
   }
 
   return {
-    burn, raise, freeze, assemble, burst, zap, toss, slab, label, tidy, mote, reach, stamp, emitter, calm, small,
+    burn, raise, freeze, assemble, burst, zap, toss, slab, label, tidy, mote, reach, stamp, emitter, calm, small, lite,
     colors: { FIRE, ICE, VOLT },
     crew: {
       call(n) { crewStays = true; callCrew(n); },
